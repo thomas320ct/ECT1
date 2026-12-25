@@ -18,3 +18,8 @@ Dans GitHub : Settings > Pages > Deploy from a branch > main > /(root). Ouvre en
 ## Données et limites
 Les données sont stockées localement dans le navigateur via localStorage. Il n'y a pas de compte ni de synchronisation automatique entre appareils. Exporte régulièrement une sauvegarde JSON. Aucune IA ni API payante n'est intégrée. Le minuteur ne fonctionne que lorsque la page reste ouverte.
 
+
+## Compte et synchronisation en ligne (option gratuite)
+Une configuration Supabase Free est préparée dans `supabase/schema.sql` et expliquée dans `SUPABASE_SETUP.md`. Elle prévoit un compte et une ligne de données privée par utilisateur avec Row Level Security. Le branchement de l'interface nécessite encore la création du projet Supabase et la fourniture du Project URL et de la clé anon/publishable. Ne jamais utiliser la clé service_role dans le navigateur.
+
+Le plan Supabase Free est limité et les projets inactifs peuvent être mis en pause. L'IA via un fournisseur externe n'est pas garantie gratuite : aucun appel payant ne sera activé sans accord explicite. Voir https://supabase.com/pricing.
