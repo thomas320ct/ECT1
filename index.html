@@ -1707,7 +1707,7 @@ function mondayOfTaskWeek(date){const d=new Date(date.getFullYear(),date.getMont
 let taskWeekStart=mondayOfTaskWeek(new Date());
 function renderTasks(){
  const checksByDay=data.taskChecksByDay||(data.taskChecksByDay={});
- if(data.day===today()&&Array.isArray(data.checked)&&!Array.isArray(checksByDay[today()]))checksByDay[today()]=data.checked.slice();
+ if(data.day&&Array.isArray(data.checked)&&!Array.isArray(checksByDay[data.day]))checksByDay[data.day]=data.checked.slice();if(data.day!==today()){data.day=today();data.checked=(checksByDay[today()]||[]).slice();save()}
  const weekEnd=new Date(taskWeekStart);weekEnd.setDate(weekEnd.getDate()+6);
  $("#taskWeekLabel").textContent=taskWeekStart.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" – "+weekEnd.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
  const tasks=orderedTasksForToday();
