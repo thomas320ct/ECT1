@@ -796,6 +796,9 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 
 /* Critères des écoles : texte noir dans tous les thèmes */
 #schoolCriteriaSummary,#schoolCriteriaSummary *{color:#111827!important;-webkit-text-fill-color:#111827!important}
+#schoolCriteriaSummary input[type="range"]{accent-color:#356fe0!important}
+#schoolAdmissionEstimate{color:var(--ink)}
+@media(prefers-color-scheme:dark){#schoolAdmissionEstimate{color:#e8eef8}#schoolAdmissionEstimate .muted{color:#aab9cf!important}}
 </style>
 </head>
 <body>
@@ -876,15 +879,20 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 <label for="schoolTrend">Évolution récente</label><select id="schoolTrend"><option value="stable">Stable</option><option value="up">En progression</option><option value="down">En baisse</option></select>
 <button class="btn primary" id="saveSchoolProfile" type="button" style="margin-top:12px">Enregistrer mes résultats</button>
 <p class="muted tiny" id="schoolProfileStatus" role="status"></p>
-<p class="tiny muted">Ces résultats permettent de garder une vue d’ensemble de ton niveau. Ils ne produisent pas de fausses probabilités d’admission : celles-ci nécessiteraient des données officielles de concours et des barres d’admission comparables.</p>
 </div>
 <div style="margin-top:17px">
-<strong>2. Les critères qui comptent pour moi</strong>
-<p class="tiny muted">Les critères ont été regroupés pour rendre la comparaison plus simple.</p>
-<div id="schoolCriteriaSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:10px"></div>
+<strong>2. L’importance de mes critères</strong>
+<p class="tiny muted">Attribue une note de 1 (peu important) à 10 (essentiel) à chaque critère. Tes choix sont sauvegardés automatiquement.</p>
+<div id="schoolCriteriaSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:10px"></div>
 </div>
 <div style="margin-top:20px;border-top:1px solid var(--line);padding-top:17px">
-<strong>3. Mon classement des écoles</strong>
+<strong>3. Niveau d’école et estimation d’admission</strong>
+<p class="tiny muted">L’outil croise tes moyennes, notes par matière, concours blanc, rang et évolution pour estimer quelles écoles semblent cohérentes avec ton niveau actuel.</p>
+<div id="schoolAdmissionEstimate" class="feedback" style="margin-top:10px"><p class="tiny muted">Enregistre tes résultats pour afficher une estimation personnalisée.</p></div>
+<p class="tiny muted">Important : ces catégories sont des repères indicatifs fondés sur une échelle interne de sélectivité. Elles ne constituent pas des probabilités statistiques ni une garantie d’admission. Les résultats réels dépendent notamment de la voie, des épreuves et du niveau de la promotion.</p>
+</div>
+<div style="margin-top:20px;border-top:1px solid var(--line);padding-top:17px">
+<strong>4. Mon classement des écoles</strong>
 <p class="tiny muted">Place les écoles dans ton ordre de préférence. Utilise les flèches pour faire monter ou descendre une école. Le classement est personnel : il ne représente pas un classement officiel.</p>
 <div id="schoolPreferenceList"></div>
 </div>
@@ -1033,6 +1041,8 @@ const schoolSubjectSets={
 function schoolDataInit(){
  data.schoolProfile=data.schoolProfile||{};
  data.schoolProfile.grades=data.schoolProfile.grades||{};
+ data.schoolProfile.criteriaImportance=data.schoolProfile.criteriaImportance||{};
+ schoolCriteria.forEach(([name])=>{if(!Number.isInteger(Number(data.schoolProfile.criteriaImportance[name])))data.schoolProfile.criteriaImportance[name]=5});
  const track=String(data.academicTrack||"ECT1");
  data.schoolPreferences=Array.isArray(data.schoolPreferences)?data.schoolPreferences.filter(n=>schoolNames.includes(n)):[];
  schoolNames.forEach(n=>{if(!data.schoolPreferences.includes(n))data.schoolPreferences.push(n)});
@@ -1060,24 +1070,37 @@ function renderSchoolTools(){
   }).join("");
  }
  const criteria=$("#schoolCriteriaSummary");
- if(criteria)criteria.innerHTML=schoolCriteria.map(([name,desc],i)=>'<div style="padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--panel)"><strong>'+ (i+1)+'. '+escapeHtml(name)+'</strong><p class="tiny muted" style="margin:5px 0 0">'+escapeHtml(desc)+'</p></div>').join("");
+ if(criteria)criteria.innerHTML=schoolCriteria.map(([name,desc],i)=>{
+  const importance=Number(data.schoolProfile.criteriaImportance?.[name]??5);
+  return '<div class="school-criterion" style="padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--panel)"><strong>'+(i+1)+'. '+escapeHtml(name)+'</strong><p class="tiny muted" style="margin:5px 0 8px">'+escapeHtml(desc)+'</p><div style="display:flex;align-items:center;gap:10px"><input aria-label="Importance de '+escapeHtml(name)+' sur 10" type="range" min="1" max="10" step="1" value="'+importance+'" data-school-criterion="'+escapeHtml(name)+'" style="padding:0;flex:1;accent-color:var(--blue)"><strong data-criterion-value="'+escapeHtml(name)+'" style="min-width:32px;text-align:right">'+importance+'/10</strong></div></div>';
+ }).join("");
  const list=$("#schoolPreferenceList");
  if(list)list.innerHTML=data.schoolPreferences.map((name,i)=>'<div style="display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--line)"><strong style="width:25px;color:var(--muted)">'+(i+1)+'.</strong><span style="flex:1;font-weight:700">'+escapeHtml(name)+'</span><button type="button" class="btn" data-school-move="'+i+'" data-direction="-1" aria-label="Monter '+escapeHtml(name)+'" '+(i===0?"disabled":"")+' style="padding:7px 11px">↑</button><button type="button" class="btn" data-school-move="'+i+'" data-direction="1" aria-label="Descendre '+escapeHtml(name)+'" '+(i===data.schoolPreferences.length-1?"disabled":"")+' style="padding:7px 11px">↓</button></div>').join("");
 }
 $("#saveSchoolProfile").onclick=()=>{
  schoolDataInit();
- const parseFrenchGrade=value=>{const normalized=String(value??"").trim().replace(/\s/g,"").replace(",",".");return normalized===""?null:Number(normalized)};
+ const parseFrenchGrade=value=>{const normalized=String(value??"").trim().replace(/\s/g,"").replace(/,/g,".");return normalized===""?null:Number(normalized)};
  const avg=parseFrenchGrade($("#schoolAvg").value);
  const mock=parseFrenchGrade($("#schoolMock").value);
  const rank=$("#schoolRank").value===""?null:Number($("#schoolRank").value);
  const classsize=$("#schoolClassSize").value===""?null:Number($("#schoolClassSize").value);
- if([avg,mock].some(v=>v!==null&&(!Number.isFinite(v)||v<0||v>20))||[rank,classsize].some(v=>v!==null&&(!Number.isInteger(v)||v<1))){$("#schoolProfileStatus").textContent="Vérifie les notes (0 à 20) et les rangs saisis.";return}
+ const subjectGrades=[...document.querySelectorAll("[data-school-grade]")].map(el=>({key:el.dataset.schoolGrade,value:parseFrenchGrade(el.value)}));
+ if([avg,mock,...subjectGrades.map(x=>x.value)].some(v=>v!==null&&(!Number.isFinite(v)||v<0||v>20))||[rank,classsize].some(v=>v!==null&&(!Number.isInteger(v)||v<1))){$("#schoolProfileStatus").textContent="Vérifie les notes (de 0 à 20) et les rangs saisis. Les virgules sont acceptées.";return}
  if(rank!==null&&classsize!==null&&rank>classsize){$("#schoolProfileStatus").textContent="Le rang ne peut pas dépasser l’effectif de la classe.";return}
  data.schoolProfile.avg=avg;data.schoolProfile.mock=mock;data.schoolProfile.rank=rank;data.schoolProfile.classsize=classsize;data.schoolProfile.trend=$("#schoolTrend").value;
  data.schoolProfile.grades={};
- document.querySelectorAll("[data-school-grade]").forEach(el=>{const grade=parseFrenchGrade(el.value);if(grade!==null)data.schoolProfile.grades[el.dataset.schoolGrade]=grade});
+ subjectGrades.forEach(({key,value})=>{if(value!==null)data.schoolProfile.grades[key]=value});
  save();$("#schoolProfileStatus").textContent="Profil académique enregistré.";renderSchoolTools();
 };
+$("#schoolCriteriaSummary").addEventListener("input",e=>{
+ const slider=e.target.closest("[data-school-criterion]");if(!slider)return;
+ schoolDataInit();
+ const name=slider.dataset.schoolCriterion,value=Math.max(1,Math.min(10,Number(slider.value)||5));
+ data.schoolProfile.criteriaImportance[name]=value;
+ const output=[...$("#schoolCriteriaSummary [data-criterion-value]")].find(el=>el.dataset.criterionValue===name);
+ if(output)output.textContent=value+"/10";
+ save();
+});
 $("#schoolPreferenceList").addEventListener("click",e=>{
  const button=e.target.closest("[data-school-move]");if(!button)return;
  schoolDataInit();
