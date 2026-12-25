@@ -1,7 +1,29 @@
 {
-  "date": "2026-12-25",
-  "updatedAt": "2026-12-25T20:44:57.832Z",
+  "date": "2026-12-26",
+  "updatedAt": "2026-12-25T23:27:50.148Z",
   "articles": [
+    {
+      "id": "https://www.aljazeera.net/opinions/2026/12/26/%d8%b1%d9%88%d8%b3%d9%8a%d8%a7-%d8%ae%d8%a7%d8%b1%d8%ac-%d9%85%d9%88%d8%b3%d9%83%d9%88-%d9%88%d8%a7%d9%84%d9%85%d8%af%d9%86-%d8%a7%d9%84%d9%83%d8%a8%d8%b1%d9%89-%d8%a8%d9%84%d8%af-%d8%a2%d8%ae%d8%b1-2?traffic_source=rss",
+      "title": "روسيا خارج موسكو والمدن الكبرى.. بلد آخر لا يعرفه العالم",
+      "summary": "يستكشف المقال روسيا بعيدا عن واجهات موسكو اللامعة، مسلطا الضوء على التفاوت في الأجور والخدمات وفرص العمل بين العاصمة والأقاليم، ومفارقة وفرة الثروات ومحدودية استفادة بعض السكان منها.",
+      "url": "https://www.aljazeera.net/opinions/2026/12/26/%d8%b1%d9%88%d8%b3%d9%8a%d8%a7-%d8%ae%d8%a7%d8%b1%d8%ac-%d9%85%d9%88%d8%b3%d9%83%d9%88-%d9%88%d8%a7%d9%84%d9%85%d8%af%d9%86-%d8%a7%d9%84%d9%83%d8%a8%d8%b1%d9%89-%d8%a8%d9%84%d8%af-%d8%a2%d8%ae%d8%b1-2?traffic_source=rss",
+      "source": "الجزيرة نت",
+      "category": "سياسة واقتصاد",
+      "language": "ar",
+      "languageLabel": "العربية",
+      "publishedAt": "2026-12-25T19:52:37.000Z"
+    },
+    {
+      "id": "https://www.rainews.it/video/2026/12/elezioni-2027-sei-fuori-sede-come-chiedere-di-votare-senza-tornare-a-casa-b30e8e9d-9689-4d00-a81c-02fd297d8e9d.html",
+      "title": "Elezioni 2027, sei fuori sede? Ecco come chiedere di votare senza tornare a casa",
+      "summary": "La novità riguarda quasi cinque milioni di italiani. Come presentare la domanda, quali documenti servono e chi può farlo anche dopo la fine dell'anno",
+      "url": "https://www.rainews.it/video/2026/12/elezioni-2027-sei-fuori-sede-come-chiedere-di-votare-senza-tornare-a-casa-b30e8e9d-9689-4d00-a81c-02fd297d8e9d.html",
+      "source": "RaiNews",
+      "category": "Politica ed economia",
+      "language": "it",
+      "languageLabel": "Italiano",
+      "publishedAt": "2026-12-25T18:30:00.000Z"
+    },
     {
       "id": "https://www.lemonde.fr/politique/article/2026/12/25/jean-luc-tavernier-xavier-jaravel-natacha-valla-xavier-ragot-bercy-missionne-quatre-economistes-pour-faire-des-propositions-concretes-afin-de-reduire-le-deficit_6825301_823448.html",
       "title": "Présidentielle 2027 : Bercy missionne quatre économistes pour faire des propositions concrètes afin de réduire le déficit",
@@ -12,17 +34,6 @@
       "language": "fr",
       "languageLabel": "Français",
       "publishedAt": "2026-12-25T18:11:54.000Z"
-    },
-    {
-      "id": "https://www.aljazeera.net/news/2026/12/25/%d8%a7%d8%b3%d8%aa%d9%86%d9%83%d8%a7%d8%b1-%d9%81%d9%84%d8%b3%d8%b7%d9%8a%d9%86%d9%8a-%d9%84%d8%aa%d8%b5%d8%b1%d9%8a%d8%ad%d8%a7%d8%aa-%d8%b1%d8%a6%d9%8a%d8%b3?traffic_source=rss",
-      "title": "اتهامات فلسطينية للرئيس الأرجنتيني بـ\"تزييف الحقائق والتواطؤ في الإبادة\"",
-      "summary": "تواجه تصريحات الرئيس الأرجنتيني خافيير ميلي المؤيدة لإسرائيل والمسيئة للفلسطينيين غضبا رسميا وفصائليا واسعا، إذ أدانتها الخارجية الفلسطينية وحركة الجهاد الإسلامي، معتبرتين إياها \"تزييفا للحقائق\".",
-      "url": "https://www.aljazeera.net/news/2026/12/25/%d8%a7%d8%b3%d8%aa%d9%86%d9%83%d8%a7%d8%b1-%d9%81%d9%84%d8%b3%d8%b7%d9%8a%d9%86%d9%8a-%d9%84%d8%aa%d8%b5%d8%b1%d9%8a%d8%ad%d8%a7%d8%aa-%d8%b1%d8%a6%d9%8a%d8%b3?traffic_source=rss",
-      "source": "الجزيرة نت",
-      "category": "سياسة واقتصاد",
-      "language": "ar",
-      "languageLabel": "العربية",
-      "publishedAt": "2026-12-25T16:36:04.000Z"
     },
     {
       "id": "https://www.lemonde.fr/international/article/2026/12/25/etats-unis-la-chine-promet-une-riposte-apres-les-nouvelles-restrictions-sur-les-exportations-de-puces-americaines_6825275_3210.html",
@@ -92,8 +103,9 @@
     }
   ],
   "sources": [
-    "Le Monde",
     "الجزيرة نت",
+    "RaiNews",
+    "Le Monde",
     "BBC News",
     "Deutsche Welle",
     "BBC 中文",
