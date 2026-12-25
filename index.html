@@ -883,20 +883,27 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 <p class="muted tiny" id="schoolProfileStatus" role="status"></p>
 </div>
 <div style="margin-top:17px">
-<strong>2. L’importance de mes critères</strong>
+<strong>2. Mon top 3 des spécialités</strong>
+<p class="tiny muted">Choisis les trois domaines qui t’attirent le plus. Le classement compte : ton choix n°1 pèse davantage que le n°2, lui-même plus important que le n°3.</p>
+<div id="schoolSpecialtyChoices" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin-top:10px"></div>
+<button class="btn primary" id="saveSchoolSpecialties" type="button" style="margin-top:12px">Enregistrer mon top 3</button>
+<p class="muted tiny" id="schoolSpecialtyStatus" role="status" aria-live="polite"></p>
+</div>
+<div style="margin-top:17px">
+<strong>3. L’importance de mes critères</strong>
 <p class="tiny muted">Attribue une note de 1 (peu important) à 10 (essentiel), puis appuie sur « Enregistrer mes critères » pour conserver tes choix.</p>
 <div id="schoolCriteriaSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:10px"></div>
 <button class="btn primary" id="saveSchoolCriteria" type="button" style="margin-top:12px">Enregistrer mes critères</button>
 <p class="muted tiny" id="schoolCriteriaStatus" role="status" aria-live="polite"></p>
 </div>
 <div style="margin-top:20px;border-top:1px solid var(--line);padding-top:17px">
-<strong>3. Niveau d’école et estimation d’admission</strong>
+<strong>4. Niveau d’école et estimation d’admission</strong>
 <p class="tiny muted">L’outil croise tes moyennes, notes par matière, concours blanc, rang et évolution pour estimer quelles écoles semblent cohérentes avec ton niveau actuel.</p>
 <div id="schoolAdmissionEstimate" class="feedback" style="margin-top:10px"><p class="tiny muted">Enregistre tes résultats pour afficher une estimation personnalisée.</p></div>
 <p class="tiny muted">Important : ces catégories sont des repères indicatifs fondés sur une échelle interne de sélectivité. Elles ne constituent pas des probabilités statistiques ni une garantie d’admission. Les résultats réels dépendent notamment de la voie, des épreuves et du niveau de la promotion.</p>
 </div>
 <div style="margin-top:20px;border-top:1px solid var(--line);padding-top:17px">
-<strong>4. Mon classement des écoles</strong>
+<strong>5. Mon classement des écoles</strong>
 <p class="tiny muted">Place les écoles dans ton ordre de préférence. Utilise les flèches pour faire monter ou descendre une école. Le classement est personnel : il ne représente pas un classement officiel.</p>
 <div id="schoolPreferenceList"></div>
 </div>
@@ -1039,6 +1046,28 @@ const schoolCriteria=[
 ["Ouverture et parcours académiques","International, échanges, doubles diplômes et spécialisations."],
 ["Vie étudiante et environnement","Vie associative, campus, ville, accompagnement et ambiance."]
 ];
+const schoolSpecialties=[
+ "Finance, audit et contrôle de gestion",
+ "Conseil et stratégie",
+ "Marketing, luxe et communication",
+ "Entrepreneuriat et innovation",
+ "Data, IA et transformation digitale",
+ "Commerce international et géopolitique",
+ "Ressources humaines et management",
+ "Supply chain, achats et opérations"
+];
+const schoolSpecialtyFit={
+ "HEC Paris":[10,10,9,10,9,10,9,8],
+ "ESSEC":[10,10,10,10,10,9,10,8],
+ "ESCP":[10,10,9,9,9,10,9,8],
+ "EDHEC":[10,10,9,9,9,9,8,8],
+ "emlyon":[9,10,9,10,9,8,8,8],
+ "SKEMA":[9,9,10,9,10,10,8,9],
+ "Audencia":[9,9,10,9,9,9,9,9],
+ "Grenoble EM (GEM)":[9,9,9,9,10,8,9,10],
+ "NEOMA":[9,9,10,9,9,10,9,10],
+ "KEDGE":[9,8,9,9,9,9,8,10]
+};
 const schoolSubjectSets={
  ECT:["Mathématiques","Management","Économie","Droit","Anglais","LVB","Culture générale","Philosophie"],
  ECG:["Mathématiques","ESH / HGG","Anglais","LVB","Culture générale"]
@@ -1048,6 +1077,7 @@ function schoolDataInit(){
  data.schoolProfile=data.schoolProfile||{};
  data.schoolProfile.grades=data.schoolProfile.grades||{};
  data.schoolProfile.criteriaImportance=data.schoolProfile.criteriaImportance||{};
+ data.schoolProfile.specialties=Array.isArray(data.schoolProfile.specialties)?data.schoolProfile.specialties.slice(0,3):[];
  schoolCriteria.forEach(([name])=>{if(!Number.isInteger(Number(data.schoolProfile.criteriaImportance[name])))data.schoolProfile.criteriaImportance[name]=5});
  if(schoolCriteriaDraft===null)schoolCriteriaDraft={...data.schoolProfile.criteriaImportance};
  const track=String(data.academicTrack||"ECT1");
@@ -1078,6 +1108,11 @@ function renderSchoolTools(){
    return '<div><label for="schoolGrade'+i+'">'+escapeHtml(subject)+' (/20)</label><input id="schoolGrade'+i+'" data-school-grade="'+escapeHtml(key)+'" type="text" inputmode="decimal" autocomplete="off" placeholder="Facultatif" value="'+val+'"></div>';
   }).join("");
  }
+ const specialtyBox=$("#schoolSpecialtyChoices");
+ if(specialtyBox)specialtyBox.innerHTML=[0,1,2].map((i)=>{
+  const selected=data.schoolProfile.specialties[i]||"";
+  return '<div><label for="schoolSpecialty'+i+'">Spécialité n°'+(i+1)+'</label><select id="schoolSpecialty'+i+'" data-school-specialty><option value="">Choisir une spécialité</option>'+schoolSpecialties.map(name=>'<option value="'+escapeHtml(name)+'" '+(selected===name?"selected":"")+'>'+escapeHtml(name)+'</option>').join("")+'</select></div>';
+ }).join("");
  const criteria=$("#schoolCriteriaSummary");
  if(criteria)criteria.innerHTML=schoolCriteria.map(([name,desc],i)=>{
   const importance=Number(schoolCriteriaDraft?.[name]??data.schoolProfile.criteriaImportance?.[name]??5);
@@ -1115,6 +1150,22 @@ function updateSchoolCriterion(slider){
  if(output)output.textContent=value+"/10";
  const status=$("#schoolCriteriaStatus");if(status)status.textContent="";
 }
+$("#saveSchoolSpecialties").onclick=()=>{
+ schoolDataInit();
+ const chosen=[0,1,2].map(i=>$("#schoolSpecialty"+i)?.value||"");
+ if(chosen.some(x=>!x)){
+  $("#schoolSpecialtyStatus").textContent="Choisis trois spécialités pour valider ton top 3.";
+  return;
+ }
+ if(new Set(chosen).size!==3){
+  $("#schoolSpecialtyStatus").textContent="Chaque spécialité doit être différente.";
+  return;
+ }
+ data.schoolProfile.specialties=chosen;
+ save();
+ renderSchoolAdmissionEstimate();
+ $("#schoolSpecialtyStatus").textContent="Ton top 3 de spécialités a bien été enregistré.";
+};
 $("#saveSchoolCriteria").onclick=()=>{
  schoolDataInit();
  data.schoolProfile.criteriaImportance={...schoolCriteriaDraft};
@@ -1162,17 +1213,25 @@ function renderSchoolAdmissionEstimate(){
  };
  const importance=schoolCriteria.map(([name])=>Math.max(1,Math.min(10,Number(p.criteriaImportance?.[name])||5)));
  const importanceTotal=importance.reduce((a,b)=>a+b,0);
+ const chosenSpecialties=Array.isArray(p.specialties)?p.specialties.slice(0,3):[];
+ const specialtyWeights=[3,2,1];
  const ranked=results.map(x=>{
   const profile=schoolFit[x.name]||[5,5,5,5,5];
-  const compatibility=Math.round(profile.reduce((sum,rating,i)=>sum+rating*importance[i],0)/(importanceTotal*10)*100);
-  return {...x,compatibility};
+  const criteriaScore=profile.reduce((sum,rating,i)=>sum+rating*importance[i],0)/(importanceTotal*10)*100;
+  const specialtyProfile=schoolSpecialtyFit[x.name]||[];
+  const specialtyScore=chosenSpecialties.length?chosenSpecialties.reduce((sum,name,i)=>{
+   const specialtyIndex=schoolSpecialties.indexOf(name);
+   return sum+(specialtyProfile[specialtyIndex]||5)*specialtyWeights[i];
+  },0)/(chosenSpecialties.reduce((sum,name,i)=>sum+specialtyWeights[i],0)*10)*100:criteriaScore;
+  const compatibility=Math.round(chosenSpecialties.length?criteriaScore*.6+specialtyScore*.4:criteriaScore);
+  return {...x,compatibility,criteriaScore:Math.round(criteriaScore),specialtyScore:Math.round(specialtyScore)};
  }).sort((a,b)=>b.compatibility-a.compatibility||a.name.localeCompare(b.name,"fr"));
  const rows=ranked.map((x,i)=>{
   const grade=x.score===null?"Moyenne écrits non calculable":x.score.toFixed(2).replace(".",",")+"/20 de moyenne pondérée";
   return '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>'+String(i+1)+'. '+escapeHtml(x.name)+'</strong><strong style="white-space:nowrap">'+x.compatibility+'% compatible</strong></div><div class="tiny muted" style="margin-top:3px">'+grade+' · '+x.route+'</div></div>';
  }).join("");
  const criteriaSummary=schoolCriteria.map(([name])=>'<span style="display:inline-block;margin:3px 5px 3px 0;padding:4px 7px;border:1px solid var(--line);border-radius:8px;font-size:11px">'+escapeHtml(name)+' : '+(Number(p.criteriaImportance?.[name])||5)+'/10</span>').join("");
- target.innerHTML='<strong>Les écoles qui correspondent le mieux à tes critères</strong><p class="tiny muted" style="margin:5px 0 10px">Classement personnalisé, de la meilleure compatibilité à la moins élevée. Chaque critère compte en fonction de la note que tu lui as attribuée.</p>'+rows+'<p class="tiny muted" style="margin-top:10px">Pondération de tes critères : '+criteriaSummary+'</p><p class="tiny muted">Le pourcentage mesure une compatibilité indicative entre tes priorités et le profil comparatif attribué à chaque école. Ce n’est ni une note officielle ni une probabilité d’admission. Les profils utilisés sont une grille comparative simplifiée et peuvent évoluer selon les programmes et les campus.</p>';
+ target.innerHTML='<strong>Les écoles qui correspondent le mieux à tes critères</strong><p class="tiny muted" style="margin:5px 0 10px">Classement personnalisé, de la meilleure compatibilité à la moins élevée. Chaque critère compte en fonction de la note que tu lui as attribuée.</p>'+rows+'<p class="tiny muted" style="margin-top:10px">Tes spécialités : '+(chosenSpecialties.length?chosenSpecialties.map((name,i)=>(i+1)+'. '+escapeHtml(name)).join(' · '):'Top 3 non renseigné — le classement repose uniquement sur tes critères')+'</p><p class="tiny muted">Pondération : 60 % pour tes critères personnels et 40 % pour tes spécialités (choix n°1, n°2 et n°3 pondérés 3, 2 et 1). Tes critères : '+criteriaSummary+'</p><p class="tiny muted">Le pourcentage est un indicateur comparatif, pas une note officielle ni une probabilité d’admission. La correspondance avec les spécialités est une grille indicative des domaines de formation et des orientations proposés par les écoles ; les intitulés, parcours et campus peuvent varier. Vérifie les catalogues de cours de chaque programme avant de choisir.</p>';
 }
 $("#schoolPreferenceList").addEventListener("click",e=>{
  const button=e.target.closest("[data-school-move]");if(!button)return;
