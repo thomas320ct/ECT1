@@ -1141,6 +1141,123 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
   :root[data-theme] main .page{padding:10px!important;border-radius:19px!important}
 }
 
+
+/* Harmonisation globale finale : aucun ancien bleu ne doit subsister dans l'interface. */
+:root[data-theme="blue"]{--theme-page:#cbdaf2;--theme-page-soft:#dce7f7}
+:root[data-theme="violet"]{--theme-page:#d9cbed;--theme-page-soft:#e8def5}
+:root[data-theme="green"]{--theme-page:#c9e2d7;--theme-page-soft:#dceee5}
+:root[data-theme="burgundy"]{--theme-page:#e5cbd4;--theme-page-soft:#f0dfe5}
+:root[data-theme="orange"]{--theme-page:#efd3bb;--theme-page-soft:#f6e3d2}
+
+/* Le fond général et le fond de chaque onglet sont plus soutenus que les bulles. */
+:root[data-theme] body{
+ background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--theme-mid) 22%,transparent),transparent 36%),
+ linear-gradient(145deg,var(--theme-page-soft),var(--theme-page))!important;
+}
+:root[data-theme] main .page{
+ background:linear-gradient(145deg,var(--theme-page-soft),var(--theme-page))!important;
+ border-color:color-mix(in srgb,var(--theme-mid) 30%,white)!important;
+}
+
+/* Remplacement des fonds bleus codés en dur dans tous les onglets. */
+:root[data-theme] header,
+:root[data-theme] .coach-hero,
+:root[data-theme] #homeProgramNotice,
+:root[data-theme] #home .card:has(>h2):has(>p.muted),
+:root[data-theme] #home .card:has(#subjectCards),
+:root[data-theme] #home .grid>.card.span4,
+:root[data-theme] #home #subjectCards .subject,
+:root[data-theme] #home #resetDay,
+:root[data-theme] #home .quick-actions button[data-go],
+:root[data-theme] #homePodcastCard,
+:root[data-theme] #news>.grid>.card,
+:root[data-theme] #planning .card,
+:root[data-theme] #errors .card,
+:root[data-theme] #work .card,
+:root[data-theme] #review .card,
+:root[data-theme] #settings .settings-panel>.card,
+:root[data-theme] #settings .settings-panel>.settings-goals{
+ background:linear-gradient(135deg,var(--theme-dark),var(--theme-deep))!important;
+ border-color:color-mix(in srgb,var(--theme-mid) 55%,var(--theme-deep))!important;
+}
+
+/* Navigation, boutons actifs, boutons bleus et onglets de réglages. */
+:root[data-theme] nav button.active,
+:root[data-theme] .btn.primary,
+:root[data-theme] button.primary,
+:root[data-theme] a.btn.primary,
+:root[data-theme] .settings-tab.active,
+:root[data-theme] #news #refreshNews,
+:root[data-theme] #news #newsFavoritesTab,
+:root[data-theme] #news #newsList button,
+:root[data-theme] #errors .card button:not(.password-toggle),
+:root[data-theme] #work .card button:not(.password-toggle),
+:root[data-theme] #review .card button:not(.password-toggle),
+:root[data-theme] #settings .settings-panel>.card button:not(.password-toggle){
+ background:linear-gradient(135deg,var(--theme-mid),var(--theme-dark))!important;
+ border-color:var(--theme-mid)!important;
+ color:#fff!important;
+ -webkit-text-fill-color:#fff!important;
+}
+
+/* Liens, petits encarts et bulles qui avaient encore une teinte bleue. */
+:root[data-theme] #news #newsList article,
+:root[data-theme] #news #newsStatus,
+:root[data-theme] #news #newsLvbNotice,
+:root[data-theme] #planning .plan-item,
+:root[data-theme] #planning #weekLoad .task,
+:root[data-theme] #errors .card :where(.feedback,.coach-feedback,.coach-question,.coach-message,.coach-option),
+:root[data-theme] #work .card :where(.feedback,.coach-feedback,.coach-question,.coach-message,.coach-option),
+:root[data-theme] #review .card :where(.feedback,.coach-feedback,.coach-question,.coach-message,.coach-option),
+:root[data-theme] #settings .settings-panel>.card :where(.feedback,.coach-feedback,.coach-question,.coach-message,.coach-option),
+:root[data-theme] #home #subjectCards .subject{
+ background:linear-gradient(145deg,var(--theme-bubble),var(--theme-dark))!important;
+ border-color:var(--theme-bubble-line)!important;
+}
+:root[data-theme] #news #newsList article a,
+:root[data-theme] #planning a,
+:root[data-theme] #errors .card a,
+:root[data-theme] #work .card a,
+:root[data-theme] #review .card a,
+:root[data-theme] #settings .settings-panel>.card a:not(.btn){
+ color:color-mix(in srgb,var(--theme-light) 70%,white)!important;
+ -webkit-text-fill-color:color-mix(in srgb,var(--theme-light) 70%,white)!important;
+}
+
+/* Les zones blanches explicitement voulues restent blanches. */
+:root[data-theme] #appearanceSettingsCard,
+:root[data-theme] #appearanceSettingsCard *,
+:root[data-theme] .auth-portal-card,
+:root[data-theme] .auth-portal-card input,
+:root[data-theme] .auth-portal-card select,
+:root[data-theme] .password-field input,
+:root[data-theme] #planning input:not([type="checkbox"]),
+:root[data-theme] #planning select,
+:root[data-theme] #planning textarea,
+:root[data-theme] #errors input:not([type="checkbox"]),
+:root[data-theme] #errors select,
+:root[data-theme] #errors textarea,
+:root[data-theme] #work input:not([type="checkbox"]),
+:root[data-theme] #work select,
+:root[data-theme] #work textarea,
+:root[data-theme] #review input:not([type="checkbox"]),
+:root[data-theme] #review select,
+:root[data-theme] #review textarea,
+:root[data-theme] #settings input:not([type="checkbox"]),
+:root[data-theme] #settings select,
+:root[data-theme] #settings textarea,
+:root[data-theme] #homePodcastCard .podcast-link,
+:root[data-theme] #homePodcastCard .podcast-empty{
+ background:#fff!important;color:#17243a!important;-webkit-text-fill-color:#17243a!important;
+}
+:root[data-theme] #homePodcastCard .podcast-chip,
+:root[data-theme] #homePodcastCard .podcast-details-content>.podcast-chip,
+:root[data-theme] #homePodcastCard .podcast-details-content span.podcast-chip{
+ background:#fff!important;color:#e32636!important;-webkit-text-fill-color:#e32636!important;
+}
+:root[data-theme] #homePodcastCard .podcast-details>summary,
+:root[data-theme] #homePodcastCard .podcast-group-title{color:#fff!important;-webkit-text-fill-color:#fff!important}
+
 </style>
 </head>
 <body>
