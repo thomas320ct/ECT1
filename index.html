@@ -782,6 +782,7 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 #homeProgramNotice{background:linear-gradient(135deg,#102746,#1d4778)!important;border-color:#315783!important;color:#fff!important}
 #homeProgramNotice strong,#homeProgramNotice p,#homeProgramNotice .muted{color:#fff!important}
 #homeProgramNotice .btn.primary{color:#fff!important}
+.install-guide h2,.install-guide #installGuideText{color:#111827!important;-webkit-text-fill-color:#111827!important}
 .install-guide #installGuideSteps{color:#17243a!important}
 .install-guide #installAppButton{color:#fff!important}
 /* Guide d'installation de l'application */
@@ -845,8 +846,8 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 
 <section id="settings" class="page hidden">
 <div class="settings-tabs" role="tablist" aria-label="Rubriques des réglages">
-<button type="button" class="settings-tab active" data-settings-tab="goals">🎯 Objectifs</button>
-<button type="button" class="settings-tab" data-settings-tab="school">🎓 Parcours</button>
+<button type="button" class="settings-tab active" data-settings-tab="school">🎓 Parcours</button>
+<button type="button" class="settings-tab" data-settings-tab="goals">🎯 Objectifs</button>
 <button type="button" class="settings-tab" data-settings-tab="reminders">🔔 Rappels</button>
 <button type="button" class="settings-tab" data-settings-tab="account">👤 Compte & données</button>
 <button type="button" class="settings-tab" data-settings-tab="updates">↻ Mises à jour</button>
@@ -987,7 +988,7 @@ function rateCard(easy){let c=data.cards.find(x=>x.id===currentCard.id);c.interv
 $("#saveSettings").onclick=()=>{data.settings={...(data.settings||{}),priority:$("#priority").value,rankGoal:$("#rankGoal").value};save();const status=$("#goalSettingsStatus");if(status)status.textContent="Tes préférences complémentaires sont enregistrées et synchronisées avec tes objectifs.";};
 function activateSettingsTab(name){const valid=["goals","reminders","school","account","updates"];if(!valid.includes(name))name="goals";document.querySelectorAll(".settings-tab").forEach(b=>b.classList.toggle("active",b.dataset.settingsTab===name));document.querySelectorAll(".settings-panel").forEach(p=>p.classList.toggle("hidden",p.id!=="settingsPanel-"+name));}
 document.querySelectorAll(".settings-tab").forEach(b=>b.addEventListener("click",()=>activateSettingsTab(b.dataset.settingsTab)));
-activateSettingsTab("goals");
+activateSettingsTab("school");
 $("#exportData").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ect-performance-sauvegarde.json";a.click();URL.revokeObjectURL(a.href)};
 $("#importData").onchange=async e=>{try{data=JSON.parse(await e.target.files[0].text());save();location.reload()}catch{alert("Fichier de sauvegarde invalide.")}};
 $("#clearData").onclick=()=>{if(confirm("Effacer définitivement toutes les données locales de cette application ?")){localStorage.removeItem("ectPerformance");location.reload()}};
