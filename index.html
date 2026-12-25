@@ -884,8 +884,10 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 </div>
 <div style="margin-top:17px">
 <strong>2. L’importance de mes critères</strong>
-<p class="tiny muted">Attribue une note de 1 (peu important) à 10 (essentiel) à chaque critère. Tes choix sont sauvegardés automatiquement.</p>
+<p class="tiny muted">Attribue une note de 1 (peu important) à 10 (essentiel), puis appuie sur « Enregistrer mes critères » pour conserver tes choix.</p>
 <div id="schoolCriteriaSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:10px"></div>
+<button class="btn primary" id="saveSchoolCriteria" type="button" style="margin-top:12px">Enregistrer mes critères</button>
+<p class="muted tiny" id="schoolCriteriaStatus" role="status" aria-live="polite"></p>
 </div>
 <div style="margin-top:20px;border-top:1px solid var(--line);padding-top:17px">
 <strong>3. Niveau d’école et estimation d’admission</strong>
@@ -1041,11 +1043,13 @@ const schoolSubjectSets={
  ECT:["Mathématiques","Management","Économie","Droit","Anglais","LVB","Culture générale","Philosophie"],
  ECG:["Mathématiques","ESH / HGG","Anglais","LVB","Culture générale"]
 };
+let schoolCriteriaDraft=null;
 function schoolDataInit(){
  data.schoolProfile=data.schoolProfile||{};
  data.schoolProfile.grades=data.schoolProfile.grades||{};
  data.schoolProfile.criteriaImportance=data.schoolProfile.criteriaImportance||{};
  schoolCriteria.forEach(([name])=>{if(!Number.isInteger(Number(data.schoolProfile.criteriaImportance[name])))data.schoolProfile.criteriaImportance[name]=5});
+ if(schoolCriteriaDraft===null)schoolCriteriaDraft={...data.schoolProfile.criteriaImportance};
  const track=String(data.academicTrack||"ECT1");
  data.schoolPreferences=Array.isArray(data.schoolPreferences)?data.schoolPreferences.filter(n=>schoolNames.includes(n)):[];
  schoolNames.forEach(n=>{if(!data.schoolPreferences.includes(n))data.schoolPreferences.push(n)});
@@ -1076,7 +1080,7 @@ function renderSchoolTools(){
  }
  const criteria=$("#schoolCriteriaSummary");
  if(criteria)criteria.innerHTML=schoolCriteria.map(([name,desc],i)=>{
-  const importance=Number(data.schoolProfile.criteriaImportance?.[name]??5);
+  const importance=Number(schoolCriteriaDraft?.[name]??data.schoolProfile.criteriaImportance?.[name]??5);
   return '<div class="school-criterion" style="padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--panel)"><strong>'+(i+1)+'. '+escapeHtml(name)+'</strong><p class="tiny muted" style="margin:5px 0 8px">'+escapeHtml(desc)+'</p><div style="display:flex;align-items:center;gap:10px"><input aria-label="Importance de '+escapeHtml(name)+' sur 10" type="range" min="1" max="10" step="1" value="'+importance+'" data-school-criterion="'+escapeHtml(name)+'" style="padding:0;flex:1;accent-color:var(--blue)"><strong data-criterion-value="'+escapeHtml(name)+'" style="min-width:32px;text-align:right">'+importance+'/10</strong></div></div>';
  }).join("");
  const list=$("#schoolPreferenceList");
@@ -1106,12 +1110,17 @@ $("#schoolCriteriaSummary").addEventListener("input",e=>{
  const slider=e.target.closest("[data-school-criterion]");if(!slider)return;
  schoolDataInit();
  const name=slider.dataset.schoolCriterion,value=Math.max(1,Math.min(10,Number(slider.value)||5));
- data.schoolProfile.criteriaImportance[name]=value;
+ schoolCriteriaDraft[name]=value;
  const output=[...$("#schoolCriteriaSummary [data-criterion-value]")].find(el=>el.dataset.criterionValue===name);
  if(output)output.textContent=value+"/10";
+});
+$("#saveSchoolCriteria").onclick=()=>{
+ schoolDataInit();
+ data.schoolProfile.criteriaImportance={...schoolCriteriaDraft};
  save();
  renderSchoolAdmissionEstimate();
-});
+ $("#schoolCriteriaStatus").textContent="Tes critères ont bien été enregistrés.";
+};
 function renderSchoolAdmissionEstimate(){
  const target=$("#schoolAdmissionEstimate");if(!target)return;
  const p=data.schoolProfile||{},g=p.grades||{};
