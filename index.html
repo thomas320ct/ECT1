@@ -799,7 +799,7 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 #schoolCriteriaSummary input[type="range"]{accent-color:#356fe0!important}
 #schoolAdmissionEstimate{color:var(--ink)}
 @media(prefers-color-scheme:dark){#schoolAdmissionEstimate{color:#e8eef8}#schoolAdmissionEstimate .muted{color:#aab9cf!important}}
-</style>
+#schoolPlannerCard>summary::-webkit-details-marker{display:none}#schoolPlannerCard>summary>span:last-child{transition:transform .18s ease}#schoolPlannerCard[open]>summary>span:last-child{transform:rotate(180deg)}</style>
 </head>
 <body>
 <header><div class="headerrow"><div><div class="brand">CPGE PERFORMANCE</div><div class="tag">Ton espace de progression en prépa</div></div><div class="header-mark" aria-hidden="true">CPGE<span>+</span></div></div></header>
@@ -867,14 +867,16 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 </div>
 <div class="settings-panel hidden" id="settingsPanel-school">
 <div class="card"><h2>🎓 Mon parcours scolaire</h2><p class="muted tiny">Ces informations adaptent les matières proposées, les exercices et la langue de la 5e actualité quotidienne.</p><label for="profileTrack">Ma classe</label><select id="profileTrack"><option value="">Choisir ma classe</option><option value="ECT1">ECT1</option><option value="ECT2">ECT2</option><option value="ECG1">ECG1</option><option value="ECG2">ECG2</option></select><label for="profileLvb">Ma langue vivante B (LVB)</label><select id="profileLvb"><option value="">Choisir ma LVB</option><option value="es">Espagnol</option><option value="de">Allemand</option><option value="ar">Arabe</option><option value="zh">Chinois</option></select><div id="ecgOptionWrap" class="hidden"><label for="profileEcgOption">Mon option en ECG</label><select id="profileEcgOption"><option value="ESH">ESH (Économie, sociologie et histoire)</option><option value="HGG">HGG (Histoire, géographie et géopolitique)</option></select><p class="muted tiny">Cette option adapte les matières, les objectifs quotidiens et les contenus d’entraînement.</p></div><button class="btn primary" id="saveAcademicTrack" type="button">Enregistrer mon profil</button><p id="profileTrackStatus" class="muted tiny" role="status"></p><div id="programSummary" class="feedback"></div></div>
-<div class="card" id="schoolPlannerCard">
-<h2>🎯 Mon profil et mes écoles</h2>
+<details class="card" id="schoolPlannerCard">
+<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px"><span><strong style="font-size:17px">🎯 Mon profil et mes écoles</strong><span class="tiny muted" style="display:block;margin-top:4px">Résultats, critères personnels et estimation des écoles</span></span><span aria-hidden="true" style="font-size:20px">⌄</span></summary>
+<div style="padding-top:14px">
 <p class="muted tiny">Renseigne tes résultats dans les matières de ta filière, puis classe les écoles selon tes préférences. Tes choix sont sauvegardés automatiquement.</p>
 <div class="feedback" style="margin:12px 0">
 <strong>1. Mon profil académique</strong>
 <p class="tiny muted">Les matières affichées s’adaptent automatiquement à la classe et à l’option choisies dans ton parcours.</p>
 <div class="row"><div><label for="schoolAvg">Moyenne générale (/20)</label><input id="schoolAvg" type="text" inputmode="decimal" autocomplete="off" placeholder="Facultatif"></div><div><label for="schoolMock">Dernier concours blanc (/20)</label><input id="schoolMock" type="text" inputmode="decimal" autocomplete="off" placeholder="Facultatif"></div></div>
 <div id="schoolSubjectInputs" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:8px"></div>
+<label for="schoolSynthesis">Note de synthèse / résumé de texte (/20) — facultatif</label><input id="schoolSynthesis" type="text" inputmode="decimal" autocomplete="off" placeholder="Facultatif">
 <div class="row"><div><label for="schoolRank">Rang actuel dans la classe</label><input id="schoolRank" type="number" min="1" step="1" placeholder="Facultatif"></div><div><label for="schoolClassSize">Effectif de la classe</label><input id="schoolClassSize" type="number" min="1" step="1" placeholder="Facultatif"></div></div>
 <label for="schoolTrend">Évolution récente</label><select id="schoolTrend"><option value="stable">Stable</option><option value="up">En progression</option><option value="down">En baisse</option></select>
 <button class="btn primary" id="saveSchoolProfile" type="button" style="margin-top:12px">Enregistrer mes résultats</button>
@@ -898,6 +900,7 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 </div>
 </div>
 </div>
+</details>
 <div class="settings-panel hidden" id="settingsPanel-account">
 <div class="card"><h2>👤 Compte et synchronisation</h2><p class="muted tiny">Tes modifications sont synchronisées automatiquement entre tes appareils lorsque tu es connecté et que tu disposes d’une connexion Internet.</p><div id="accountSyncSettings"><div id="cloudSignedOut"><label>Adresse e-mail</label><input id="cloudEmail" type="email" autocomplete="email" placeholder="toi@exemple.fr"><label>Mot de passe</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Au moins 8 caractères"><label>Classe (obligatoire pour créer un compte)</label><select id="cloudTrack"><option value="">Choisir ma classe</option><option value="ECT1">ECT1</option><option value="ECT2">ECT2</option><option value="ECG1">ECG1</option><option value="ECG2">ECG2</option></select><label>Langue vivante B (obligatoire)</label><select id="cloudLvb"><option value="">Choisir ma LVB</option><option value="es">Espagnol</option><option value="de">Allemand</option><option value="ar">Arabe</option><option value="zh">Chinois</option></select><div class="row" style="margin-top:10px"><button class="btn primary" id="cloudLogin" type="button">Se connecter</button><button class="btn" id="cloudSignup" type="button">Créer un compte</button></div></div><div id="cloudSignedIn" class="hidden"><p id="cloudAccountEmail" class="tiny"></p><button class="btn" id="cloudLogout" type="button">Se déconnecter</button></div><p id="cloudStatus" class="muted tiny" role="status" aria-live="polite">Non connecté. La sauvegarde locale continue de fonctionner.</p></div></div>
 <div class="card"><h2>💾 Sauvegarde et données</h2><p class="muted tiny">Tu peux exporter une copie de tes données ou restaurer une sauvegarde précédente.</p><button class="btn" id="exportData">Exporter mes données</button><label for="importData">Importer une sauvegarde JSON</label><input type="file" id="importData" accept=".json,application/json"><button class="btn" id="clearData">Effacer toutes mes données</button></div>
@@ -1060,6 +1063,7 @@ function renderSchoolTools(){
  $("#schoolRank").value=p.rank??"";
  $("#schoolClassSize").value=p.classsize??"";
  $("#schoolTrend").value=p.trend||"stable";
+ const synth=$("#schoolSynthesis");if(synth)synth.value=p.grades["Synthèse / résumé"]??"";
  const subjectBox=$("#schoolSubjectInputs");
  if(subjectBox){
   const subjectsForTrack=schoolSubjectsForTrack();
@@ -1076,6 +1080,7 @@ function renderSchoolTools(){
  }).join("");
  const list=$("#schoolPreferenceList");
  if(list)list.innerHTML=data.schoolPreferences.map((name,i)=>'<div style="display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--line)"><strong style="width:25px;color:var(--muted)">'+(i+1)+'.</strong><span style="flex:1;font-weight:700">'+escapeHtml(name)+'</span><button type="button" class="btn" data-school-move="'+i+'" data-direction="-1" aria-label="Monter '+escapeHtml(name)+'" '+(i===0?"disabled":"")+' style="padding:7px 11px">↑</button><button type="button" class="btn" data-school-move="'+i+'" data-direction="1" aria-label="Descendre '+escapeHtml(name)+'" '+(i===data.schoolPreferences.length-1?"disabled":"")+' style="padding:7px 11px">↓</button></div>').join("");
+ renderSchoolAdmissionEstimate();
 }
 $("#saveSchoolProfile").onclick=()=>{
  schoolDataInit();
@@ -1085,11 +1090,13 @@ $("#saveSchoolProfile").onclick=()=>{
  const rank=$("#schoolRank").value===""?null:Number($("#schoolRank").value);
  const classsize=$("#schoolClassSize").value===""?null:Number($("#schoolClassSize").value);
  const subjectGrades=[...document.querySelectorAll("[data-school-grade]")].map(el=>({key:el.dataset.schoolGrade,value:parseFrenchGrade(el.value)}));
- if([avg,mock,...subjectGrades.map(x=>x.value)].some(v=>v!==null&&(!Number.isFinite(v)||v<0||v>20))||[rank,classsize].some(v=>v!==null&&(!Number.isInteger(v)||v<1))){$("#schoolProfileStatus").textContent="Vérifie les notes (de 0 à 20) et les rangs saisis. Les virgules sont acceptées.";return}
+ const synthesis=parseFrenchGrade($("#schoolSynthesis")?.value);
+ if([avg,mock,synthesis,...subjectGrades.map(x=>x.value)].some(v=>v!==null&&(!Number.isFinite(v)||v<0||v>20))||[rank,classsize].some(v=>v!==null&&(!Number.isInteger(v)||v<1))){$("#schoolProfileStatus").textContent="Vérifie les notes (de 0 à 20) et les rangs saisis. Les virgules sont acceptées.";return}
  if(rank!==null&&classsize!==null&&rank>classsize){$("#schoolProfileStatus").textContent="Le rang ne peut pas dépasser l’effectif de la classe.";return}
  data.schoolProfile.avg=avg;data.schoolProfile.mock=mock;data.schoolProfile.rank=rank;data.schoolProfile.classsize=classsize;data.schoolProfile.trend=$("#schoolTrend").value;
  data.schoolProfile.grades={};
  subjectGrades.forEach(({key,value})=>{if(value!==null)data.schoolProfile.grades[key]=value});
+ if(synthesis!==null)data.schoolProfile.grades["Synthèse / résumé"]=synthesis;
  save();$("#schoolProfileStatus").textContent="Profil académique enregistré.";renderSchoolTools();
 };
 $("#schoolCriteriaSummary").addEventListener("input",e=>{
@@ -1100,7 +1107,43 @@ $("#schoolCriteriaSummary").addEventListener("input",e=>{
  const output=[...$("#schoolCriteriaSummary [data-criterion-value]")].find(el=>el.dataset.criterionValue===name);
  if(output)output.textContent=value+"/10";
  save();
+ renderSchoolAdmissionEstimate();
 });
+function renderSchoolAdmissionEstimate(){
+ const target=$("#schoolAdmissionEstimate");if(!target)return;
+ const p=data.schoolProfile||{},g=p.grades||{};
+ const val=k=>g[k]===undefined||g[k]===null||g[k]===""?null:Number(g[k]);
+ const avg=keys=>{const xs=keys.map(val).filter(v=>v!==null&&Number.isFinite(v));return xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null};
+ const subjectLvb=schoolSubjectsForTrack().find(x=>["Espagnol","Allemand","Arabe","Chinois"].includes(x));
+ const grades={maths:val("Mathématiques"),management:val("Management"),eco:avg(["Économie","Droit"]),lva:val("Anglais"),lvb:subjectLvb?val(subjectLvb):val("LVB"),culture:avg(["Culture générale","Philosophie"]),synth:val("Synthèse / résumé")};
+ const schools=[
+  {name:"HEC Paris",route:"BCE",c:[3,0,4,2,4,6,5,6]},
+  {name:"ESSEC",route:"BCE",c:[3,0,4,2,4,5,6,6]},
+  {name:"ESCP",route:"BCE",c:[4,0,5,3,4,5,4,5]},
+  {name:"EDHEC",route:"BCE",c:[3,0,4,2,4,5,6,6]},
+  {name:"emlyon",route:"BCE",c:[3,0,4,2,4,5,6,6]},
+  {name:"SKEMA",route:"BCE",c:[2,0,2,2,3,6,7,8]},
+  {name:"Audencia",route:"BCE",c:[2,0,3,2,5,4,6,8]},
+  {name:"Grenoble EM (GEM)",route:"BCE",c:[3,0,3,2,4,5,5,8]},
+  {name:"NEOMA",route:"ECRICOME",c:[0,2,3,2,5,7,6,7]},
+  {name:"KEDGE",route:"ECRICOME",c:[0,2,3,2,4,8,6,7]}
+ ];
+ const exam=[grades.synth,grades.synth,grades.lva,grades.lvb,grades.culture,grades.maths,grades.eco,grades.management];
+ const names=["Synthèse","Résumé","Anglais (LVA)","LVB","Culture générale","Mathématiques","Économie-Droit","Management"];
+ const results=schools.map(s=>{
+  let pts=0,coef=0,used=[];
+  s.c.forEach((c,i)=>{if(c&&exam[i]!==null&&Number.isFinite(exam[i])){pts+=exam[i]*c;coef+=c;used.push(names[i])}});
+  return {...s,score:coef?pts/coef:null,coverage:coef/30,used};
+ });
+ const available=results.filter(x=>x.score!==null);
+ const rows=results.map(x=>{
+  const grade=x.score===null?"—":x.score.toFixed(2).replace(".",",")+"/20";
+  const fill=Math.round(x.coverage*100);
+  return '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><strong>'+escapeHtml(x.name)+'</strong><strong>'+grade+'</strong></div><div class="tiny muted" style="display:flex;justify-content:space-between;gap:8px;margin-top:3px"><span>'+x.route+' · moyenne pondérée des écrits</span><span>'+fill+'% des coefficients couverts</span></div></div>';
+ }).join("");
+ const importance=schoolCriteria.reduce((sum,[name])=>sum+(Number(p.criteriaImportance?.[name])||5),0)/schoolCriteria.length;
+ target.innerHTML='<strong>Estimation personnalisée — concours 2027</strong><p class="tiny muted" style="margin:5px 0 10px">Les notes sont pondérées avec les coefficients officiels propres à chaque école. Les résultats se mettent à jour après chaque modification enregistrée.</p>'+rows+'<p class="tiny muted" style="margin-top:10px">Importance moyenne de tes critères : '+importance.toFixed(1).replace(".",",")+'/10. Tes cinq choix sont sauvegardés automatiquement.</p><p class="tiny muted">Cette moyenne estime ton profil aux écrits, pas une probabilité d’admission. Pour attribuer « très probable » à « très peu probable » de façon sérieuse, il faut disposer de notes d’épreuves en conditions concours et de barres d’admissibilité propres à l’ECT. Les barres publiées sont souvent agrégées ECG/ECT ou non officielles : les appliquer à ton dossier donnerait une précision artificielle.</p>';
+}
 $("#schoolPreferenceList").addEventListener("click",e=>{
  const button=e.target.closest("[data-school-move]");if(!button)return;
  schoolDataInit();
