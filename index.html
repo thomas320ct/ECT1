@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101d32">
+<title>ECT Performance</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f3f5f8;--panel:#fff;--ink:#17243a;--muted:#69778b;--navy:#101d32;--blue:#3167c8;--line:#e4e9f0;--green:#16845c;--red:#bd4d4d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--navy);color:#fff;padding:22px max(20px,calc((100vw - 1080px)/2)) 20px}
+.headerrow{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:800;letter-spacing:.08em;font-size:14px}.tag{font-size:12px;color:#c5d2e5}
+main{max-width:1080px;margin:22px auto;padding:0 16px 50px}.welcome{margin:0 0 18px}.welcome h1{font-size:26px;margin:0 0 4px}.muted{color:var(--muted)}
+nav{display:flex;gap:8px;overflow:auto;padding:4px 0 14px}
+nav button,.btn{border:0;border-radius:11px;padding:10px 14px;background:#e6ebf3;color:var(--ink);font-weight:650;cursor:pointer;white-space:nowrap}
+nav button.active,.btn.primary{background:var(--blue);color:white}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 2px 8px #13294b08}.span8{grid-column:span 8}.span4{grid-column:span 4}.span6{grid-column:span 6}.span12{grid-column:span 12}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0 0 7px}.big{font-size:32px;font-weight:800;letter-spacing:-.04em}.progress{height:9px;background:#e9edf3;border-radius:20px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--green);width:0}
+.task{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);align-items:flex-start}.task:last-child{border:0}.task input{margin-top:5px;width:18px;height:18px;accent-color:var(--green)}.task small{display:block;color:var(--muted)}
+.subjects{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.subject{border:1px solid var(--line);border-radius:12px;padding:12px}.subject strong{display:block}.subject small{color:var(--muted)}
+label{display:block;font-weight:650;font-size:13px;margin:12px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #d8e0ea;border-radius:10px;background:#fff;color:var(--ink);font:inherit}textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.question{font-size:17px;font-weight:700;margin:10px 0}.choice{display:block;border:1px solid var(--line);padding:11px;border-radius:10px;margin:8px 0;cursor:pointer}.choice input{width:auto;margin-right:8px}
+.feedback{padding:12px;border-radius:10px;background:#eef4ff;margin-top:12px}.good{color:var(--green);font-weight:750}.bad{color:var(--red);font-weight:750}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}
+.hidden{display:none!important}.tiny{font-size:12px}.footer{margin-top:20px;color:var(--muted);font-size:12px}
+@media(max-width:700px){.span8,.span4,.span6{grid-column:span 12}.welcome h1{font-size:23px}.subjects{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="headerrow"><div><div class="brand">ECT PERFORMANCE</div><div class="tag">Ton espace de progression en prépa</div></div><div class="tag">Version 1.0 · Hors ligne</div></div></header>
+<main>
+<section class="welcome"><h1>Construis ton avance.</h1><div class="muted">Un système simple pour travailler régulièrement, corriger tes erreurs et mesurer tes progrès.</div></section>
+<nav>
+<button class="active" data-tab="home">Accueil</button><button data-tab="work">Séance de travail</button><button data-tab="review">Révisions</button><button data-tab="grades">Résultats</button><button data-tab="settings">Personnalisation</button>
+</nav>
+<section id="home" class="page">
+<div class="grid">
+<div class="card span8"><h2>Ta journée</h2><div class="big"><span id="done">0</span><span class="muted"> / 5</span></div><div class="muted tiny">objectifs accomplis</div><div class="progress" style="margin:10px 0 8px"><i id="bar"></i></div><div id="tasks"></div><button class="btn" id="resetDay">Réinitialiser la journée</button></div>
+<div class="card span4"><h2>Priorités de progression</h2><p><strong>1. Anglais</strong><br><span class="muted tiny">Un entraînement court et fréquent.</span></p><p><strong>2. Régularité</strong><br><span class="muted tiny">Mieux vaut 45 minutes efficaces qu'une longue séance passive.</span></p><p><strong>3. Analyse des erreurs</strong><br><span class="muted tiny">Chaque erreur doit devenir une règle ou une méthode.</span></p></div>
+<div class="card span12"><h2>Mes matières</h2><div class="subjects" id="subjectCards"></div></div>
+<div class="card span12"><h2>Dernière consigne</h2><p class="muted">Après chaque exercice ou DS, note précisément ce qui t'a fait perdre des points : connaissance, méthode, raisonnement, rédaction ou gestion du temps.</p></div>
+</div></section>
+<section id="work" class="page hidden">
+<div class="grid"><div class="card span6"><h2>Préparer une séance</h2>
+<label>Matière</label><select id="workSubject"><option>Anglais</option><option>Mathématiques</option><option>Management</option><option>Économie-droit</option><option>Culture générale</option><option>Espagnol</option></select>
+<label>Durée</label><select id="workDuration"><option value="20">20 minutes</option><option value="45" selected>45 minutes</option><option value="60">1 heure</option><option value="90">1 h 30</option></select>
+<label>Objectif précis</label><textarea id="workGoal" placeholder="Ex. maîtriser le present perfect, refaire les exercices sur les suites..."></textarea>
+<button class="btn primary" id="startWork">Démarrer la séance</button><div id="sessionMsg" class="feedback hidden"></div></div>
+<div class="card span6"><h2>Minuteur de concentration</h2><div class="big" id="timer">45:00</div><div class="row"><button class="btn primary" id="timerStart">Démarrer</button><button class="btn" id="timerPause">Pause</button><button class="btn" id="timerReset">Remettre à zéro</button></div><p class="muted tiny">Le minuteur fonctionne tant que cette page reste ouverte.</p></div>
+<div class="card span12"><h2>Débrief de séance</h2><label>Ce que j'ai appris / compris</label><textarea id="debrief1"></textarea><label>Mes erreurs à ne plus refaire</label><textarea id="debrief2"></textarea><button class="btn primary" id="saveDebrief">Enregistrer mon débrief</button><div id="debriefMsg" class="muted tiny"></div></div></div>
+</section>
+<section id="review" class="page hidden">
+<div class="grid"><div class="card span6"><h2>Ajouter une carte de révision</h2><label>Matière</label><select id="cardSubject"><option>Anglais</option><option>Mathématiques</option><option>Management</option><option>Économie-droit</option><option>Culture générale</option><option>Espagnol</option></select><label>Question / notion à retrouver</label><textarea id="cardQ" placeholder="Ex. Comment forme-t-on le present perfect ?"></textarea><label>Réponse attendue</label><textarea id="cardA" placeholder="Écris la règle ou les éléments essentiels."></textarea><button class="btn primary" id="addCard">Ajouter à mes révisions</button></div>
+<div class="card span6"><h2>Cartes à revoir</h2><div id="reviewCount" class="big">0</div><p class="muted tiny">Les cartes sont enregistrées sur cet appareil. Une bonne réponse espace progressivement les révisions.</p><button class="btn primary" id="startReview">Commencer la révision</button><div id="reviewBox"></div></div>
+<div class="card span12"><h2>Mes cartes</h2><div id="cardList"></div></div></div>
+</section>
+<section id="grades" class="page hidden">
+<div class="grid"><div class="card span6"><h2>Enregistrer une note</h2><label>Matière</label><select id="gradeSubject"><option>Anglais</option><option>Mathématiques</option><option>Management</option><option>Économie-droit</option><option>Culture générale</option><option>Espagnol</option></select><label>Note sur 20</label><input id="gradeValue" type="number" min="0" max="20" step=".25" placeholder="Ex. 12,5"><label>Type d'évaluation</label><select id="gradeType"><option>DS</option><option>Khôlle</option><option>Devoir maison</option><option>Interrogation</option></select><button class="btn primary" id="addGrade">Enregistrer</button></div>
+<div class="card span6"><h2>Ma moyenne enregistrée</h2><div class="big" id="average">—</div><div class="muted tiny">Moyenne simple de toutes les notes saisies.</div></div>
+<div class="card span12"><h2>Historique des notes</h2><div id="gradeList"></div></div></div>
+</section>
+<section id="settings" class="page hidden">
+<div class="card"><h2>Personnalise tes objectifs</h2><p class="muted">Les objectifs initiaux sont une proposition de départ, pas une obligation quotidienne.</p><label>Ton objectif prioritaire</label><select id="priority"><option>Remonter mon niveau en anglais</option><option>Renforcer les mathématiques</option><option>Progresser en management</option><option>Progresser en économie-droit</option><option>Améliorer ma méthode de travail</option></select><label>Classement ou objectif personnel (facultatif)</label><input id="rankGoal" placeholder="Ex. viser le top 100"><button class="btn primary" id="saveSettings">Enregistrer mes préférences</button><p class="footer">Tes données restent dans le stockage local de ton navigateur. Elles ne sont ni envoyées à un serveur ni synchronisées automatiquement entre appareils. Pense à exporter régulièrement une sauvegarde.</p><button class="btn" id="exportData">Exporter mes données</button><label>Importer une sauvegarde JSON</label><input type="file" id="importData" accept=".json,application/json"><button class="btn" id="clearData">Effacer toutes mes données</button></div>
+</section>
+<div class="footer">ECT Performance est un outil personnel d'organisation et d'entraînement. Il ne remplace pas tes cours, tes enseignants ni les sujets officiels des concours.</div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const subjects=["Anglais","Mathématiques","Management","Économie-droit","Culture générale","Espagnol"];
+const defaultTasks=[["Anglais","30–45 min : grammaire, vocabulaire ou expression"],["Mathématiques","45 min : exercices et correction"],["Management","30 min : notions et application"],["Économie-droit","30 min : mécanismes et raisonnement"],["Révisions","20 min : rappel actif des notions précédentes"]];
+let data=load();
+function load(){try{return JSON.parse(localStorage.getItem("ectPerformance")||"{}")}catch{return {}}}
+function save(){localStorage.setItem("ectPerformance",JSON.stringify(data))}
+function today(){return new Date().toISOString().slice(0,10)}
+function renderTasks(){if(data.day!==today()){data.day=today();data.checked=[];save()}let checks=data.checked||[];$("#tasks").innerHTML=defaultTasks.map((t,i)=>`<label class="task"><input type="checkbox" data-task="${i}" ${checks.includes(i)?"checked":""}><span><strong>${t[0]}</strong><small>${t[1]}</small></span></label>`).join("");document.querySelectorAll("[data-task]").forEach(el=>el.onchange=()=>{let n=+el.dataset.task;data.checked=data.checked||[];data.checked=el.checked?[...data.checked,n]:data.checked.filter(x=>x!==n);save();updateProgress()});updateProgress()}
+function updateProgress(){let n=(data.checked||[]).length;$("#done").textContent=n;$("#bar").style.width=(n/5*100)+"%"}
+function renderSubjects(){$("#subjectCards").innerHTML=subjects.map(s=>`<div class="subject"><strong>${s}</strong><small>${(data.grades||[]).filter(g=>g.subject===s).length} note(s) enregistrée(s) · ${(data.cards||[]).filter(c=>c.subject===s).length} carte(s)</small></div>`).join("")}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("hidden",p.id!==b.dataset.tab));if(b.dataset.tab==="review")renderCards();if(b.dataset.tab==="grades")renderGrades()});
+$("#resetDay").onclick=()=>{data.checked=[];data.day=today();save();renderTasks()};
+$("#startWork").onclick=()=>{let s=$("#workSubject").value,d=$("#workDuration").value,g=$("#workGoal").value.trim();$("#sessionMsg").classList.remove("hidden");$("#sessionMsg").innerHTML=`Séance préparée : <strong>${s}</strong>, ${d} minutes.<br>Objectif : ${g||"réviser et s'entraîner sur une notion précise."}<br><br>Conseil : termine par 5 minutes de restitution sans regarder ton cours.`;timerSeconds=+d*60;renderTimer()};
+let timerSeconds=2700,timerId=null;
+function renderTimer(){$("#timer").textContent=String(Math.floor(timerSeconds/60)).padStart(2,"0")+":"+String(timerSeconds%60).padStart(2,"0")}
+$("#timerStart").onclick=()=>{if(timerId)return;timerId=setInterval(()=>{if(timerSeconds>0){timerSeconds--;renderTimer()}else{clearInterval(timerId);timerId=null;alert("Séance terminée ! Prends 5 minutes pour faire ton débrief.")}},1000)};
+$("#timerPause").onclick=()=>{clearInterval(timerId);timerId=null};$("#timerReset").onclick=()=>{clearInterval(timerId);timerId=null;timerSeconds=+$("#workDuration").value*60;renderTimer()};
+$("#saveDebrief").onclick=()=>{data.debriefs=data.debriefs||[];data.debriefs.unshift({date:today(),learned:$("#debrief1").value,errors:$("#debrief2").value});save();$("#debriefMsg").textContent="Débrief enregistré sur cet appareil."};
+$("#addCard").onclick=()=>{let q=$("#cardQ").value.trim(),a=$("#cardA").value.trim();if(!q||!a){alert("Renseigne la question et la réponse.");return}data.cards=data.cards||[];data.cards.push({id:Date.now(),subject:$("#cardSubject").value,q,a,due:today(),interval:1});save();$("#cardQ").value="";$("#cardA").value="";renderCards();alert("Carte ajoutée.")};
+function renderCards(){let cs=data.cards||[];let due=cs.filter(c=>c.due<=today());$("#reviewCount").textContent=due.length;$("#cardList").innerHTML=cs.length?cs.map(c=>`<div class="task"><span><strong>${c.subject}</strong><small>${escapeHtml(c.q)} · prochaine révision : ${c.due}</small></span><button class="btn" data-del="${c.id}">Supprimer</button></div>`).join(""):"<p class='muted'>Aucune carte pour le moment.</p>";document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{data.cards=data.cards.filter(c=>c.id!==+b.dataset.del);save();renderCards()})}
+let currentCard=null;
+$("#startReview").onclick=()=>{let c=(data.cards||[]).filter(c=>c.due<=today())[0];if(!c){$("#reviewBox").innerHTML="<p class='muted'>Aucune carte à revoir aujourd'hui. Ajoute des notions à apprendre.</p>";return}currentCard=c;$("#reviewBox").innerHTML=`<div class="feedback"><strong>${c.subject}</strong><p>${escapeHtml(c.q)}</p><button class="btn" id="showAnswer">Afficher la réponse</button><div id="answerArea"></div></div>`;$("#showAnswer").onclick=()=>{$("#answerArea").innerHTML=`<p>${escapeHtml(c.a)}</p><p>As-tu retrouvé la réponse ?</p><button class="btn" id="hard">Difficile</button> <button class="btn primary" id="easy">Facile</button>`;$("#hard").onclick=()=>rateCard(false);$("#easy").onclick=()=>rateCard(true)}};
+function rateCard(easy){let c=data.cards.find(x=>x.id===currentCard.id);c.interval=easy?Math.min(30,Math.max(1,c.interval*2)):1;c.due=new Date(Date.now()+c.interval*86400000).toISOString().slice(0,10);save();renderCards();$("#reviewBox").innerHTML="<p class='good'>Révision enregistrée. Continue avec la carte suivante.</p>"}
+function renderGrades(){let gs=data.grades||[];$("#average").textContent=gs.length?(gs.reduce((a,g)=>a+g.value,0)/gs.length).toFixed(2).replace(".",",")+"/20":"—";$("#gradeList").innerHTML=gs.length?`<table><thead><tr><th>Date</th><th>Matière</th><th>Type</th><th>Note</th></tr></thead><tbody>${gs.slice().reverse().map(g=>`<tr><td>${g.date}</td><td>${g.subject}</td><td>${g.type}</td><td><strong>${g.value}/20</strong></td></tr>`).join("")}</tbody></table>`:"<p class='muted'>Aucune note enregistrée.</p>"}
+$("#addGrade").onclick=()=>{let v=Number($("#gradeValue").value);if(!Number.isFinite(v)||v<0||v>20){alert("Entre une note comprise entre 0 et 20.");return}data.grades=data.grades||[];data.grades.push({date:today(),subject:$("#gradeSubject").value,type:$("#gradeType").value,value:v});save();$("#gradeValue").value="";renderGrades();renderSubjects()};
+$("#saveSettings").onclick=()=>{data.settings={priority:$("#priority").value,rankGoal:$("#rankGoal").value};save();alert("Préférences enregistrées.")};
+$("#exportData").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ect-performance-sauvegarde.json";a.click();URL.revokeObjectURL(a.href)};
+$("#importData").onchange=async e=>{try{data=JSON.parse(await e.target.files[0].text());save();location.reload()}catch{alert("Fichier de sauvegarde invalide.")}};
+$("#clearData").onclick=()=>{if(confirm("Effacer définitivement toutes les données locales de cette application ?")){localStorage.removeItem("ectPerformance");location.reload()}};
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+renderTasks();renderSubjects();renderGrades();renderCards();renderTimer();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
