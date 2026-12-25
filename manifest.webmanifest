@@ -1,10 +1,12 @@
 {
   "name": "ECT Performance",
-  "short_name": "ECT Perf",
+  "short_name": "ECT",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f3f5f8",
-  "theme_color": "#101d32",
+  "background_color": "#071b43",
+  "theme_color": "#071b43",
   "description": "Espace personnel de progression en prépa ECT",
-  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
 }
