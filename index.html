@@ -1437,8 +1437,10 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 .planning-calendar-nav{display:flex;align-items:center;gap:9px}
 .planning-calendar-nav strong{text-transform:capitalize;min-width:170px;text-align:center;color:#fff}
 .planning-calendar-nav .btn{min-width:38px;padding:7px 11px;color:#fff!important}
-.planning-calendar-grid{display:grid;grid-template-columns:52px repeat(7,minmax(100px,1fr));grid-template-rows:48px repeat(24,56px);gap:2px;margin-top:14px;min-width:780px}
-.planning-calendar-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+.planning-calendar-grid{display:grid;grid-template-columns:48px repeat(7,minmax(88px,1fr));grid-template-rows:40px repeat(24,36px);gap:2px;margin-top:10px;min-width:0;width:100%}
+.planning-calendar-scroll{display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:thin}
+.planning-calendar-scroll:focus{outline:2px solid var(--theme-mid);outline-offset:2px}
+.planning-calendar-scroll .planning-calendar-grid{min-width:680px}
 .planning-calendar-corner{position:sticky;left:0;z-index:3;background:var(--theme-deep);border-radius:7px}
 .planning-calendar-weekday{position:sticky;top:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--theme-dark);border-radius:7px;color:#fff;font-size:12px;font-weight:800}
 .planning-calendar-weekday strong{font-size:15px}
@@ -1446,14 +1448,14 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 .planning-calendar-hour{position:sticky;left:0;z-index:1;display:flex;align-items:flex-start;justify-content:center;padding-top:4px;background:var(--theme-deep);border-top:1px solid rgba(255,255,255,.15);border-radius:4px;color:#fff;font-size:11px;font-weight:700}
 .planning-calendar-slot{min-width:0;padding:3px;border-top:1px solid rgba(255,255,255,.2);border-left:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.045);overflow:hidden}
 .planning-calendar-slot.today{background:rgba(255,255,255,.09)}
-.planning-calendar-event{display:flex;flex-direction:column;gap:2px;margin-bottom:3px;padding:4px;border-radius:5px;background:var(--theme-mid);color:#fff;font-size:10px;line-height:1.2;min-width:0;overflow-wrap:anywhere}
+.planning-calendar-event{display:flex;flex-direction:column;gap:1px;margin-bottom:2px;padding:3px;border-radius:5px;background:var(--theme-mid);color:#fff;font-size:9px;line-height:1.15;min-width:0;overflow-wrap:anywhere}.planning-calendar-event small{font-size:8px;line-height:1.1;color:rgba(255,255,255,.86)}
 .planning-calendar-event time{font-weight:900}
 .planning-calendar-event.completed{opacity:.58;text-decoration:line-through}
 @media(max-width:600px){
- .planning-calendar-grid{grid-template-columns:42px repeat(7,100px);grid-template-rows:44px repeat(24,58px);min-width:742px;gap:2px}
+ .planning-calendar-grid{grid-template-columns:38px repeat(7,88px);grid-template-rows:38px repeat(24,36px);min-width:654px;width:654px;gap:2px}
  .planning-calendar-weekday{font-size:11px}
  .planning-calendar-hour{font-size:10px}
- .planning-calendar-event{font-size:9px;padding:3px}
+ .planning-calendar-event{font-size:8px;padding:2px}.planning-calendar-event small{font-size:7px}
  .planning-calendar-nav{gap:5px}
  .planning-calendar-nav strong{min-width:145px;font-size:12px}
 }
@@ -1524,7 +1526,7 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 <div id="newsStatus" class="feedback hidden" role="status" aria-live="polite"></div>
 <div id="newsList"></div>
 </div></div></section>
-<section id="planning" class="page hidden"><div class="grid"><div class="card span6"><h2>Ajouter une tâche</h2><label>Matière</label><select id="planSubject"><option>Anglais</option><option>Mathématiques</option><option>Management</option><option>Économie-droit</option><option>Culture générale</option><option>Espagnol</option><option>Autres</option></select><label>Travail à faire</label><textarea id="planTitle" placeholder="Ex. Refaire les exercices sur les suites"></textarea><div class="row plan-date-time-row"><div><label>Échéance</label><input id="planDate" type="date"></div><div><label>Horaire (facultatif)</label><input id="planTime" type="time"></div></div><label>Durée estimée (min)</label><input id="planDuration" type="number" min="5" max="600" value="45"><label>Priorité</label><select id="planPriority"><option value="1">Normale</option><option value="2">Importante</option><option value="3">Urgente</option></select><button class="btn primary" id="addPlan">Ajouter au planning</button></div><div class="card span6"><h2>À faire</h2><div id="planList"></div></div><div class="card span12"><details class="week-load-details"><summary>Charge des 7 prochains jours</summary><div id="weekLoad"></div></details></div><div class="card span12"><div class="planning-calendar"><div class="planning-calendar-head"><h2>Calendrier des tâches programmées</h2><div class="planning-calendar-nav"><button class="btn" type="button" id="calendarPrev" aria-label="Mois précédent">‹</button><strong id="calendarMonthLabel"></strong><button class="btn" type="button" id="calendarNext" aria-label="Mois suivant">›</button></div></div><p class="muted tiny">Retrouve ici les tâches auxquelles tu as attribué un horaire.</p><div class="planning-calendar-scroll"><div id="planningCalendar" class="planning-calendar-grid" aria-live="polite"></div></div></div></div></div></section>
+<section id="planning" class="page hidden"><div class="grid"><div class="card span6"><h2>Ajouter une tâche</h2><label>Matière</label><select id="planSubject"><option>Anglais</option><option>Mathématiques</option><option>Management</option><option>Économie-droit</option><option>Culture générale</option><option>Espagnol</option><option>Autres</option></select><label>Travail à faire</label><textarea id="planTitle" placeholder="Ex. Refaire les exercices sur les suites"></textarea><div class="row plan-date-time-row"><div><label>Échéance</label><input id="planDate" type="date"></div><div><label>Horaire (facultatif)</label><input id="planTime" type="time"></div></div><label>Durée estimée (min)</label><input id="planDuration" type="number" min="5" max="600" value="45"><label>Priorité</label><select id="planPriority"><option value="1">Normale</option><option value="2">Importante</option><option value="3">Urgente</option></select><button class="btn primary" id="addPlan">Ajouter au planning</button></div><div class="card span6"><h2>À faire</h2><div id="planList"></div></div><div class="card span12"><details class="week-load-details"><summary>Charge des 7 prochains jours</summary><div id="weekLoad"></div></details></div><div class="card span12"><div class="planning-calendar"><div class="planning-calendar-head"><h2>Calendrier des tâches programmées</h2><div class="planning-calendar-nav"><button class="btn" type="button" id="calendarPrev" aria-label="Mois précédent">‹</button><strong id="calendarMonthLabel"></strong><button class="btn" type="button" id="calendarNext" aria-label="Mois suivant">›</button></div></div><p class="muted tiny" id="calendarTaskCount">Les tâches avec un horaire apparaîtront ici.</p><div class="planning-calendar-scroll" tabindex="0" aria-label="Calendrier hebdomadaire, faire défiler horizontalement pour voir les jours"><div id="planningCalendar" class="planning-calendar-grid" aria-live="polite"></div></div></div></div></div></section>
 <section id="errors" class="page hidden"><div class="grid"><div class="card span6"><h2>Ajouter une erreur</h2><label>Matière</label><select id="errorSubject"><option>Anglais</option><option>Mathématiques</option><option>Management</option><option>Économie-droit</option><option>Culture générale</option><option>Espagnol</option></select><label>Notion / exercice</label><input id="errorTopic" placeholder="Notion concernée"><label>Mon erreur</label><textarea id="errorWhat" placeholder="Ce que j’ai fait de faux ou oublié"></textarea><label>Pourquoi ?</label><textarea id="errorWhy" placeholder="Cause de l’erreur"></textarea><label>La bonne méthode à retenir</label><textarea id="errorFix" placeholder="Ce que je dois faire la prochaine fois"></textarea><button class="btn primary" id="addError">Enregistrer l’erreur</button></div><div class="card span6"><h2>Erreurs à retravailler</h2><div id="errorList"></div></div></div></section>
 <section id="work" class="page hidden">
 <div class="grid"><div class="card span6"><h2>Préparer une séance</h2>
@@ -1686,24 +1688,44 @@ function renderTasks(){if(data.day!==today()){data.day=today();data.checked=[];s
 function updateProgress(){let n=(data.checked||[]).length,total=orderedTasksForToday().length;$("#done").textContent=n;const count=$("#done")?.nextElementSibling;if(count)count.textContent=" / "+total;$("#bar").style.width=(n/Math.max(1,total)*100)+"%"}
 function renderSubjects(){$("#subjectCards").innerHTML=subjects.map(s=>`<div class="subject"><strong>${s}</strong><small>${(data.cards||[]).filter(c=>c.subject===s).length} carte(s) de révision</small></div>`).join("")}
 function renderStats(){let sessions=data.sessions||[],mins=sessions.reduce((a,s)=>a+(Number(s.minutes)||0),0);$("#totalMinutes").textContent=mins>=60?Math.floor(mins/60)+" h "+mins%60+" min":mins+" min";$("#dueCount").textContent=(data.cards||[]).filter(c=>c.due<=today()).length;$("#sessionCount").textContent=sessions.length;const days=new Set(sessions.map(s=>s.date).filter(Boolean));let cursor=new Date();if(!days.has(localToday()))cursor.setDate(cursor.getDate()-1);let streak=0;while(days.has(cursor.getFullYear()+"-"+String(cursor.getMonth()+1).padStart(2,"0")+"-"+String(cursor.getDate()).padStart(2,"0"))){streak++;cursor.setDate(cursor.getDate()-1)}$("#studyStreak").textContent=streak+" j"}
+function renderPlans(){
+ const list=$("#planList"),week=$("#weekLoad");
+ const plans=(data.plans||[]).slice().sort((a,b)=>String(a.date||"").localeCompare(String(b.date||""))||String(a.time||"").localeCompare(String(b.time||"")));
+ if(list){
+  list.innerHTML=plans.length?plans.map(p=>{
+   const date=formatPlanningDate(p.date)||"Sans échéance",time=p.time?" · "+escapeHtml(p.time):"",duration=Number(p.duration)||45;
+   const priority=({1:"Normale",2:"Importante",3:"Urgente"})[Number(p.priority)]||"Normale";
+   return '<div class="plan-item"><label class="plan-check"><input type="checkbox" data-plan-done="'+escapeHtml(String(p.id))+'" '+(p.done?"checked":"")+'><span><strong>'+escapeHtml(p.subject||"Autres")+' · '+escapeHtml(p.title||"Tâche")+'</strong><small>'+escapeHtml(date)+time+' · '+duration+' min · '+priority+'</small></span></label><button class="btn" type="button" data-plan-del="'+escapeHtml(String(p.id))+'" aria-label="Supprimer cette tâche">×</button></div>';
+  }).join(""):'<p class="muted">Aucune tâche pour le moment.</p>';
+  list.querySelectorAll("[data-plan-done]").forEach(input=>input.onchange=()=>{const p=(data.plans||[]).find(x=>String(x.id)===input.dataset.planDone);if(!p)return;p.done=input.checked;save();renderPlans()});
+  list.querySelectorAll("[data-plan-del]").forEach(button=>button.onclick=()=>{const id=button.dataset.planDel;data.deletedPlanIds=data.deletedPlanIds||[];if(!data.deletedPlanIds.some(x=>String(x)===id))data.deletedPlanIds.push(id);data.plans=(data.plans||[]).filter(p=>String(p.id)!==id);save();renderPlans()});
+ }
+ if(week){
+  const days=Array.from({length:7},(_,i)=>dayPlus(i)),upcoming=plans.filter(p=>days.includes(String(p.date||"").slice(0,10)));
+  week.innerHTML=upcoming.length?days.map(key=>{const items=upcoming.filter(p=>String(p.date||"").slice(0,10)===key);if(!items.length)return "";const total=items.reduce((sum,p)=>sum+(Number(p.duration)||45),0);return '<div class="task"><span><strong>'+escapeHtml(formatPlanningDate(key))+'</strong><small>'+items.length+' tâche(s) · '+total+' min</small>'+items.map(p=>'<small>'+escapeHtml(p.time? p.time+" · ":"")+escapeHtml(p.subject||"Autres")+' : '+escapeHtml(p.title||"")+'</small>').join("")+'</span></div>'}).join(""):'<p class="muted">Aucune tâche prévue dans les 7 prochains jours.</p>';
+ }
+ renderPlanningCalendar();
+}
 function formatPlanningDate(value){if(!value)return "";const m=String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return value;const d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));const days=["di","lu","ma","me","je","ve","sa"];return days[d.getDay()].replace(/^./,c=>c.toUpperCase())+" "+m[3]+"/"+m[2]+"/"+m[1]}
 
 let planningCalendarWeekStart=(()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d})();
 function renderPlanningCalendar(){
- const target=$("#planningCalendar"),label=$("#calendarMonthLabel");if(!target||!label)return;
+ const target=$("#planningCalendar"),label=$("#calendarMonthLabel"),count=$("#calendarTaskCount");if(!target||!label)return;
  const start=new Date(planningCalendarWeekStart);start.setHours(0,0,0,0);
  const end=new Date(start);end.setDate(end.getDate()+6);
  const fmt=d=>d.toLocaleDateString("fr-FR",{day:"2-digit",month:"short"});
  label.textContent=fmt(start)+" – "+fmt(end)+" "+end.getFullYear();
  const weekdays=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
- let markup='<div class="planning-calendar-corner"></div>'+weekdays.map((day,i)=>{const d=new Date(start);d.setDate(d.getDate()+i);const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");return '<div class="planning-calendar-weekday'+(key===localToday()?" today":"")+'">'+day+'<strong>'+d.getDate()+'</strong></div>'}).join("");
+ const weekKeys=Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(d.getDate()+i);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")});
+ const scheduled=(data.plans||[]).filter(p=>weekKeys.includes(String(p.date||"").slice(0,10))&&/^([01]\\d|2[0-3]):[0-5]\\d$/.test(String(p.time||"")));
+ if(count)count.textContent=scheduled.length?scheduled.length+" tâche(s) programmée(s) cette semaine. Fais glisser le calendrier de gauche à droite pour voir tous les jours.":"Aucune tâche avec horaire cette semaine. Ajoute une tâche avec une date et un horaire pour la voir apparaître ici.";
+ let markup='<div class="planning-calendar-corner"></div>'+weekdays.map((day,i)=>{const d=new Date(start);d.setDate(d.getDate()+i);const key=weekKeys[i];return '<div class="planning-calendar-weekday'+(key===localToday()?" today":"")+'">'+day+'<strong>'+d.getDate()+'</strong></div>'}).join("");
  for(let hour=0;hour<24;hour++){
   markup+='<div class="planning-calendar-hour">'+String(hour).padStart(2,"0")+' h</div>';
   for(let day=0;day<7;day++){
-   const d=new Date(start);d.setDate(d.getDate()+day);
-   const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-   const items=(data.plans||[]).filter(p=>p.date===key&&String(p.time||"").trim()&&Number(String(p.time).slice(0,2))===hour).slice().sort((x,y)=>String(x.time).localeCompare(String(y.time)));
-   const events=items.map(p=>'<div class="planning-calendar-event'+(p.done?" completed":"")+'" title="'+escapeHtml(p.subject+" · "+p.title)+'"><time>'+escapeHtml(p.time)+'</time><span>'+escapeHtml(p.title)+'</span></div>').join("");
+   const key=weekKeys[day];
+   const items=scheduled.filter(p=>String(p.date).slice(0,10)===key&&Number(String(p.time).slice(0,2))===hour).slice().sort((x,y)=>String(x.time).localeCompare(String(y.time)));
+   const events=items.map(p=>'<div class="planning-calendar-event'+(p.done?" completed":"")+'" title="'+escapeHtml((p.subject||"Autres")+" · "+(p.title||"Tâche"))+'"><time>'+escapeHtml(p.time)+'</time><span>'+escapeHtml(p.title||"Tâche")+'</span><small>'+escapeHtml(p.subject||"Autres")+'</small></div>').join("");
    markup+='<div class="planning-calendar-slot'+(key===localToday()?" today":"")+'">'+events+'</div>';
   }
  }
