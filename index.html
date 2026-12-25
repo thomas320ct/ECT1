@@ -170,6 +170,14 @@ function renderNews(){
  const updated=$("#newsUpdated");if(updated&&dailyNews.updatedAt)updated.textContent="Sélection du "+(dailyNews.date||"jour")+" · mise à jour "+newsDateLabel(dailyNews.updatedAt)+" · "+(dailyNews.articles||[]).length+" articles";
  if(preview){const top=(dailyNews.articles||[]).slice(0,3);preview.innerHTML=top.length?top.map(x=>'<div style="padding:9px 0;border-bottom:1px solid var(--line)"><span class="tiny muted">'+newsEscape(x.category||"Actualité")+' · '+newsEscape(x.languageLabel||"Français")+'</span><strong style="display:block;margin:3px 0">'+newsEscape(x.title)+'</strong><span class="tiny">'+newsEscape(x.summary||"")+'</span></div>').join(""):'<p class="muted tiny">Les actualités du jour seront affichées dès que la sélection quotidienne sera disponible.</p>'}
 }
+function updateHomeNewsVisibility(){
+ const card=$("#homeNewsCard");if(!card)return;
+ const day=localToday();
+ if(dailyNews.date===day&&(dailyNews.articles||[]).length){
+  if(localStorage.getItem("ectNewsHomeSeenDate")===day)card.classList.add("hidden");
+  else{card.classList.remove("hidden");localStorage.setItem("ectNewsHomeSeenDate",day)}
+ }else card.classList.add("hidden");
+}
 function toggleNewsFavorite(id){
  const all=data.newsFavorites||[],key=String(id),exists=all.some(x=>String(x.id)===key);
  if(exists)data.newsFavorites=all.filter(x=>String(x.id)!==key);
@@ -179,7 +187,7 @@ function toggleNewsFavorite(id){
 function setNewsView(view){newsView=view;$("#newsLatestTab").classList.toggle("primary",view==="latest");$("#newsFavoritesTab").classList.toggle("primary",view==="favorites");renderNews()}
 async function loadDailyNews(force=false){
  const todayKey=localToday(),status=$("#newsStatus"),cached=(()=>{try{return JSON.parse(localStorage.getItem("ectNewsDaily")||"null")}catch{return null}})();
- if(!force&&cached?.date===todayKey){dailyNews=cached;renderNews();return}
+ if(!force&&cached?.date===todayKey){dailyNews=cached;renderNews();updateHomeNewsVisibility();return}
  if(status){status.classList.remove("hidden");status.textContent="Récupération de la sélection du jour…"}
  try{
   const response=await fetch("./news/daily.json?ts="+Date.now(),{cache:"no-store"});
@@ -192,7 +200,7 @@ async function loadDailyNews(force=false){
   if(cached?.articles?.length)dailyNews=cached;
   if(status){status.classList.remove("hidden");status.textContent=cached?.articles?.length?"Impossible de récupérer les nouveautés. La dernière sélection enregistrée reste affichée.":"Les actualités du jour ne sont pas encore disponibles. Réessaie lorsque tu seras connecté à Internet."}
  }
- renderNews();
+ renderNews();updateHomeNewsVisibility();
 }
 $("#newsLatestTab").onclick=()=>setNewsView("latest");
 $("#newsFavoritesTab").onclick=()=>setNewsView("favorites");
