@@ -1037,7 +1037,7 @@ function schoolDataInit(){
 function schoolSubjectsForTrack(){
  const track=String(data.academicTrack||"ECT1");
  const isEcg=track.startsWith("ECG");
- return (isEcg?schoolSubjectSets.ECG:schoolSubjectSets.ECT).map(s=>s==="ESH / HGG"?(data.ecgOption==="HGG"?"HGG":"ESH"):s);
+ return (isEcg?schoolSubjectSets.ECG:schoolSubjectSets.ECT).map(s=>s==="ESH / HGG"?(data.ecgOption==="HGG"?"HGG":"ESH"):s==="LVB"?lvbSubjectName(data.lvb):s);
 }
 function renderSchoolTools(){
  schoolDataInit();
