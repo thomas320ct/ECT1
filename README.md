@@ -77,3 +77,8 @@ Les sections « Mes cours » et « Professeur » ont été retirées de l'interf
 - Les favoris sont enregistrés dans les données de l’utilisateur et suivent la synchronisation Supabase déjà activée.
 - Sources utilisées : Le Monde, franceinfo, Nachrichtenleicht (Deutschlandfunk) et Deutsche Welle.
 - Les actualités restent accessibles hors ligne si elles ont déjà été chargées ; les nouvelles actualités nécessitent une connexion Internet.
+
+
+## Actualités personnalisées par langue vivante B (version 3.2)
+
+Le fil quotidien affiche cinq actualités : une économique, une politique et une générale en français, une en anglais et une dans la LVB choisie (espagnol, allemand, arabe ou chinois). Les articles LVB des quatre langues sont récupérés dans le fichier quotidien, puis l’application n’affiche que celle du profil. La langue choisie est enregistrée dans le profil local et dans les métadonnées du compte Supabase. L’agrégation utilise des flux RSS publics gratuits ; la disponibilité dépend de la publication des médias.
