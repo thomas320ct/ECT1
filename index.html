@@ -65,7 +65,182 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .coach-option input{width:auto;margin-right:8px}.coach-feedback{padding:13px;border-radius:12px;background:#eef4ff;margin-top:12px}
 .coach-feedback.correct{background:#eaf7f0}.coach-feedback.incorrect{background:#fff0f0}
 @media(max-width:700px){.coach-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.coach-chat{max-height:320px}}
-@media(max-width:680px){}</style>
+@media(max-width:680px){}
+/* Refonte visuelle — ECT Performance */
+:root{
+  --bg:#f2f5fa;
+  --panel:#ffffff;
+  --ink:#14243d;
+  --muted:#738198;
+  --navy:#0b1c36;
+  --blue:#356fe0;
+  --line:#e4eaf3;
+  --green:#14966b;
+  --red:#c44f59;
+  --shadow:0 14px 38px rgba(17,38,72,.075);
+}
+body{
+  background:
+    radial-gradient(ellipse at 90% 0%,rgba(71,119,215,.12),transparent 30%),
+    linear-gradient(180deg,#f6f8fc 0%,#eef2f8 100%);
+  color:var(--ink);
+  font-size:15px;
+}
+header{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(115deg,#091a33 0%,#142f56 58%,#28558e 100%);
+  padding-top:26px;
+  padding-bottom:28px;
+}
+header:after{
+  content:"";
+  position:absolute;
+  width:260px;height:260px;
+  right:-75px;top:-150px;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:50%;
+  box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025);
+  pointer-events:none;
+}
+.headerrow{position:relative;z-index:1}
+.brand{font-size:12px;letter-spacing:.2em}
+.tag{font-size:13px;margin-top:3px;color:#c6d6ee}
+.header-mark{
+  width:48px;height:48px;border-radius:16px;
+  background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.07));
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 8px 24px rgba(0,0,0,.15);
+}
+main{max-width:1120px;margin:26px auto 0}
+.welcome{padding:10px 3px 22px}
+.welcome h1{font-size:clamp(29px,4.2vw,39px);line-height:1.12;letter-spacing:-.06em}
+.welcome .muted{font-size:14px;max-width:560px}
+nav{
+  border:1px solid rgba(222,230,242,.85);
+  border-radius:17px;
+  padding:9px;
+  margin:0 0 20px;
+  background:rgba(255,255,255,.82);
+  box-shadow:0 8px 24px rgba(18,42,78,.055);
+}
+nav button{
+  background:transparent;
+  color:#64738a;
+  border-radius:11px;
+  padding:10px 14px;
+}
+nav button.active{
+  background:linear-gradient(135deg,#17365f,#28558e);
+  color:#fff;
+  box-shadow:0 5px 13px rgba(22,52,91,.2);
+}
+.card{
+  background:rgba(255,255,255,.96);
+  border:1px solid rgba(222,230,242,.95);
+  border-radius:20px;
+  padding:21px;
+  box-shadow:var(--shadow);
+}
+.card h2{font-size:16px;font-weight:780;letter-spacing:-.025em}
+#homeNewsCard{
+  background:linear-gradient(135deg,#fff 0%,#f7faff 100%);
+  border-color:#dce6f6;
+}
+#homeNewsCard h2:before{
+  content:"";
+  display:inline-block;
+  width:7px;height:7px;
+  margin:0 9px 2px 0;
+  border-radius:50%;
+  background:#e4a83b;
+  box-shadow:0 0 0 4px rgba(228,168,59,.13);
+}
+.statbox{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(145deg,#f3f7fd,#eaf1fb);
+  border:1px solid #e3ebf7;
+  border-radius:16px;
+}
+.statbox:after{
+  content:"";
+  position:absolute;
+  width:54px;height:54px;
+  right:-20px;bottom:-24px;
+  border:8px solid rgba(65,111,190,.07);
+  border-radius:50%;
+}
+.statbox strong{color:#193b69}
+.progress{height:11px;background:#e8edf5;border-radius:99px}
+.progress>i{background:linear-gradient(90deg,#15966d,#55c39a);border-radius:99px}
+.subject{
+  background:linear-gradient(145deg,#fff,#f8faff);
+  border:1px solid #e5ebf4;
+  border-radius:15px;
+}
+.subject strong{color:#203b61}
+.btn{border:1px solid #e1e8f2;background:#f4f7fb;color:#334761}
+.btn.primary{
+  border-color:transparent;
+  background:linear-gradient(135deg,#3978e8,#2858bd);
+  box-shadow:0 6px 15px rgba(53,105,212,.2);
+}
+input,select,textarea{
+  background:#fbfcfe;
+  border-color:#dce4ef;
+  border-radius:12px;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:#83a6e8;
+  box-shadow:0 0 0 4px rgba(53,105,212,.11);
+}
+.task,.plan-item{border-color:#edf0f5}
+.feedback{background:#f0f5ff;border:1px solid #dfe9fb}
+.update-notice{border-radius:16px}
+#settings>.card{box-shadow:var(--shadow)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid rgba(53,105,212,.3);outline-offset:3px;
+}
+@media(max-width:700px){
+  header{padding:20px 17px 23px}
+  main{margin:18px auto 0;padding:0 13px 38px}
+  .welcome{padding:7px 3px 17px}
+  .welcome h1{font-size:29px}
+  nav{
+    position:sticky;top:0;z-index:30;
+    margin:0 -13px 16px;
+    padding:9px 13px 12px;
+    border-radius:0 0 16px 16px;
+    border-left:0;border-right:0;border-top:0;
+    background:rgba(246,248,252,.94);
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+    box-shadow:0 7px 18px rgba(17,38,72,.055);
+  }
+  nav button{padding:10px 13px}
+  .card{padding:17px;border-radius:18px}
+  .statbox{padding:12px}
+  .quick-actions{border-color:#e9edf4}
+}
+@media(prefers-color-scheme:dark){
+  body{background:#0d1728;color:#e8eef8}
+  .card{background:#152238;border-color:#263650;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+  nav{background:rgba(19,33,54,.94);border-color:#2b3d58}
+  nav button{color:#bdcbe0}
+  nav button.active{color:#fff}
+  .welcome .muted,.muted,.tag{color:#aab9cf}
+  .statbox,.subject{background:#1b2c45;border-color:#2b3e5b}
+  .statbox strong,.subject strong{color:#e5efff}
+  input,select,textarea{background:#101d31;color:#e8eef8;border-color:#344760}
+  .btn{background:#233650;color:#e4edfa;border-color:#344a67}
+  .btn.primary{background:linear-gradient(135deg,#3978e8,#2858bd);color:#fff}
+  #homeNewsCard{background:linear-gradient(135deg,#152238,#1b2e4b);border-color:#304967}
+  .feedback{background:#1c304d;border-color:#304967}
+  .task,.plan-item{border-color:#2a3a52}
+}
+
+</style>
 </head>
 <body>
 <header><div class="headerrow"><div><div class="brand">ECT PERFORMANCE</div><div class="tag">Ton espace de progression en prépa</div></div><div class="header-mark" aria-hidden="true">ECT<span>+</span></div></div></header>
