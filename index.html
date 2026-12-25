@@ -791,14 +791,14 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 <div id="newsStatus" class="feedback hidden" role="status" aria-live="polite"></div>
 <div id="newsList"></div>
 </div></div></section>
-<section id="planning" class="page hidden"><div class="grid"><div class="card span6"><h2>Ajouter une tâche</h2><label>Matière</label><select id="planSubject"><option>Anglais</option><option>Mathématiques</option><option>Management</option><option>Économie-droit</option><option>Culture générale</option><option>Espagnol</option><option>Autres</option></select><label>Travail à faire</label><textarea id="planTitle" placeholder="Ex. Refaire les exercices sur les suites"></textarea><div class="row"><div><label>Échéance</label><input id="planDate" type="date"></div><div><label>Horaire (facultatif)</label><input id="planTime" type="time"></div></div><label>Durée estimée (min)</label><input id="planDuration" type="number" min="5" max="600" value="45"><label>Priorité</label><select id="planPriority"><option value="1">Normale</option><option value="2">Importante</option><option value="3">Urgente</option></select><button class="btn primary" id="addPlan">Ajouter au planning</button></div><div class="card span6"><h2>À faire</h2><div id="planList"></div></div><div class="card span12"><h2>Charge des 7 prochains jours</h2><div id="weekLoad"></div></div></div></section>
+<section id="planning" class="page hidden"><div class="grid"><div class="card span6"><h2>Ajouter une tâche</h2><label>Matière</label><select id="planSubject"><option>Anglais</option><option>Mathématiques</option><option>Management</option><option>Économie-droit</option><option>Culture générale</option><option>Espagnol</option><option>Autres</option></select><label>Travail à faire</label><textarea id="planTitle" placeholder="Ex. Refaire les exercices sur les suites"></textarea><div class="row plan-date-time-row"><div><label>Échéance</label><input id="planDate" type="date"></div><div><label>Horaire (facultatif)</label><input id="planTime" type="time"></div></div><label>Durée estimée (min)</label><input id="planDuration" type="number" min="5" max="600" value="45"><label>Priorité</label><select id="planPriority"><option value="1">Normale</option><option value="2">Importante</option><option value="3">Urgente</option></select><button class="btn primary" id="addPlan">Ajouter au planning</button></div><div class="card span6"><h2>À faire</h2><div id="planList"></div></div><div class="card span12"><h2>Charge des 7 prochains jours</h2><div id="weekLoad"></div></div></div></section>
 <section id="errors" class="page hidden"><div class="grid"><div class="card span6"><h2>Ajouter une erreur</h2><label>Matière</label><select id="errorSubject"><option>Anglais</option><option>Mathématiques</option><option>Management</option><option>Économie-droit</option><option>Culture générale</option><option>Espagnol</option></select><label>Notion / exercice</label><input id="errorTopic" placeholder="Notion concernée"><label>Mon erreur</label><textarea id="errorWhat" placeholder="Ce que j’ai fait de faux ou oublié"></textarea><label>Pourquoi ?</label><textarea id="errorWhy" placeholder="Cause de l’erreur"></textarea><label>La bonne méthode à retenir</label><textarea id="errorFix" placeholder="Ce que je dois faire la prochaine fois"></textarea><button class="btn primary" id="addError">Enregistrer l’erreur</button></div><div class="card span6"><h2>Erreurs à retravailler</h2><div id="errorList"></div></div></div></section>
 <section id="work" class="page hidden">
 <div class="grid"><div class="card span6"><h2>Préparer une séance</h2>
 <label>Matière</label><select id="workSubject"><option>Anglais</option><option>Mathématiques</option><option>Management</option><option>Économie-droit</option><option>Culture générale</option><option>Espagnol</option></select>
 <label>Objectif précis</label><textarea id="workGoal" placeholder="Ex. maîtriser le present perfect, refaire les exercices sur les suites..."></textarea>
 <button class="btn primary" id="startWork">Démarrer la séance</button><div id="sessionMsg" class="feedback hidden"></div></div>
-<div class="card span6"><h2>Minuteur de concentration</h2><div class="big" id="timer" role="button" tabindex="0" aria-label="Modifier la durée du minuteur" title="Cliquer pour modifier la durée">45:00</div><div class="row"><button class="btn primary" id="timerStart">Démarrer</button><button class="btn" id="timerPause">Pause</button><button class="btn" id="timerReset">Remettre à zéro</button></div><p class="muted tiny">Le minuteur continue de décompter même si tu changes d’onglet ou si l’application passe en arrière-plan.</p></div>
+<div class="card span6"><h2>Minuteur de concentration</h2><div class="big" id="timer" role="button" tabindex="0" aria-label="Modifier la durée du minuteur" title="Cliquer pour modifier la durée">45:00</div><div class="row timer-controls"><button class="btn primary" id="timerStart">Démarrer</button><button class="btn" id="timerPause">Pause</button><button class="btn" id="timerReset">Remettre à zéro</button></div><p class="muted tiny">Le minuteur continue de décompter même si tu changes d’onglet ou si l’application passe en arrière-plan.</p></div>
 <div class="card span12"><h2>Débrief de séance</h2><label>Ce que j'ai appris / compris</label><textarea id="debrief1"></textarea><label>Mes erreurs à ne plus refaire</label><textarea id="debrief2"></textarea><button class="btn primary" id="saveDebrief">Enregistrer mon débrief</button><div id="debriefMsg" class="muted tiny"></div></div></div>
 </section>
 <section id="review" class="page hidden">
@@ -1340,3 +1340,18 @@ $("#checkUpdate").onclick=async()=>{
 
 </script>
 </body></html>
+
+/* Correctifs d'affichage mobile : planning et commandes du minuteur */
+.plan-date-time-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
+.plan-date-time-row>div{min-width:0;flex:initial}
+.plan-date-time-row input{display:block;width:100%;min-width:0;max-width:100%;font-size:14px;padding-left:9px;padding-right:9px}
+.timer-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:stretch}
+.timer-controls>*{min-width:0;flex:initial}
+.timer-controls .btn{width:100%;padding:9px 5px;font-size:12px;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+@media(max-width:700px){
+  .plan-date-time-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .plan-date-time-row label{font-size:11px}
+  .plan-date-time-row input{font-size:13px;padding:10px 6px}
+  .timer-controls{gap:6px}
+  .timer-controls .btn{font-size:11px;padding:9px 3px;min-height:44px}
+}
