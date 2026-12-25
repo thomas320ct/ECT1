@@ -137,7 +137,7 @@ let data=load();
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudPendingRemote=null,cloudSaveTimer=null;
 data.plans=data.plans||[];data.sessions=data.sessions||[];data.errors=data.errors||[];data.grades=(data.grades||[]).map(g=>({...g,coef:Number(g.coef)||1,scale:Number(g.scale)||20}));
 function load(){try{return JSON.parse(localStorage.getItem("ectPerformance")||"{}")}catch{return {}}}
-function save(){const snapshot=JSON.stringify(data);localStorage.setItem("ectPerformance",snapshot);const owner=localStorage.getItem("ectLocalOwner");if(owner)localStorage.setItem("ectPerformance:"+owner,snapshot);localStorage.setItem("ectLocalModifiedAt",String(Date.now()));if(cloudUser&&cloudReady){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(pushCloudData,700)}}
+function save(){const snapshot=JSON.stringify(data);localStorage.setItem("ectPerformance",snapshot);const owner=localStorage.getItem("ectLocalOwner");if(owner)localStorage.setItem("ectPerformance:"+owner,snapshot);const modifiedAt=String(Date.now());localStorage.setItem("ectLocalModifiedAt",modifiedAt);const ownerForSync=localStorage.getItem("ectLocalOwner");if(ownerForSync)localStorage.setItem("ectLocalModifiedAt:"+ownerForSync,modifiedAt);if(cloudUser&&cloudReady){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(pushCloudData,700)}}
 function localToday(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function dayPlus(n){let d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function weightedAverage(gs){let total=0,coef=0;gs.forEach(g=>{let k=Number(g.coef)||1;total+=Number(g.value)*20/(Number(g.scale)||20)*k;coef+=k});return coef?total/coef:null}
@@ -291,7 +291,7 @@ async function pushCloudData(){
 async function applyRemoteCloudPayload(remotePayload,remoteUpdatedAt){
   if(!cloudUser||!cloudReady||!remotePayload)return;
   const before=JSON.stringify(data);
-  const localModified=Number(localStorage.getItem("ectLocalModifiedAt")||0);
+  const localModified=Number(localStorage.getItem("ectLocalModifiedAt:"+cloudUser.id)||localStorage.getItem("ectLocalModifiedAt")||0);
   const lastSync=Number(localStorage.getItem("ectCloudLastSync")||0);
   const localHasPendingChanges=localModified>lastSync;
   data=mergeCloudData(data,remotePayload,localHasPendingChanges?"local":"remote");
