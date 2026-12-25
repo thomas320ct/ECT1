@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 
 const FEEDS = [
   { url: "https://www.lemonde.fr/economie/rss_full.xml", category: "Économie", language: "fr", source: "Le Monde" },
@@ -62,5 +62,6 @@ selected = [...new Map(selected.map(a => [a.id, a])).values()]
 if (!selected.length) throw new Error("No recent articles were retrieved; refusing to overwrite the previous daily file.");
 const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const output = { date, updatedAt: new Date().toISOString(), articles: selected, sources: [...new Set(selected.map(a => a.source))], feedErrors: results.filter(r => r.status === "rejected").length };
+await mkdir("news", { recursive: true });
 await writeFile("news/daily.json", JSON.stringify(output, null, 2) + "\n");
 console.log("Published " + selected.length + " articles for " + date + "; failed feeds: " + output.feedErrors);
