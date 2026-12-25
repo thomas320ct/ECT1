@@ -763,6 +763,20 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 .settings-panel{display:grid;gap:14px;max-width:780px;margin:0 auto}.settings-panel>.card{width:100%;margin:0}.settings-intro{background:linear-gradient(145deg,#fff,#f6f9ff)}#settingsGoalsContent .card{margin-top:12px}.settings-panel .app-version{margin-top:20px}
 @media(max-width:700px){.settings-tabs{margin:0 -13px 14px;border-left:0;border-right:0;border-radius:0 0 15px 15px;padding:9px 13px}.settings-tab{padding:10px 12px}.settings-panel{gap:11px}}
 @media(prefers-color-scheme:dark){.settings-tabs{background:#152238;border-color:#2b3e5b}.settings-tab{background:#233650;color:#d0dced}.settings-tab.active{background:linear-gradient(135deg,#3978e8,#2858bd);color:#fff}.settings-intro{background:#152238}}
+/* Correctifs d'affichage mobile : planning et commandes du minuteur */
+.plan-date-time-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
+.plan-date-time-row>div{min-width:0;flex:initial}
+.plan-date-time-row input{display:block;width:100%;min-width:0;max-width:100%;font-size:14px;padding-left:9px;padding-right:9px}
+.timer-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:stretch}
+.timer-controls>*{min-width:0;flex:initial}
+.timer-controls .btn{width:100%;padding:9px 5px;font-size:12px;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+@media(max-width:700px){
+  .plan-date-time-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .plan-date-time-row label{font-size:11px}
+  .plan-date-time-row input{font-size:13px;padding:10px 6px}
+  .timer-controls{gap:6px}
+  .timer-controls .btn{font-size:11px;padding:9px 3px;min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -1340,18 +1354,3 @@ $("#checkUpdate").onclick=async()=>{
 
 </script>
 </body></html>
-
-/* Correctifs d'affichage mobile : planning et commandes du minuteur */
-.plan-date-time-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
-.plan-date-time-row>div{min-width:0;flex:initial}
-.plan-date-time-row input{display:block;width:100%;min-width:0;max-width:100%;font-size:14px;padding-left:9px;padding-right:9px}
-.timer-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:stretch}
-.timer-controls>*{min-width:0;flex:initial}
-.timer-controls .btn{width:100%;padding:9px 5px;font-size:12px;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
-@media(max-width:700px){
-  .plan-date-time-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-  .plan-date-time-row label{font-size:11px}
-  .plan-date-time-row input{font-size:13px;padding:10px 6px}
-  .timer-controls{gap:6px}
-  .timer-controls .btn{font-size:11px;padding:9px 3px;min-height:44px}
-}
