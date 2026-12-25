@@ -876,7 +876,7 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 <p class="tiny muted">Les matières affichées s’adaptent automatiquement à la classe et à l’option choisies dans ton parcours.</p>
 <div class="row"><div><label for="schoolAvg">Moyenne générale (/20)</label><input id="schoolAvg" type="text" inputmode="decimal" autocomplete="off" placeholder="Facultatif"></div><div><label for="schoolMock">Dernier concours blanc (/20)</label><input id="schoolMock" type="text" inputmode="decimal" autocomplete="off" placeholder="Facultatif"></div></div>
 <div id="schoolSubjectInputs" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:8px"></div>
-<label for="schoolSynthesis">Note de synthèse / résumé de texte (/20) — facultatif</label><input id="schoolSynthesis" type="text" inputmode="decimal" autocomplete="off" placeholder="Facultatif">
+<div class="row"><div><label for="schoolSynthesis">Note de synthèse BCE (/20)</label><input id="schoolSynthesis" type="text" inputmode="decimal" autocomplete="off" placeholder="Facultatif"></div><div><label for="schoolSummary">Note de résumé ECRICOME (/20)</label><input id="schoolSummary" type="text" inputmode="decimal" autocomplete="off" placeholder="Facultatif"></div></div>
 <div class="row"><div><label for="schoolRank">Rang actuel dans la classe</label><input id="schoolRank" type="number" min="1" step="1" placeholder="Facultatif"></div><div><label for="schoolClassSize">Effectif de la classe</label><input id="schoolClassSize" type="number" min="1" step="1" placeholder="Facultatif"></div></div>
 <label for="schoolTrend">Évolution récente</label><select id="schoolTrend"><option value="stable">Stable</option><option value="up">En progression</option><option value="down">En baisse</option></select>
 <button class="btn primary" id="saveSchoolProfile" type="button" style="margin-top:12px">Enregistrer mes résultats</button>
@@ -1063,7 +1063,8 @@ function renderSchoolTools(){
  $("#schoolRank").value=p.rank??"";
  $("#schoolClassSize").value=p.classsize??"";
  $("#schoolTrend").value=p.trend||"stable";
- const synth=$("#schoolSynthesis");if(synth)synth.value=p.grades["Synthèse / résumé"]??"";
+ const synth=$("#schoolSynthesis");if(synth)synth.value=p.grades["Synthèse BCE"]??"";
+ const summary=$("#schoolSummary");if(summary)summary.value=p.grades["Résumé ECRICOME"]??"";
  const subjectBox=$("#schoolSubjectInputs");
  if(subjectBox){
   const subjectsForTrack=schoolSubjectsForTrack();
@@ -1091,12 +1092,14 @@ $("#saveSchoolProfile").onclick=()=>{
  const classsize=$("#schoolClassSize").value===""?null:Number($("#schoolClassSize").value);
  const subjectGrades=[...document.querySelectorAll("[data-school-grade]")].map(el=>({key:el.dataset.schoolGrade,value:parseFrenchGrade(el.value)}));
  const synthesis=parseFrenchGrade($("#schoolSynthesis")?.value);
- if([avg,mock,synthesis,...subjectGrades.map(x=>x.value)].some(v=>v!==null&&(!Number.isFinite(v)||v<0||v>20))||[rank,classsize].some(v=>v!==null&&(!Number.isInteger(v)||v<1))){$("#schoolProfileStatus").textContent="Vérifie les notes (de 0 à 20) et les rangs saisis. Les virgules sont acceptées.";return}
+ const summary=parseFrenchGrade($("#schoolSummary")?.value);
+ if([avg,mock,synthesis,summary,...subjectGrades.map(x=>x.value)].some(v=>v!==null&&(!Number.isFinite(v)||v<0||v>20))||[rank,classsize].some(v=>v!==null&&(!Number.isInteger(v)||v<1))){$("#schoolProfileStatus").textContent="Vérifie les notes (de 0 à 20) et les rangs saisis. Les virgules sont acceptées.";return}
  if(rank!==null&&classsize!==null&&rank>classsize){$("#schoolProfileStatus").textContent="Le rang ne peut pas dépasser l’effectif de la classe.";return}
  data.schoolProfile.avg=avg;data.schoolProfile.mock=mock;data.schoolProfile.rank=rank;data.schoolProfile.classsize=classsize;data.schoolProfile.trend=$("#schoolTrend").value;
  data.schoolProfile.grades={};
  subjectGrades.forEach(({key,value})=>{if(value!==null)data.schoolProfile.grades[key]=value});
- if(synthesis!==null)data.schoolProfile.grades["Synthèse / résumé"]=synthesis;
+ if(synthesis!==null)data.schoolProfile.grades["Synthèse BCE"]=synthesis;
+ if(summary!==null)data.schoolProfile.grades["Résumé ECRICOME"]=summary;
  save();$("#schoolProfileStatus").textContent="Profil académique enregistré.";renderSchoolTools();
 };
 $("#schoolCriteriaSummary").addEventListener("input",e=>{
@@ -1115,7 +1118,7 @@ function renderSchoolAdmissionEstimate(){
  const val=k=>g[k]===undefined||g[k]===null||g[k]===""?null:Number(g[k]);
  const avg=keys=>{const xs=keys.map(val).filter(v=>v!==null&&Number.isFinite(v));return xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null};
  const subjectLvb=schoolSubjectsForTrack().find(x=>["Espagnol","Allemand","Arabe","Chinois"].includes(x));
- const grades={maths:val("Mathématiques"),management:val("Management"),eco:avg(["Économie","Droit"]),lva:val("Anglais"),lvb:subjectLvb?val(subjectLvb):val("LVB"),culture:avg(["Culture générale","Philosophie"]),synth:val("Synthèse / résumé")};
+ const grades={maths:val("Mathématiques"),management:val("Management"),eco:avg(["Économie","Droit"]),lva:val("Anglais"),lvb:subjectLvb?val(subjectLvb):val("LVB"),culture:avg(["Culture générale","Philosophie"]),synth:val("Synthèse BCE"),resume:val("Résumé ECRICOME")};
  const schools=[
   {name:"HEC Paris",route:"BCE",c:[3,0,4,2,4,6,5,6]},
   {name:"ESSEC",route:"BCE",c:[3,0,4,2,4,5,6,6]},
@@ -1128,7 +1131,7 @@ function renderSchoolAdmissionEstimate(){
   {name:"NEOMA",route:"ECRICOME",c:[0,2,3,2,5,7,6,7]},
   {name:"KEDGE",route:"ECRICOME",c:[0,2,3,2,4,8,6,7]}
  ];
- const exam=[grades.synth,grades.synth,grades.lva,grades.lvb,grades.culture,grades.maths,grades.eco,grades.management];
+ const exam=[grades.synth,grades.resume,grades.lva,grades.lvb,grades.culture,grades.maths,grades.eco,grades.management];
  const names=["Synthèse","Résumé","Anglais (LVA)","LVB","Culture générale","Mathématiques","Économie-Droit","Management"];
  const results=schools.map(s=>{
   let pts=0,coef=0,used=[];
@@ -1141,8 +1144,8 @@ function renderSchoolAdmissionEstimate(){
   const fill=Math.round(x.coverage*100);
   return '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><strong>'+escapeHtml(x.name)+'</strong><strong>'+grade+'</strong></div><div class="tiny muted" style="display:flex;justify-content:space-between;gap:8px;margin-top:3px"><span>'+x.route+' · moyenne pondérée des écrits</span><span>'+fill+'% des coefficients couverts</span></div></div>';
  }).join("");
- const importance=schoolCriteria.reduce((sum,[name])=>sum+(Number(p.criteriaImportance?.[name])||5),0)/schoolCriteria.length;
- target.innerHTML='<strong>Estimation personnalisée — concours 2027</strong><p class="tiny muted" style="margin:5px 0 10px">Les notes sont pondérées avec les coefficients officiels propres à chaque école. Les résultats se mettent à jour après chaque modification enregistrée.</p>'+rows+'<p class="tiny muted" style="margin-top:10px">Importance moyenne de tes critères : '+importance.toFixed(1).replace(".",",")+'/10. Tes cinq choix sont sauvegardés automatiquement.</p><p class="tiny muted">Cette moyenne estime ton profil aux écrits, pas une probabilité d’admission. Pour attribuer « très probable » à « très peu probable » de façon sérieuse, il faut disposer de notes d’épreuves en conditions concours et de barres d’admissibilité propres à l’ECT. Les barres publiées sont souvent agrégées ECG/ECT ou non officielles : les appliquer à ton dossier donnerait une précision artificielle.</p>';
+ const criteriaSummary=schoolCriteria.map(([name])=>'<span style="display:inline-block;margin:3px 5px 3px 0;padding:4px 7px;border:1px solid var(--line);border-radius:8px;font-size:11px">'+escapeHtml(name)+' : '+(Number(p.criteriaImportance?.[name])||5)+'/10</span>').join("");
+ target.innerHTML='<strong>Estimation personnalisée — concours 2027</strong><p class="tiny muted" style="margin:5px 0 10px">Les notes sont pondérées avec les coefficients officiels propres à chaque école. Les résultats se mettent à jour après chaque modification enregistrée.</p>'+rows+'<p class="tiny muted" style="margin-top:10px">Tes critères enregistrés : '+criteriaSummary+'</p><p class="tiny muted">Cette moyenne estime ton profil aux écrits, pas une probabilité d’admission. Pour attribuer « très probable » à « très peu probable » de façon sérieuse, il faut disposer de notes d’épreuves en conditions concours et de barres d’admissibilité propres à l’ECT. Les barres publiées sont souvent agrégées ECG/ECT ou non officielles : les appliquer à ton dossier donnerait une précision artificielle.</p>';
 }
 $("#schoolPreferenceList").addEventListener("click",e=>{
  const button=e.target.closest("[data-school-move]");if(!button)return;
