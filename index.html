@@ -33,7 +33,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;bord
 </style>
 </head>
 <body>
-<header><div class="headerrow"><div><div class="brand">ECT PERFORMANCE</div><div class="tag">Ton espace de progression en prépa</div></div><div class="tag">Version 2.2 · Hors ligne</div></div></header>
+<header><div class="headerrow"><div><div class="brand">ECT PERFORMANCE</div><div class="tag">Ton espace de progression en prépa</div></div><div class="tag">Version 2.3 · Hors ligne</div></div></header>
 <div id="updateToast" role="status" aria-live="polite" style="position:fixed;left:16px;right:16px;bottom:20px;z-index:9999;max-width:520px;margin:auto;padding:14px 16px;background:#16845c;color:#fff;border-radius:13px;box-shadow:0 8px 28px #0003;font-weight:650;display:none">ECT Performance a été mise à jour.</div>
 <main>
 <section class="welcome"><h1>Construis ton avance.</h1><div class="muted">Un système simple pour travailler régulièrement, corriger tes erreurs et mesurer tes progrès.</div></section>
@@ -193,6 +193,15 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
     if(document.visibilityState==="visible")checkForUpdates();
   });
   window.addEventListener("pageshow",checkForUpdates);
+  window.addEventListener("focus",checkForUpdates);
+  window.addEventListener("online",checkForUpdates);
+
+  // Vérifie régulièrement les nouveautés tant que l'application reste ouverte.
+  setInterval(()=>{
+    if(document.visibilityState==="visible" && navigator.onLine){
+      checkForUpdates();
+    }
+  },5*60*1000);
 }
 
 $("#checkUpdate").onclick=async()=>{
