@@ -32,7 +32,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;bord
 </style>
 </head>
 <body>
-<header><div class="headerrow"><div><div class="brand">ECT PERFORMANCE</div><div class="tag">Ton espace de progression en prépa</div></div><div class="tag">Version 2.0 · Hors ligne</div></div></header>
+<header><div class="headerrow"><div><div class="brand">ECT PERFORMANCE</div><div class="tag">Ton espace de progression en prépa</div></div><div class="tag">Version 2.1 · Hors ligne</div></div></header>
 <div id="updateToast" role="status" aria-live="polite" style="position:fixed;left:16px;right:16px;bottom:20px;z-index:9999;max-width:520px;margin:auto;padding:14px 16px;background:#16845c;color:#fff;border-radius:13px;box-shadow:0 8px 28px #0003;font-weight:650;display:none">ECT Performance a été mise à jour.</div>
 <main>
 <section class="welcome"><h1>Construis ton avance.</h1><div class="muted">Un système simple pour travailler régulièrement, corriger tes erreurs et mesurer tes progrès.</div></section>
@@ -68,7 +68,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;bord
 <div class="card span12"><h2>Historique des notes</h2><div id="gradeList"></div></div></div>
 </section>
 <section id="settings" class="page hidden">
-<div class="card"><h2>Personnalise tes objectifs</h2><p class="muted">Les objectifs initiaux sont une proposition de départ, pas une obligation quotidienne.</p><label>Ton objectif prioritaire</label><select id="priority"><option>Remonter mon niveau en anglais</option><option>Renforcer les mathématiques</option><option>Progresser en management</option><option>Progresser en économie-droit</option><option>Améliorer ma méthode de travail</option></select><label>Classement ou objectif personnel (facultatif)</label><input id="rankGoal" placeholder="Ex. viser le top 100"><button class="btn primary" id="saveSettings">Enregistrer mes préférences</button><p class="footer">Tes données restent dans le stockage local de ton navigateur. Elles ne sont ni envoyées à un serveur ni synchronisées automatiquement entre appareils. Pense à exporter régulièrement une sauvegarde.</p><div style="margin:16px 0;padding:13px;border:1px solid var(--line);border-radius:12px"><strong>Mise à jour de l’application</strong><p class="muted tiny">Recherche et installe les dernières améliorations sans supprimer tes données.</p><button class="btn primary" id="checkUpdate" type="button">Vérifier les mises à jour</button><p id="updateStatus" class="muted tiny" role="status" aria-live="polite">Version actuelle : 2.0</p></div><button class="btn" id="exportData">Exporter mes données</button><label>Importer une sauvegarde JSON</label><input type="file" id="importData" accept=".json,application/json"><button class="btn" id="clearData">Effacer toutes mes données</button></div>
+<div class="card"><h2>Personnalise tes objectifs</h2><p class="muted">Les objectifs initiaux sont une proposition de départ, pas une obligation quotidienne.</p><label>Ton objectif prioritaire</label><select id="priority"><option>Remonter mon niveau en anglais</option><option>Renforcer les mathématiques</option><option>Progresser en management</option><option>Progresser en économie-droit</option><option>Améliorer ma méthode de travail</option></select><label>Classement ou objectif personnel (facultatif)</label><input id="rankGoal" placeholder="Ex. viser le top 100"><button class="btn primary" id="saveSettings">Enregistrer mes préférences</button><p class="footer">Tes données restent dans le stockage local de ton navigateur. Elles ne sont ni envoyées à un serveur ni synchronisées automatiquement entre appareils. Pense à exporter régulièrement une sauvegarde.</p><div style="margin:16px 0;padding:13px;border:1px solid var(--line);border-radius:12px"><strong>Mise à jour de l’application</strong><p class="muted tiny">Recherche et installe les dernières améliorations sans supprimer tes données.</p><button class="btn primary" id="checkUpdate" type="button">Vérifier les mises à jour</button><p id="updateStatus" class="muted tiny" role="status" aria-live="polite">Version actuelle : 2.1</p></div><button class="btn" id="exportData">Exporter mes données</button><label>Importer une sauvegarde JSON</label><input type="file" id="importData" accept=".json,application/json"><button class="btn" id="clearData">Effacer toutes mes données</button></div>
 </section>
 <div class="footer">ECT Performance est un outil personnel d'organisation et d'entraînement. Il ne remplace pas tes cours, tes enseignants ni les sujets officiels des concours.</div>
 </main>
@@ -116,58 +116,99 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 renderTasks();renderSubjects();renderGrades();renderCards();renderTimer();renderStats();renderPlans();renderErrors();$("#planDate").value=localToday();
 let appRegistration=null;
 let updateReloading=false;
-function showUpdateToast(message="ECT Performance a été mise à jour."){const t=$("#updateToast");if(!t)return;t.textContent=message;t.style.display="block";setTimeout(()=>{t.style.display="none"},5500)}
-if(sessionStorage.getItem("ectUpdateCompleted")==="1"){sessionStorage.removeItem("ectUpdateCompleted");showUpdateToast()}
+let updateToastTimer=null;
+
+function showUpdateToast(message="ECT Performance a été mise à jour."){
+  const toast=$("#updateToast");
+  if(!toast)return;
+  toast.textContent=message;
+  toast.style.display="block";
+  clearTimeout(updateToastTimer);
+  updateToastTimer=setTimeout(()=>{toast.style.display="none"},5500);
+}
+
+function updateStatus(message){
+  const status=$("#updateStatus");
+  if(status)status.textContent=message;
+}
+
+if(sessionStorage.getItem("ectUpdateCompleted")==="1"){
+  sessionStorage.removeItem("ectUpdateCompleted");
+  showUpdateToast();
+}
+
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  const hadController=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register("./sw.js").then(reg=>{
-    appRegistration=reg;
-    const status=$("#updateStatus");
-    if(status)status.textContent="Application prête à recevoir les mises à jour.";
-    reg.addEventListener("updatefound",()=>{
-      const worker=reg.installing;
-      if(!worker)return;
-      if(status)status.textContent="Nouvelle version détectée : installation en cours…";
-      worker.addEventListener("statechange",()=>{
-        if(worker.state==="installed" && navigator.serviceWorker.controller){
-          if(status)status.textContent="Mise à jour installée.";
-        }
-      });
-    });
-  }).catch(()=>{
-    const status=$("#updateStatus");
-    if(status)status.textContent="Impossible de vérifier les mises à jour. Vérifie ta connexion.";
-  });
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
-    if(!hadController || updateReloading)return;
+    if(updateReloading)return;
     updateReloading=true;
     sessionStorage.setItem("ectUpdateCompleted","1");
     location.reload();
   });
+
+  navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(async reg=>{
+    appRegistration=reg;
+    updateStatus("Application connectée. Vérification des mises à jour…");
+
+    reg.addEventListener("updatefound",()=>{
+      const worker=reg.installing;
+      if(!worker)return;
+      updateStatus("Nouvelle version détectée : installation…");
+      worker.addEventListener("statechange",()=>{
+        if(worker.state==="installed"){
+          if(navigator.serviceWorker.controller){
+            updateStatus("Nouvelle version installée. Actualisation…");
+          }else{
+            updateStatus("Application prête hors ligne.");
+          }
+        }
+      });
+    });
+
+    try{
+      await reg.update();
+      updateStatus("Application à jour. Les nouvelles versions seront recherchées automatiquement.");
+    }catch(error){
+      updateStatus("Vérification automatique impossible pour le moment. Réessaie avec Internet.");
+    }
+  }).catch(()=>{
+    updateStatus("Service de mise à jour indisponible. Vérifie ta connexion.");
+  });
+
+  let lastUpdateCheck=0;
+  async function checkForUpdates(){
+    if(!appRegistration || document.visibilityState==="hidden")return;
+    const now=Date.now();
+    if(now-lastUpdateCheck<30000)return;
+    lastUpdateCheck=now;
+    try{await appRegistration.update()}catch(error){}
+  }
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="visible")checkForUpdates();
+  });
+  window.addEventListener("pageshow",checkForUpdates);
 }
+
 $("#checkUpdate").onclick=async()=>{
-  const button=$("#checkUpdate"),status=$("#updateStatus");
-  button.disabled=true;button.textContent="Vérification…";
+  const button=$("#checkUpdate");
+  button.disabled=true;
+  button.textContent="Vérification…";
   try{
-    if(!("serviceWorker" in navigator))throw new Error("Service worker non pris en charge sur cet appareil.");
     const reg=appRegistration||await navigator.serviceWorker.getRegistration("./");
-    if(!reg)throw new Error("Application hors connexion ou service de mise à jour indisponible.");
+    if(!reg)throw new Error("Service de mise à jour indisponible. Connecte-toi à Internet puis réessaie.");
     appRegistration=reg;
     await reg.update();
-    await new Promise(resolve=>setTimeout(resolve,1200));
-    if(reg.waiting){
-      reg.waiting.postMessage({type:"SKIP_WAITING"});
-      status.textContent="Mise à jour en cours d’activation…";
-    }else if(reg.installing){
-      status.textContent="Une mise à jour est en cours d’installation…";
+    await new Promise(resolve=>setTimeout(resolve,1800));
+    if(reg.installing){
+      updateStatus("Une nouvelle version est en cours d’installation. Elle s’ouvrira automatiquement.");
     }else{
-      status.textContent="Tu utilises déjà la dernière version.";
+      updateStatus("Tu utilises déjà la dernière version.");
       showUpdateToast("ECT Performance est déjà à jour.");
     }
   }catch(error){
-    status.textContent=error.message||"Vérification impossible. Réessaie avec une connexion Internet.";
+    updateStatus(error.message||"Vérification impossible. Réessaie avec Internet.");
   }finally{
-    button.disabled=false;button.textContent="Vérifier les mises à jour";
+    button.disabled=false;
+    button.textContent="Vérifier les mises à jour";
   }
 };
 </script>
