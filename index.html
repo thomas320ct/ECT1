@@ -793,6 +793,9 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 .install-guide .install-actions .btn{flex:1;min-width:130px}
 .install-guide .install-close{float:right;padding:3px 8px;min-width:34px}
 .install-guide[hidden]{display:none}
+
+/* Critères des écoles : texte noir dans tous les thèmes */
+#schoolCriteriaSummary,#schoolCriteriaSummary *{color:#111827!important;-webkit-text-fill-color:#111827!important}
 </style>
 </head>
 <body>
@@ -867,7 +870,7 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 <div class="feedback" style="margin:12px 0">
 <strong>1. Mon profil académique</strong>
 <p class="tiny muted">Les matières affichées s’adaptent automatiquement à la classe et à l’option choisies dans ton parcours.</p>
-<div class="row"><div><label for="schoolAvg">Moyenne générale (/20)</label><input id="schoolAvg" type="number" min="0" max="20" step="0.01" placeholder="Facultatif"></div><div><label for="schoolMock">Dernier concours blanc (/20)</label><input id="schoolMock" type="number" min="0" max="20" step="0.01" placeholder="Facultatif"></div></div>
+<div class="row"><div><label for="schoolAvg">Moyenne générale (/20)</label><input id="schoolAvg" type="text" inputmode="decimal" autocomplete="off" placeholder="Facultatif"></div><div><label for="schoolMock">Dernier concours blanc (/20)</label><input id="schoolMock" type="text" inputmode="decimal" autocomplete="off" placeholder="Facultatif"></div></div>
 <div id="schoolSubjectInputs" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:8px"></div>
 <div class="row"><div><label for="schoolRank">Rang actuel dans la classe</label><input id="schoolRank" type="number" min="1" step="1" placeholder="Facultatif"></div><div><label for="schoolClassSize">Effectif de la classe</label><input id="schoolClassSize" type="number" min="1" step="1" placeholder="Facultatif"></div></div>
 <label for="schoolTrend">Évolution récente</label><select id="schoolTrend"><option value="stable">Stable</option><option value="up">En progression</option><option value="down">En baisse</option></select>
@@ -1053,7 +1056,7 @@ function renderSchoolTools(){
   subjectBox.innerHTML=subjectsForTrack.map((subject,i)=>{
    const key=subject==="LVB"?"LVB":subject;
    const val=p.grades[key]??"";
-   return '<div><label for="schoolGrade'+i+'">'+escapeHtml(subject)+' (/20)</label><input id="schoolGrade'+i+'" data-school-grade="'+escapeHtml(key)+'" type="number" min="0" max="20" step="0.01" placeholder="Facultatif" value="'+val+'"></div>';
+   return '<div><label for="schoolGrade'+i+'">'+escapeHtml(subject)+' (/20)</label><input id="schoolGrade'+i+'" data-school-grade="'+escapeHtml(key)+'" type="text" inputmode="decimal" autocomplete="off" placeholder="Facultatif" value="'+val+'"></div>';
   }).join("");
  }
  const criteria=$("#schoolCriteriaSummary");
@@ -1063,15 +1066,16 @@ function renderSchoolTools(){
 }
 $("#saveSchoolProfile").onclick=()=>{
  schoolDataInit();
- const avg=$("#schoolAvg").value===""?null:Number($("#schoolAvg").value);
- const mock=$("#schoolMock").value===""?null:Number($("#schoolMock").value);
+ const parseFrenchGrade=value=>{const normalized=String(value??"").trim().replace(/\s/g,"").replace(",",".");return normalized===""?null:Number(normalized)};
+ const avg=parseFrenchGrade($("#schoolAvg").value);
+ const mock=parseFrenchGrade($("#schoolMock").value);
  const rank=$("#schoolRank").value===""?null:Number($("#schoolRank").value);
  const classsize=$("#schoolClassSize").value===""?null:Number($("#schoolClassSize").value);
  if([avg,mock].some(v=>v!==null&&(!Number.isFinite(v)||v<0||v>20))||[rank,classsize].some(v=>v!==null&&(!Number.isInteger(v)||v<1))){$("#schoolProfileStatus").textContent="Vérifie les notes (0 à 20) et les rangs saisis.";return}
  if(rank!==null&&classsize!==null&&rank>classsize){$("#schoolProfileStatus").textContent="Le rang ne peut pas dépasser l’effectif de la classe.";return}
  data.schoolProfile.avg=avg;data.schoolProfile.mock=mock;data.schoolProfile.rank=rank;data.schoolProfile.classsize=classsize;data.schoolProfile.trend=$("#schoolTrend").value;
  data.schoolProfile.grades={};
- document.querySelectorAll("[data-school-grade]").forEach(el=>{if(el.value!=="")data.schoolProfile.grades[el.dataset.schoolGrade]=Number(el.value)});
+ document.querySelectorAll("[data-school-grade]").forEach(el=>{const grade=parseFrenchGrade(el.value);if(grade!==null)data.schoolProfile.grades[el.dataset.schoolGrade]=grade});
  save();$("#schoolProfileStatus").textContent="Profil académique enregistré.";renderSchoolTools();
 };
 $("#schoolPreferenceList").addEventListener("click",e=>{
