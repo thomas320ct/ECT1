@@ -834,6 +834,23 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 .auth-forgot-link:hover{text-decoration:underline}
 #authPasswordRecovery label{display:block;margin:12px 0 5px}
 #authPasswordRecovery .password-field{margin-bottom:10px}
+
+/* Sélection de podcasts sur l'accueil */
+#homePodcastCard{margin-top:14px;background:linear-gradient(135deg,#fff 0%,#f7faff 100%);border-color:#dce6f6}
+.podcast-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.podcast-heading h2{margin-bottom:5px}
+.podcast-chip{flex:0 0 auto;padding:5px 9px;border-radius:999px;background:#e9f0ff;color:#315da5;font-size:11px;font-weight:800}
+.podcast-group{margin-top:13px}
+.podcast-group-title{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#718096;margin:0 0 8px}
+.podcast-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.podcast-link{display:block;min-width:0;padding:12px;border:1px solid #e4eaf3;border-radius:13px;background:rgba(255,255,255,.82);color:inherit;text-decoration:none;transition:transform .15s ease,border-color .15s ease}
+.podcast-link:hover{transform:translateY(-2px);border-color:#a9bee4}
+.podcast-link strong{display:block;font-size:13px;color:#23436f;margin-bottom:4px}
+.podcast-link span{display:block;font-size:11px;line-height:1.45;color:#68788f}
+.podcast-link em{display:block;margin-top:7px;font-size:10px;font-style:normal;font-weight:750;color:#3569c5}
+.podcast-empty{padding:11px 12px;border:1px dashed #cbd6e6;border-radius:12px;color:#718096;font-size:12px}
+@media(max-width:700px){.podcast-list{grid-template-columns:1fr}.podcast-link{padding:11px}.podcast-heading{gap:7px}}
+@media(prefers-color-scheme:dark){#homePodcastCard{background:linear-gradient(135deg,#152238,#1b2e4b);border-color:#304967}.podcast-chip{background:#263e63;color:#dce9ff}.podcast-group-title{color:#aab9cf}.podcast-link{background:#1b2c45;border-color:#30415c}.podcast-link strong{color:#e1ecff}.podcast-link span{color:#b4c2d7}.podcast-link em{color:#9fc0ff}.podcast-empty{border-color:#415574;color:#b4c2d7}}
 </style>
 </head>
 <body>
@@ -883,7 +900,8 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 </nav>
 <section id="home" class="page">
 <div id="homeUpdateNotice" class="update-notice" role="status" aria-live="polite"><button type="button" id="dismissUpdateNotice" aria-label="Fermer la notification">×</button><strong>CPGE Performance a été mise à jour !</strong><p>La dernière version est maintenant installée. Tes données personnelles ont été conservées.</p></div>
-<div class="card span12" id="homeNewsCard"><div class="row" style="justify-content:space-between"><h2>À la une aujourd’hui</h2><button class="btn" type="button" data-go="news">Toutes les actualités</button></div><div id="homeNewsPreview"><p class="muted tiny">Chargement des actualités du jour…</p></div></div><div class="grid">
+<div class="card span12" id="homeNewsCard"><div class="row" style="justify-content:space-between"><h2>À la une aujourd’hui</h2><button class="btn" type="button" data-go="news">Toutes les actualités</button></div><div id="homeNewsPreview"><p class="muted tiny">Chargement des actualités du jour…</p></div></div>
+<div class="card span12" id="homePodcastCard"><div class="podcast-heading"><div><h2>Podcasts pour progresser en langues</h2><p class="muted tiny">Des conversations et podcasts à écouter régulièrement pour entraîner ta compréhension orale.</p></div><span class="podcast-chip">YouTube</span></div><div id="homePodcastRecommendations"></div></div><div class="grid">
 <div id="homeProgramNotice" class="card span12 hidden"><strong>Complète ton profil scolaire</strong><p class="muted tiny">Choisis ta classe dans Réglages pour adapter les matières et les contenus pédagogiques.</p><button class="btn primary" type="button" data-go="settings">Renseigner ma classe</button></div><div class="card span12" id="goalQuizCard"><h2>Définis tes priorités de travail</h2><p class="muted tiny">Réponds à ces quelques questions : les objectifs de ta journée seront automatiquement classés selon tes choix.</p><div class="grid"><div class="span6"><label for="goalPriority1">1. Quelle matière veux-tu travailler en priorité ?</label><select id="goalPriority1"></select></div><div class="span6"><label for="goalPriority2">2. Quelle matière vient ensuite ?</label><select id="goalPriority2"></select></div><div class="span12"><label for="goalFocus">3. Quel est ton objectif principal ?</label><select id="goalFocus"><option value="lacunes">Combler mes lacunes et progresser dans mes matières faibles</option><option value="concours">Préparer les concours et gagner en efficacité</option><option value="equilibre">Garder un bon équilibre entre toutes les matières</option></select></div></div><button class="btn primary" id="saveGoalQuiz" type="button">Valider mes priorités</button><p class="muted tiny" id="goalQuizStatus" role="status" aria-live="polite"></p></div>
 <div class="card span8"><h2>Ta journée</h2><div class="big"><span id="done">0</span><span class="muted"> / 6</span></div><div class="muted tiny">objectifs accomplis</div><div class="progress" style="margin:10px 0 8px"><i id="bar"></i></div><div id="tasks"></div><button class="btn" id="resetDay">Réinitialiser la journée</button><div class="quick-actions"><span class="tiny muted">Accès rapide</span><button class="btn" type="button" data-go="work">+ Démarrer une séance</button><button class="btn" type="button" data-go="review">Réviser mes cartes</button><button class="btn" type="button" data-go="planning">Voir mon planning</button></div></div>
 <div class="card span4"><h2>Mes priorités de progression</h2><div id="prioritySummary"><p class="muted tiny">Réponds au questionnaire pour personnaliser tes priorités.</p></div><p class="muted tiny">Chaque erreur doit devenir une règle ou une méthode.</p></div>
@@ -997,7 +1015,38 @@ ECG1:{label:"ECG1",subjects:["Anglais","Mathématiques","ESH / HGG","Culture gé
 ECG2:{label:"ECG2",subjects:["Anglais","Mathématiques","ESH / HGG","Culture générale","Espagnol"],axes:["Mathématiques : approfondissement et maîtrise des méthodes de concours.","ESH ou HGG : analyse approfondie des mécanismes et enjeux selon l’option suivie.","Langues : précision linguistique, synthèse et argumentation.","Culture générale : références et dissertation structurée."],focus:"Consolider les acquis et préparer les concours. Le contenu ESH ou HGG dépend de l’option suivie."}
 };
 function lvbSubjectName(code){return ({es:"Espagnol",de:"Allemand",ar:"Arabe",zh:"Chinois"})[code]||"Espagnol"}
-function applyAcademicTrack(){const cfg=programDetails[data.academicTrack];subjects=(cfg?cfg.subjects.slice():baseSubjects.slice()).map(s=>(s==="LVB"||s==="Espagnol")?lvbSubjectName(data.lvb):s==="ESH / HGG"?(data.ecgOption==="HGG"?"HGG":"ESH"):s);["planSubject","errorSubject","workSubject","cardSubject","coachSubject"].forEach(id=>{const el=$("#"+id);if(!el)return;const previous=el.value,isCoach=id==="coachSubject";el.innerHTML=(isCoach?'<option value="auto">Choix automatique selon mes résultats</option>':"")+subjects.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("")+(id==="planSubject"?'<option value="Autres">Autres</option>':"");if(isCoach&&previous==="auto")el.value="auto";else if(subjects.includes(previous)||id==="planSubject"&&previous==="Autres")el.value=previous;});const p=$("#profileTrack");if(p)p.value=data.academicTrack||"";const l=$("#profileLvb");if(l)l.value=data.lvb||"";const ew=$("#ecgOptionWrap"),eo=$("#profileEcgOption");if(ew)ew.classList.toggle("hidden",!String(data.academicTrack||"").startsWith("ECG"));if(eo)eo.value=data.ecgOption==="HGG"?"HGG":"ESH";renderProgramSummary();}
+
+function renderPodcastRecommendations(){
+ const target=$("#homePodcastRecommendations");if(!target)return;
+ const english=[
+  {name:"Luke’s English Podcast",desc:"Un podcast pensé pour les apprenants : anglais britannique naturel, histoires, vocabulaire et explications.",level:"Intermédiaire",url:"https://www.youtube.com/@LukesEnglishPodcast"},
+  {name:"BBC Learning English",desc:"Des formats courts et pédagogiques pour travailler l’écoute, le vocabulaire et la prononciation.",level:"Tous niveaux",url:"https://www.youtube.com/@bbclearningenglish"},
+  {name:"The Diary Of A CEO",desc:"Longues interviews en anglais authentique : idéal pour s’habituer à un débit naturel.",level:"Intermédiaire avancé",url:"https://www.youtube.com/@TheDiaryOfACE"}
+ ];
+ const lvb=data.lvb||"";
+ const selections={
+  es:[
+   {name:"Easy Spanish",desc:"Conversations réelles, interviews de rue et épisodes de podcast en espagnol.",level:"Intermédiaire",url:"https://www.youtube.com/@EasySpanish"},
+   {name:"Notes in Spanish",desc:"Conversations et épisodes pour écouter l’espagnol parlé et découvrir la culture.",level:"Débutant à avancé",url:"https://www.youtube.com/@notesinspanish"}
+  ],
+  de:[
+   {name:"Easy German",desc:"Podcast et conversations authentiques, avec sous-titres allemand et anglais.",level:"Débutant à avancé",url:"https://www.youtube.com/@EasyGerman"},
+   {name:"Deutsch lernen mit der DW",desc:"Reportages et contenus audio pour entraîner ta compréhension de l’allemand.",level:"Tous niveaux",url:"https://www.youtube.com/@dwlearngerman"}
+  ],
+  ar:[
+   {name:"We Speak Arabic",desc:"Podcasts, dialogues et exercices d’écoute en arabe standard moderne.",level:"Débutant à intermédiaire",url:"https://www.youtube.com/@WeSpeakArabic"},
+   {name:"Arabic Speaking Practice",desc:"Épisodes au format podcast, avec dialogues et vocabulaire du quotidien.",level:"Débutant à intermédiaire",url:"https://www.youtube.com/@ArabicSpeakingPractice"}
+  ],
+  zh:[
+   {name:"Mandarin Corner",desc:"Interviews, conversations et podcasts audio en mandarin, avec contenus par niveau.",level:"Intermédiaire",url:"https://www.youtube.com/@MandarinCorner2"},
+   {name:"Dashu Mandarin Podcast",desc:"Conversations naturelles sur la Chine, sa société et sa culture.",level:"Intermédiaire avancé",url:"https://www.youtube.com/channel/UCfsNycNoClXZA1FuUJSGT0w"}
+  ]
+ };
+ const renderGroup=(title,items)=>'<div class="podcast-group"><p class="podcast-group-title">'+title+'</p><div class="podcast-list">'+items.map(x=>'<a class="podcast-link" href="'+x.url+'" target="_blank" rel="noopener noreferrer"><strong>'+escapeHtml(x.name)+'</strong><span>'+escapeHtml(x.desc)+'</span><em>'+escapeHtml(x.level)+' · Ouvrir la chaîne ↗</em></a>').join("")+'</div></div>';
+ const lvbName=lvbSubjectName(lvb);
+ target.innerHTML=renderGroup("Anglais · LVA",english)+(selections[lvb]?renderGroup(lvbName+" · LVB",selections[lvb]):'<div class="podcast-group"><p class="podcast-group-title">Ta LVB</p><div class="podcast-empty">Choisis ta langue vivante B dans Réglages → Parcours pour afficher les chaînes adaptées.</div></div>');
+}
+function applyAcademicTrack(){const cfg=programDetails[data.academicTrack];subjects=(cfg?cfg.subjects.slice():baseSubjects.slice()).map(s=>(s==="LVB"||s==="Espagnol")?lvbSubjectName(data.lvb):s==="ESH / HGG"?(data.ecgOption==="HGG"?"HGG":"ESH"):s);["planSubject","errorSubject","workSubject","cardSubject","coachSubject"].forEach(id=>{const el=$("#"+id);if(!el)return;const previous=el.value,isCoach=id==="coachSubject";el.innerHTML=(isCoach?'<option value="auto">Choix automatique selon mes résultats</option>':"")+subjects.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("")+(id==="planSubject"?'<option value="Autres">Autres</option>':"");if(isCoach&&previous==="auto")el.value="auto";else if(subjects.includes(previous)||id==="planSubject"&&previous==="Autres")el.value=previous;});const p=$("#profileTrack");if(p)p.value=data.academicTrack||"";const l=$("#profileLvb");if(l)l.value=data.lvb||"";const ew=$("#ecgOptionWrap"),eo=$("#profileEcgOption");if(ew)ew.classList.toggle("hidden",!String(data.academicTrack||"").startsWith("ECG"));if(eo)eo.value=data.ecgOption==="HGG"?"HGG":"ESH";renderProgramSummary();renderPodcastRecommendations();}
 function renderProgramSummary(){const cfg=programDetails[data.academicTrack],target=$("#programSummary");if(target)target.innerHTML=cfg?'<p><strong>Parcours : '+cfg.label+'</strong></p><p class="muted tiny">'+escapeHtml(cfg.focus)+'</p><ul>'+cfg.axes.map(x=>'<li>'+escapeHtml(x)+'</li>').join("")+'</ul><p class="tiny muted">Repères pédagogiques généraux, à affiner selon la progression de ton établissement.</p>':'<p class="muted">Renseigne ta classe dans Réglages pour afficher les matières et les axes de travail adaptés à ton parcours.</p>';const home=$("#homeProgramNotice");if(home)home.classList.toggle("hidden",!!cfg);}
 
 const defaultTasks=[["Droit","30 min : notions, qualification juridique et cas pratique"],["Économie","30 min : mécanismes, analyse et actualité économique"],["Management","30 min : diagnostic, décisions et applications"],["Anglais","30 min : vocabulaire, grammaire ou expression"],["LVB","25 min : compréhension et expression"],["Lettres et Philosophie","25 min : problématique, argumentation et références"],["Mathématiques","30 min : exercices, calcul et méthodes"]];
