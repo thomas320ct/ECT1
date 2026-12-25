@@ -16,6 +16,7 @@ main{max-width:1080px;margin:22px auto;padding:0 16px 50px}.welcome{margin:0 0 1
 nav{display:flex;gap:8px;overflow:auto;padding:4px 0 14px}
 nav button,.btn{border:0;border-radius:11px;padding:10px 14px;background:#e6ebf3;color:var(--ink);font-weight:650;cursor:pointer;white-space:nowrap}
 nav button.active,.btn.primary{background:var(--blue);color:white}
+.update-notice{display:none;margin:0 0 16px;padding:14px 16px;border:1px solid #9ed8bd;background:#eaf7f0;color:#145b3e;border-radius:13px;box-shadow:0 2px 8px #13294b08}.update-notice strong{display:block;margin-bottom:3px}.update-notice p{margin:0;font-size:13px}.update-notice button{float:right;border:0;background:transparent;color:inherit;font-weight:800;font-size:18px;padding:0 0 0 12px;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 2px 8px #13294b08}.span8{grid-column:span 8}.span4{grid-column:span 4}.span6{grid-column:span 6}.span12{grid-column:span 12}
 h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0 0 7px}.big{font-size:32px;font-weight:800;letter-spacing:-.04em}.progress{height:9px;background:#e9edf3;border-radius:20px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--green);width:0}
 .task{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);align-items:flex-start}.task:last-child{border:0}.task input{margin-top:5px;width:18px;height:18px;accent-color:var(--green)}.task small{display:block;color:var(--muted)}
@@ -32,7 +33,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;bord
 </style>
 </head>
 <body>
-<header><div class="headerrow"><div><div class="brand">ECT PERFORMANCE</div><div class="tag">Ton espace de progression en prépa</div></div><div class="tag">Version 2.1 · Hors ligne</div></div></header>
+<header><div class="headerrow"><div><div class="brand">ECT PERFORMANCE</div><div class="tag">Ton espace de progression en prépa</div></div><div class="tag">Version 2.2 · Hors ligne</div></div></header>
 <div id="updateToast" role="status" aria-live="polite" style="position:fixed;left:16px;right:16px;bottom:20px;z-index:9999;max-width:520px;margin:auto;padding:14px 16px;background:#16845c;color:#fff;border-radius:13px;box-shadow:0 8px 28px #0003;font-weight:650;display:none">ECT Performance a été mise à jour.</div>
 <main>
 <section class="welcome"><h1>Construis ton avance.</h1><div class="muted">Un système simple pour travailler régulièrement, corriger tes erreurs et mesurer tes progrès.</div></section>
@@ -40,6 +41,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;bord
 <button class="active" data-tab="home">Accueil</button><button data-tab="planning">Planning</button><button data-tab="work">Séances</button><button data-tab="review">Révisions</button><button data-tab="grades">Résultats</button><button data-tab="errors">Carnet d’erreurs</button><button data-tab="settings">Réglages</button>
 </nav>
 <section id="home" class="page">
+<div id="homeUpdateNotice" class="update-notice" role="status" aria-live="polite"><button type="button" id="dismissUpdateNotice" aria-label="Fermer la notification">×</button><strong>ECT Performance a été mise à jour !</strong><p>La dernière version est maintenant installée. Tes données personnelles ont été conservées.</p></div>
 <div class="grid">
 <div class="card span8"><h2>Ta journée</h2><div class="big"><span id="done">0</span><span class="muted"> / 5</span></div><div class="muted tiny">objectifs accomplis</div><div class="progress" style="margin:10px 0 8px"><i id="bar"></i></div><div id="tasks"></div><button class="btn" id="resetDay">Réinitialiser la journée</button></div>
 <div class="card span4"><h2>Priorités de progression</h2><p><strong>1. Anglais</strong><br><span class="muted tiny">Un entraînement court et fréquent.</span></p><p><strong>2. Régularité</strong><br><span class="muted tiny">Mieux vaut 45 minutes efficaces qu'une longue séance passive.</span></p><p><strong>3. Analyse des erreurs</strong><br><span class="muted tiny">Chaque erreur doit devenir une règle ou une méthode.</span></p></div>
@@ -68,7 +70,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;bord
 <div class="card span12"><h2>Historique des notes</h2><div id="gradeList"></div></div></div>
 </section>
 <section id="settings" class="page hidden">
-<div class="card"><h2>Personnalise tes objectifs</h2><p class="muted">Les objectifs initiaux sont une proposition de départ, pas une obligation quotidienne.</p><label>Ton objectif prioritaire</label><select id="priority"><option>Remonter mon niveau en anglais</option><option>Renforcer les mathématiques</option><option>Progresser en management</option><option>Progresser en économie-droit</option><option>Améliorer ma méthode de travail</option></select><label>Classement ou objectif personnel (facultatif)</label><input id="rankGoal" placeholder="Ex. viser le top 100"><button class="btn primary" id="saveSettings">Enregistrer mes préférences</button><p class="footer">Tes données restent dans le stockage local de ton navigateur. Elles ne sont ni envoyées à un serveur ni synchronisées automatiquement entre appareils. Pense à exporter régulièrement une sauvegarde.</p><div style="margin:16px 0;padding:13px;border:1px solid var(--line);border-radius:12px"><strong>Mise à jour de l’application</strong><p class="muted tiny">Recherche et installe les dernières améliorations sans supprimer tes données.</p><button class="btn primary" id="checkUpdate" type="button">Vérifier les mises à jour</button><p id="updateStatus" class="muted tiny" role="status" aria-live="polite">Version actuelle : 2.1</p></div><button class="btn" id="exportData">Exporter mes données</button><label>Importer une sauvegarde JSON</label><input type="file" id="importData" accept=".json,application/json"><button class="btn" id="clearData">Effacer toutes mes données</button></div>
+<div class="card"><h2>Personnalise tes objectifs</h2><p class="muted">Les objectifs initiaux sont une proposition de départ, pas une obligation quotidienne.</p><label>Ton objectif prioritaire</label><select id="priority"><option>Remonter mon niveau en anglais</option><option>Renforcer les mathématiques</option><option>Progresser en management</option><option>Progresser en économie-droit</option><option>Améliorer ma méthode de travail</option></select><label>Classement ou objectif personnel (facultatif)</label><input id="rankGoal" placeholder="Ex. viser le top 100"><button class="btn primary" id="saveSettings">Enregistrer mes préférences</button><p class="footer">Tes données restent dans le stockage local de ton navigateur. Elles ne sont ni envoyées à un serveur ni synchronisées automatiquement entre appareils. Pense à exporter régulièrement une sauvegarde.</p><div style="margin:16px 0;padding:13px;border:1px solid var(--line);border-radius:12px"><strong>Mise à jour de l’application</strong><p class="muted tiny">Recherche et installe les dernières améliorations sans supprimer tes données.</p><button class="btn primary" id="checkUpdate" type="button">Vérifier les mises à jour</button><p id="updateStatus" class="muted tiny" role="status" aria-live="polite">Version actuelle : 2.2</p></div><button class="btn" id="exportData">Exporter mes données</button><label>Importer une sauvegarde JSON</label><input type="file" id="importData" accept=".json,application/json"><button class="btn" id="clearData">Effacer toutes mes données</button></div>
 </section>
 <div class="footer">ECT Performance est un outil personnel d'organisation et d'entraînement. Il ne remplace pas tes cours, tes enseignants ni les sujets officiels des concours.</div>
 </main>
@@ -132,10 +134,15 @@ function updateStatus(message){
   if(status)status.textContent=message;
 }
 
+function showHomeUpdateNotice(){
+  const notice=$("#homeUpdateNotice");
+  if(notice)notice.style.display="block";
+}
 if(sessionStorage.getItem("ectUpdateCompleted")==="1"){
   sessionStorage.removeItem("ectUpdateCompleted");
-  showUpdateToast();
+  showHomeUpdateNotice();
 }
+$("#dismissUpdateNotice").onclick=()=>{$("#homeUpdateNotice").style.display="none"};
 
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
