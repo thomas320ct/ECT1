@@ -240,6 +240,111 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .task,.plan-item{border-color:#2a3a52}
 }
 
+
+/* Finition UI 3.4 — hiérarchie, navigation et confort mobile */
+:root{
+  --radius-card:22px;
+  --focus-ring:0 0 0 4px rgba(58,111,220,.14);
+}
+html{scroll-behavior:smooth}
+body{min-height:100vh;-webkit-font-smoothing:antialiased}
+.headerrow{max-width:1120px}
+nav{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;
+  gap:5px;
+  border-radius:0 0 18px 18px;
+  margin:0 auto 22px;
+  max-width:1120px;
+  padding:10px 12px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+nav::-webkit-scrollbar{display:none}
+nav button{
+  flex:0 0 auto;
+  min-height:40px;
+  font-size:12px;
+  font-weight:750;
+  letter-spacing:.005em;
+}
+nav button:focus-visible{outline:3px solid rgba(53,105,212,.35);outline-offset:2px}
+.page{animation:pageIn .22s ease both}
+@keyframes pageIn{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.page>.grid{align-items:start}
+.page .card{min-width:0}
+#home>.grid{margin-top:15px}
+#homeNewsCard{margin-bottom:2px}
+#homeNewsCard .row{align-items:center}
+#homeNewsCard .row h2{margin:0}
+#homeNewsCard .row .btn{flex:0 0 auto}
+#home .grid>.card.span8{background:linear-gradient(145deg,#fff 0%,#f8faff 100%)}
+#home .grid>.card.span4{background:linear-gradient(145deg,#f8faff 0%,#eef3fb 100%)}
+#home .grid>.card.span4 p{padding:10px 0;margin:0;border-bottom:1px solid #e7edf6}
+#home .grid>.card.span4 p:last-child{border-bottom:0;padding-bottom:0}
+#home .grid>.card.span4 strong{color:#244875}
+.statrow{gap:11px}
+.statbox{min-height:86px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.statbox .tiny{font-weight:650;letter-spacing:.015em}
+.subject{min-height:76px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.task,.plan-item{gap:12px}
+.task small,.plan-item small{line-height:1.5}
+.btn{min-height:40px}
+.btn.primary{font-weight:750}
+button:not(:disabled){-webkit-tap-highlight-color:transparent}
+input,select,textarea{min-height:44px}
+textarea{line-height:1.55}
+.card h2{display:flex;align-items:center;gap:8px}
+.card h2:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#e7edf6,transparent);margin-left:5px}
+#homeNewsCard h2:after{display:none}
+#timer{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:190px;padding:13px 20px;margin:6px 0 17px;
+  border:1px solid #dfe8f6;border-radius:17px;
+  background:linear-gradient(145deg,#f6f9ff,#eaf1fc);
+  color:#193b69;font-variant-numeric:tabular-nums;
+  letter-spacing:-.055em;
+}
+#newsList{display:grid;gap:12px}
+#newsList>*,#homeNewsPreview>*{min-width:0}
+#newsLatestTab,#newsFavoritesTab{flex:0 0 auto}
+#settings{display:grid;gap:14px}
+#settings>.card{width:100%}
+table{display:block;max-width:100%;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+td,th{padding:11px 12px}
+::selection{background:rgba(53,105,212,.18);color:var(--ink)}
+@media(hover:hover){
+  .card{transition:transform .18s ease,box-shadow .18s ease}
+  .page .card:hover{box-shadow:0 17px 42px rgba(17,38,72,.09)}
+  .subject:hover{transform:translateY(-2px)}
+}
+@media(max-width:700px){
+  header{padding:18px 15px 21px}
+  .header-mark{width:44px;height:44px}
+  nav{width:100%;max-width:none;top:0;margin:0 0 17px;padding:8px 12px;border-radius:0 0 15px 15px}
+  nav button{min-height:39px;padding:9px 12px}
+  #homeNewsCard .row{align-items:flex-start;gap:8px}
+  #homeNewsCard .row .btn{font-size:11px;padding:8px 10px;min-height:36px}
+  #home .grid>.card.span4 p{padding:8px 0}
+  .statbox{min-height:80px}
+  .card h2{font-size:15px}
+  #timer{width:100%;min-width:0;font-size:34px}
+  .page{animation:none}
+  table{font-size:13px}
+}
+@media(max-width:380px){
+  .welcome h1{font-size:26px}
+  .statrow{gap:7px}
+  .statbox{padding:10px}
+  .statbox strong{font-size:20px}
+  #homeNewsCard .row{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .page{animation:none}
+}
+
 </style>
 </head>
 <body>
