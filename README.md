@@ -23,3 +23,15 @@ Les données sont stockées localement dans le navigateur via localStorage. Il n
 Une configuration Supabase Free est préparée dans `supabase/schema.sql` et expliquée dans `SUPABASE_SETUP.md`. Elle prévoit un compte et une ligne de données privée par utilisateur avec Row Level Security. Le branchement de l'interface nécessite encore la création du projet Supabase et la fourniture du Project URL et de la clé anon/publishable. Ne jamais utiliser la clé service_role dans le navigateur.
 
 Le plan Supabase Free est limité et les projets inactifs peuvent être mis en pause. L'IA via un fournisseur externe n'est pas garantie gratuite : aucun appel payant ne sera activé sans accord explicite. Voir https://supabase.com/pricing.
+
+
+## Compte et synchronisation en ligne
+
+La version 2.4 intègre la connexion Supabase (e-mail / mot de passe) et la synchronisation du contenu de l'application dans la table privée `user_data`. Le stockage local reste actif pour permettre une utilisation hors ligne. Lorsqu'une sauvegarde locale et une sauvegarde cloud existent déjà, l'application demande explicitement laquelle conserver.
+
+Configuration requise une seule fois :
+1. Exécuter `supabase/schema.sql` dans le SQL Editor du projet Supabase.
+2. Le Project URL et la clé publishable du projet sont configurés dans le client web. La clé secrète `sb_secret_` ne doit jamais être intégrée à l'application ni au dépôt.
+3. Déployer la version GitHub Pages et tester la création de compte, la confirmation e-mail, la connexion et la synchronisation sur un second appareil.
+
+Le SDK Supabase est chargé depuis jsDelivr ; la première connexion nécessite Internet. Sans réseau, les fonctionnalités locales restent disponibles.
