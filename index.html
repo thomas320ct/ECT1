@@ -1599,7 +1599,7 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 <div class="grid">
 <div class="card span12">
 <h2>Mes séries Quizlet</h2>
-<p class="muted tiny">Ajoute tes propres séries Quizlet publiques pour les retrouver et les réviser directement dans CPGE Perf. Chaque utilisateur dispose de sa bibliothèque personnelle.</p>
+<p class="muted tiny">Retrouve les séries communes proposées à tous les étudiants et tes séries personnelles. Les ajouts personnels restent visibles uniquement dans ton compte.</p>
 <label for="quizletSetName">Nom de la série</label>
 <input id="quizletSetName" type="text" maxlength="100" placeholder="Ex. Les contrats — conditions de validité">
 <label for="quizletSetSubject">Matière</label>
@@ -1609,6 +1609,11 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 <div class="row"><button class="btn primary" id="addQuizletSet" type="button">Ajouter à ma bibliothèque</button><a class="btn" href="https://quizlet.com/create-set" target="_blank" rel="noopener noreferrer">Créer une série sur Quizlet</a></div>
 <p class="muted tiny">Pour obtenir le code : ouvre une série publique sur Quizlet → menu « … » → « Intégrer » → choisis un mode d'étude → « Copier le code HTML ». Colle ensuite ce code ci-dessus.</p>
 <p id="quizletAddStatus" class="muted tiny" role="status" aria-live="polite"></p>
+</div>
+<div class="card span12">
+<h2>Bibliothèque commune</h2>
+<p class="muted tiny">Séries sélectionnées et accessibles à tous les utilisateurs de CPGE Performance.</p>
+<div id="quizletCommonSetList"></div>
 </div>
 <div class="card span12">
 <div class="review-list-head"><h2>Ma bibliothèque</h2><select id="quizletFilter" aria-label="Filtrer les séries par matière"><option value="all">Toutes les matières</option></select></div>
@@ -1942,18 +1947,23 @@ function parseQuizletEmbed(code){
   return url.href;
  }catch(error){return null}
 }
+const commonQuizletSets=[
+ {id:"common-droit-1250440443",title:"Série de droit — Quizlet",subject:"Droit",embedUrl:"https://quizlet.com/1250440443/match/embed?i=7fzkh0&x=1jj1",createdAt:"2026-12-25"}
+];
 function renderQuizletLibrary(){
- const sets=data.quizletSets||[],filter=$("#quizletFilter"),list=$("#quizletSetList"),subjectSelect=$("#quizletSetSubject");
+ const sets=data.quizletSets||[],filter=$("#quizletFilter"),list=$("#quizletSetList"),commonList=$("#quizletCommonSetList"),subjectSelect=$("#quizletSetSubject");
  if(subjectSelect){const keep=subjectSelect.value;subjectSelect.innerHTML=subjects.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("");subjectSelect.value=subjects.includes(keep)?keep:(subjects[0]||"")}
  if(filter){const keep=filter.value;filter.innerHTML='<option value="all">Toutes les matières</option>'+subjects.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("");filter.value=keep==="all"||subjects.includes(keep)?keep:"all"}
  const visible=sets.filter(s=>!filter||filter.value==="all"||s.subject===filter.value);
- if(list)list.innerHTML=visible.length?visible.map(s=>'<div class="quizlet-set-row"><div class="quizlet-set-copy"><strong>'+escapeHtml(s.title)+'</strong><small>'+escapeHtml(s.subject||"Matière non définie")+'</small></div><div class="quizlet-set-actions"><button class="btn primary" type="button" data-quizlet-open="'+escapeHtml(s.id)+'">Réviser</button><button class="btn" type="button" data-quizlet-delete="'+escapeHtml(s.id)+'">Supprimer</button></div></div>').join(""):'<p class="muted tiny">'+(sets.length?'Aucune série dans cette matière.':'Ta bibliothèque est vide. Ajoute une première série avec son code d’intégration Quizlet.')+'</p>';
+ if(commonList)commonList.innerHTML=commonQuizletSets.map(s=>'<div class="quizlet-set-row"><div class="quizlet-set-copy"><strong>'+escapeHtml(s.title)+'</strong><small>'+escapeHtml(s.subject)+' · Série commune</small></div><div class="quizlet-set-actions"><button class="btn primary" type="button" data-quizlet-common-open="'+escapeHtml(s.id)+'">Réviser</button></div></div>').join("");
+ if(list)list.innerHTML=visible.length?visible.map(s=>'<div class="quizlet-set-row"><div class="quizlet-set-copy"><strong>'+escapeHtml(s.title)+'</strong><small>'+escapeHtml(s.subject||"Matière non définie")+'</small></div><div class="quizlet-set-actions"><button class="btn primary" type="button" data-quizlet-open="'+escapeHtml(s.id)+'">Réviser</button><button class="btn" type="button" data-quizlet-delete="'+escapeHtml(s.id)+'">Supprimer</button></div></div>').join(""):'<p class="muted tiny">'+(sets.length?'Aucune série dans cette matière.':'Ta bibliothèque personnelle est vide. Ajoute une série avec son code d’intégration Quizlet.')+'</p>';
+ document.querySelectorAll("[data-quizlet-common-open]").forEach(b=>b.onclick=()=>showQuizletSet(b.dataset.quizletCommonOpen));
  document.querySelectorAll("[data-quizlet-open]").forEach(b=>b.onclick=()=>{data.quizletActiveSetId=b.dataset.quizletOpen;save();showQuizletSet(data.quizletActiveSetId)});
  document.querySelectorAll("[data-quizlet-delete]").forEach(b=>b.onclick=()=>{const id=b.dataset.quizletDelete;data.quizletSets=(data.quizletSets||[]).filter(s=>String(s.id)!==String(id));if(String(data.quizletActiveSetId)===String(id))delete data.quizletActiveSetId;save();renderQuizletLibrary();renderSubjects();renderStats()});
- if(data.quizletActiveSetId&&sets.some(s=>String(s.id)===String(data.quizletActiveSetId)))showQuizletSet(data.quizletActiveSetId);else if($("#quizletPlayerWrap"))$("#quizletPlayerWrap").hidden=true;
+ if(data.quizletActiveSetId&&[...commonQuizletSets,...sets].some(s=>String(s.id)===String(data.quizletActiveSetId)))showQuizletSet(data.quizletActiveSetId);else if($("#quizletPlayerWrap"))$("#quizletPlayerWrap").hidden=true;
 }
 function showQuizletSet(id){
- const set=(data.quizletSets||[]).find(s=>String(s.id)===String(id)),wrap=$("#quizletPlayerWrap"),player=$("#quizletPlayer");
+ const set=[...commonQuizletSets,...(data.quizletSets||[])].find(s=>String(s.id)===String(id)),wrap=$("#quizletPlayerWrap"),player=$("#quizletPlayer");
  if(!set||!wrap||!player)return;
  $("#quizletPlayerTitle").textContent=set.title;$("#quizletPlayerSubject").textContent=set.subject||"";
  player.replaceChildren();
