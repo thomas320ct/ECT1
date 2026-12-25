@@ -1,6 +1,6 @@
 {
   "date": "2026-12-25",
-  "updatedAt": "2026-12-25T14:57:35.851Z",
+  "updatedAt": "2026-12-25T15:06:36.665Z",
   "articles": [
     {
       "id": "https://www.lemonde.fr/international/article/2026/12/25/etats-unis-la-chine-promet-une-riposte-apres-les-nouvelles-restrictions-sur-les-exportations-de-puces-americaines_6825275_3210.html",
@@ -8,21 +8,10 @@
       "summary": "Donald Trump a annoncé, jeudi, qu’il promulguerait cette loi, dont il redoute pourtant lui-même les conséquences. Le texte limite encore davantage l’accès de la Chine aux puces américaines, mais aussi à certaines technologies-clés venues d’autres pays.",
       "url": "https://www.lemonde.fr/international/article/2026/12/25/etats-unis-la-chine-promet-une-riposte-apres-les-nouvelles-restrictions-sur-les-exportations-de-puces-americaines_6825275_3210.html",
       "source": "Le Monde",
-      "category": "Économie",
+      "category": "International",
       "language": "fr",
       "languageLabel": "Français",
       "publishedAt": "2026-12-25T14:43:55.000Z"
-    },
-    {
-      "id": "https://www.franceinfo.fr/monde/usa/en-images-tempetes-de-neige-fortes-pluies-et-vents-violents-le-noel-tres-perturbe-des-americains_8344073.html",
-      "title": "Tempêtes de neige, fortes pluies et vents violents... Le Noël très perturbé des Américains",
-      "summary": "Les Etats-Unis connaissent depuis quelques jours des intempéries qui viennent bouleverser les fêtes de fin d'année en entraînant des interruptions de trafic dans les transports et des coupures d'électricité.",
-      "url": "https://www.franceinfo.fr/monde/usa/en-images-tempetes-de-neige-fortes-pluies-et-vents-violents-le-noel-tres-perturbe-des-americains_8344073.html#xtor=RSS-3-[lestitres]",
-      "source": "franceinfo",
-      "category": "À la une",
-      "language": "fr",
-      "languageLabel": "Français",
-      "publishedAt": "2026-12-25T14:37:43.000Z"
     },
     {
       "id": "https://www.bbc.co.uk/news/articles/c9x22ny8pjpno?at_medium=RSS&at_campaign=rss",
@@ -30,75 +19,85 @@
       "summary": "Trump has acknowledged that the legislation would \"likely cause a large-scale trade war, and worse\".",
       "url": "https://www.bbc.co.uk/news/articles/c9x22ny8pjpno?at_medium=RSS&at_campaign=rss",
       "source": "BBC News",
-      "category": "English news",
+      "category": "World affairs",
       "language": "en",
       "languageLabel": "English",
       "publishedAt": "2026-12-25T14:01:20.000Z"
     },
     {
-      "id": "https://www.nachrichtenleicht.de/unwetter-usa-100.html",
-      "title": "In den USA gibt es schwere Unwetter",
-      "summary": "In den USA gibt es gerade schwere Unwetter. Besonders betroffen ist die Ostküste des Landes. Dort gibt es starken Regen, Sturm und Überschwemmungen. In einigen Orten stehen Straßen und Häuser unter Wasser. Viele Menschen haben auch keinen Strom.",
-      "url": "https://www.nachrichtenleicht.de/unwetter-usa-100.html",
-      "source": "Nachrichtenleicht",
-      "category": "Actualité en allemand facile",
-      "language": "de",
-      "languageLabel": "Deutsch – einfache Sprache",
-      "publishedAt": "2026-12-25T13:59:00.000Z"
-    },
-    {
-      "id": "https://www.dw.com/es/finlandia-objeto-derribado-muy-probablemente-era-un-misil-ruso/a-80296152?maca=spa-rss-sp-top-547-rdf",
-      "title": "Finlandia: objeto derribado “muy probablemente” era un misil ruso",
-      "summary": "El presidente finlandés, Alexander Stubb, aseguró que el “riesgo de una escalada no deliberada” es real. El misil, un Kh-101, fue abatido por aviones F-18.",
-      "url": "https://www.dw.com/es/finlandia-objeto-derribado-muy-probablemente-era-un-misil-ruso/a-80296152?maca=spa-rss-sp-top-547-rdf",
+      "id": "https://www.dw.com/es/jap%C3%B3n-gobierno-aprueba-presupuesto-r%C3%A9cord-para-el-a%C3%B1o-fiscal-2027/a-80295452?maca=spa-rss-sp-all-1122-rdf",
+      "title": "Japón: Gobierno aprueba presupuesto récord para el año fiscal 2027",
+      "summary": "El borrador, que debe ser ahora revisado por el Parlamento, incluye un importante aumento en el gasto en defensa, que llegará a 13 billones de yenes.",
+      "url": "https://www.dw.com/es/jap%C3%B3n-gobierno-aprueba-presupuesto-r%C3%A9cord-para-el-a%C3%B1o-fiscal-2027/a-80295452?maca=spa-rss-sp-all-1122-rdf",
       "source": "Deutsche Welle",
-      "category": "Actualidad en español",
+      "category": "Política y economía",
       "language": "es",
       "languageLabel": "Español",
-      "publishedAt": "2026-12-25T13:58:00.000Z"
+      "publishedAt": "2026-12-25T11:05:00.000Z"
     },
     {
-      "id": "https://www.lemonde.fr/politique/article/2026/12/25/retour-pour-un-meilleur-futur-l-etrange-clip-relaye-par-francois-hollande-ou-il-apparait-comme-le-sauveur-de-la-france_6825268_823448.html",
-      "title": "« Retour pour un meilleur futur » : l’étrange clip relayé par François Hollande où il apparaît comme le sauveur de la France",
-      "summary": "Cette vidéo, réalisée à l’aide de l’intelligence artificielle et inspirée de la saga « Retour vers le futur », a été publiée jeudi sur un compte X baptisé « Un meilleur futur » et relayée vendredi par l’ancien chef d’Etat.",
-      "url": "https://www.lemonde.fr/politique/article/2026/12/25/retour-pour-un-meilleur-futur-l-etrange-clip-relaye-par-francois-hollande-ou-il-apparait-comme-le-sauveur-de-la-france_6825268_823448.html",
+      "id": "https://www.aljazeera.net/ebusiness/2026/12/25/%d9%85%d8%ae%d8%a7%d9%88%d9%81-%d9%85%d9%86-%d8%ad%d8%b1%d8%a8-%d8%aa%d8%ac%d8%a7%d8%b1%d9%8a%d8%a9-%d9%85%d8%b9-%d8%aa%d9%82%d9%8a%d9%8a%d8%af-%d8%b5%d8%a7%d8%af%d8%b1%d8%a7%d8%aa?traffic_source=rss",
+      "title": "مخاوف من حرب تجارية مع تقييد صادرات الرقائق الأمريكية للصين",
+      "summary": "تصاعد المخاوف من حرب تجارية بين الولايات المتحدة والصين بعد أن أعلن ترمب أنه سيوقع قانونا يقيد صادرات الرقائق المتطورة، فيما هددت بكين بالرد على هذا القانون.",
+      "url": "https://www.aljazeera.net/ebusiness/2026/12/25/%d9%85%d8%ae%d8%a7%d9%88%d9%81-%d9%85%d9%86-%d8%ad%d8%b1%d8%a8-%d8%aa%d8%ac%d8%a7%d8%b1%d9%8a%d8%a9-%d9%85%d8%b9-%d8%aa%d9%82%d9%8a%d9%8a%d8%af-%d8%b5%d8%a7%d8%af%d8%b1%d8%a7%d8%aa?traffic_source=rss",
+      "source": "الجزيرة نت",
+      "category": "سياسة واقتصاد",
+      "language": "ar",
+      "languageLabel": "العربية",
+      "publishedAt": "2026-12-25T09:28:28.000Z"
+    },
+    {
+      "id": "https://www.lemonde.fr/international/article/2026/12/24/donald-trump-s-abstient-de-mettre-son-veto-a-la-loi-restreignant-les-exportations-de-puces-informatiques_6825125_3210.html",
+      "title": "Donald Trump ne mettra pas son veto à la loi restreignant les exportations de puces informatiques",
+      "summary": "Le président américain avait depuis longtemps exprimé des réserves sur la restriction des exportations de puces et laissé planer le doute quant à un possible veto à cette loi, adoptée lundi par le Congrès.",
+      "url": "https://www.lemonde.fr/international/article/2026/12/24/donald-trump-s-abstient-de-mettre-son-veto-a-la-loi-restreignant-les-exportations-de-puces-informatiques_6825125_3210.html",
+      "source": "Le Monde",
+      "category": "Économie",
+      "language": "fr",
+      "languageLabel": "Français",
+      "publishedAt": "2026-12-24T19:23:56.000Z"
+    },
+    {
+      "id": "https://www.lemonde.fr/politique/article/2026/12/24/la-dette-francaise-desormais-detenue-a-60-par-des-investisseurs-etrangers_6825101_823448.html",
+      "title": "La dette française désormais détenue à 60 % par des investisseurs étrangers",
+      "summary": "Depuis cinq ans, la part de la dette publique aux mains de détenteurs dits « non résidents » ne cesse de grimper. Elle a retrouvé au troisième trimestre son niveau de 2016, et se rapproche de son sommet de 2010, selon les données diffusées mercredi par l’Agence France Trésor.",
+      "url": "https://www.lemonde.fr/politique/article/2026/12/24/la-dette-francaise-desormais-detenue-a-60-par-des-investisseurs-etrangers_6825101_823448.html",
       "source": "Le Monde",
       "category": "Politique",
       "language": "fr",
       "languageLabel": "Français",
-      "publishedAt": "2026-12-25T13:33:45.000Z"
+      "publishedAt": "2026-12-24T15:14:50.000Z"
     },
     {
-      "id": "https://www.bbc.com/zhongwen/articles/cw1mml1m0yedo/trad?at_medium=RSS&at_campaign=rss",
-      "title": "「我們時刻保持戰鬥警戒」：停火協議下 烏克蘭前線的不安聖誕",
-      "summary": "烏克蘭蘇梅附近的部隊人員向BBC表示，若俄軍顯露出準備發動攻擊的跡象，他們將毫不猶豫地採取行動。",
-      "url": "https://www.bbc.com/zhongwen/articles/cw1mml1m0yedo/trad?at_medium=RSS&at_campaign=rss",
+      "id": "https://www.bbc.com/zhongwen/articles/c5vgg3lnp8m2o/trad?at_medium=RSS&at_campaign=rss",
+      "title": "美國通過「史上最強」AI晶片出口管制法案 對中國意味著甚麼？",
+      "summary": "美國國會通過新一輪晶片出口管制法案，進一步限制中國取得美國先進AI晶片及相關製造設備，並要求美國盟友配合收緊出口限制。北京揚言採取「堅決措施」反制。這可能加劇中美科技角力。",
+      "url": "https://www.bbc.com/zhongwen/articles/c5vgg3lnp8m2o/trad?at_medium=RSS&at_campaign=rss",
       "source": "BBC 中文",
-      "category": "中文新闻",
+      "category": "政治与经济",
       "language": "zh",
       "languageLabel": "中文",
-      "publishedAt": "2026-12-25T12:39:59.000Z"
+      "publishedAt": "2026-12-23T03:34:21.000Z"
     },
     {
-      "id": "https://www.aljazeera.net/news/2026/12/25/%d8%a3%d8%ae%d9%84%d8%a7%d9%82-%d8%b5%d8%af%d9%8a%d9%82%d9%87-%d9%82%d8%a7%d8%af%d8%aa%d9%87-%d8%a5%d9%84%d9%89-%d8%a7%d9%84%d9%82%d8%b1%d8%a2%d9%86-%d9%83%d9%8a%d9%81-%d8%a7%d9%87%d8%aa%d8%af%d9%89?traffic_source=rss",
-      "title": "أخلاق صديقه قادته إلى القرآن.. كيف اهتدى أستاذ في هارفارد إلى الإسلام؟",
-      "summary": "يروي الدكتور سليمان الدقور تفاصيل رحلة أستاذ بجامعة هارفارد إلى الإسلام في الثمانين من عمره، وكيف أسهمت صداقة امتدت سنوات في تعريفه بالدين، قبل أن يعلن إسلامه وينطق بالشهادتين في الجامعة الأردنية.",
-      "url": "https://www.aljazeera.net/news/2026/12/25/%d8%a3%d8%ae%d9%84%d8%a7%d9%82-%d8%b5%d8%af%d9%8a%d9%82%d9%87-%d9%82%d8%a7%d8%af%d8%aa%d9%87-%d8%a5%d9%84%d9%89-%d8%a7%d9%84%d9%82%d8%b1%d8%a2%d9%86-%d9%83%d9%8a%d9%81-%d8%a7%d9%87%d8%aa%d8%af%d9%89?traffic_source=rss",
-      "source": "الجزيرة نت",
-      "category": "أخبار بالعربية",
-      "language": "ar",
-      "languageLabel": "العربية",
-      "publishedAt": "2026-12-25T11:22:05.000Z"
+      "id": "https://www.nachrichtenleicht.de/merz-gegen-arbeits-gruppe-afd-100.html",
+      "title": "Bundes-Kanzler Merz will keine Arbeits-Gruppe, die ein Verbot der AfD prüft",
+      "summary": "In Deutschland wird im Moment viel über die Partei AfD diskutiert. Viele Bundes-Länder haben gesagt: Wir wollen eine Arbeits-Gruppe. Sie soll prüfen, ob das Bundes-Verfassungs-Gericht die AfD verbieten könnte. Bundes-Kanzler Merz hat jetzt gesagt: Diese Arbeits-Gruppe wird es nicht geben.",
+      "url": "https://www.nachrichtenleicht.de/merz-gegen-arbeits-gruppe-afd-100.html",
+      "source": "Nachrichtenleicht",
+      "category": "Politique et économie",
+      "language": "de",
+      "languageLabel": "Deutsch – einfache Sprache",
+      "publishedAt": "2026-12-22T13:09:00.000Z"
     }
   ],
   "sources": [
     "Le Monde",
-    "franceinfo",
     "BBC News",
-    "Nachrichtenleicht",
     "Deutsche Welle",
+    "الجزيرة نت",
     "BBC 中文",
-    "الجزيرة نت"
+    "Nachrichtenleicht"
   ],
   "feedErrors": 0
 }
