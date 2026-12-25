@@ -543,6 +543,51 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 #home .card:has(#subjectCards){background:#123b82!important;border-color:#123b82!important}
 #home .card:has(#subjectCards)>h2{color:#fff!important;-webkit-text-fill-color:#fff!important}
 
+
+/* Actualités : textes blancs sur fonds bleus, liens bleus préservés */
+#news>.grid>.card{
+  background:linear-gradient(145deg,#173b70,#102b53)!important;
+  border-color:#244b7e!important;
+}
+#news .card :where(h2,h3,p,span,small,strong,div){
+  color:#fff;
+  -webkit-text-fill-color:#fff;
+}
+#news #newsList article{
+  background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:14px;
+  padding:15px!important;
+}
+#news #newsList article a,
+#news #newsList article a:visited{
+  color:#8db7ff!important;
+  -webkit-text-fill-color:#8db7ff!important;
+}
+#news #refreshNews,
+#news #newsFavoritesTab,
+#news #newsList button{
+  background:linear-gradient(135deg,#356fe0,#2858bd)!important;
+  border-color:#4b7fe0!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+#news #newsLatestTab{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+#news #newsStatus,
+#news #newsLvbNotice{
+  background:rgba(255,255,255,.09)!important;
+  border-color:rgba(255,255,255,.2)!important;
+  color:#fff!important;
+}
+#news #newsStatus *,
+#news #newsLvbNotice *{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+
 </style>
 </head>
 <body>
