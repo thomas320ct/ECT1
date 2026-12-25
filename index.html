@@ -1597,6 +1597,25 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 </section>
 <section id="review" class="page hidden">
 <div class="grid">
+<div class="card span12" id="nativeFlashcards">
+<h2>Mes flashcards</h2>
+<p class="muted tiny">Crée et révise tes propres cartes directement dans CPGE Performance. Elles sont enregistrées dans ta bibliothèque personnelle.</p>
+<div class="grid" style="gap:8px">
+<div class="span6"><label for="flashcardSubject">Matière</label><select id="flashcardSubject"></select></div>
+<div class="span6"><label for="flashcardTitle">Titre / chapitre (facultatif)</label><input id="flashcardTitle" maxlength="100" placeholder="Ex. Les contrats"></div>
+<div class="span12"><label for="flashcardQuestion">Recto — question</label><textarea id="flashcardQuestion" rows="2" placeholder="Écris ta question…"></textarea></div>
+<div class="span12"><label for="flashcardAnswer">Verso — réponse</label><textarea id="flashcardAnswer" rows="3" placeholder="Écris la réponse…"></textarea></div>
+<div class="span12"><button class="btn primary" id="addNativeFlashcard" type="button">Créer la flashcard</button><p class="muted tiny" id="flashcardCreateStatus" role="status"></p></div>
+</div>
+<div class="review-list-head"><h3>Ma collection</h3><select id="nativeFlashcardFilter" aria-label="Filtrer mes flashcards par matière"><option value="all">Toutes les matières</option></select></div>
+<div id="nativeFlashcardList"></div>
+<div id="nativeFlashcardPractice" class="feedback" hidden>
+<div class="muted tiny" id="nativeFlashcardProgress"></div>
+<div id="nativeFlashcardFace" style="min-height:110px;display:grid;place-items:center;text-align:center;padding:18px;font-size:19px;font-weight:750;white-space:pre-wrap"></div>
+<div class="row"><button class="btn" id="nativeFlashcardFlip" type="button">Voir la réponse</button><button class="btn" id="nativeFlashcardStop" type="button">Quitter la révision</button></div>
+<div class="row" id="nativeFlashcardRatings" hidden><button class="btn" id="nativeFlashcardAgain" type="button">À revoir</button><button class="btn primary" id="nativeFlashcardKnown" type="button">Maîtrisée</button></div>
+</div>
+</div>
 <div class="card span12">
 <h2>Mes séries Quizlet</h2>
 <p class="muted tiny">Retrouve les séries communes proposées à tous les étudiants et tes séries personnelles. Les ajouts personnels restent visibles uniquement dans ton compte.</p>
@@ -1747,6 +1766,7 @@ function renderProgramSummary(){const cfg=programDetails[data.academicTrack],tar
 const defaultTasks=[["Droit","30 min : notions, qualification juridique et cas pratique"],["Économie","30 min : mécanismes, analyse et actualité économique"],["Management","30 min : diagnostic, décisions et applications"],["Anglais","30 min : vocabulaire, grammaire ou expression"],["LVB","25 min : compréhension et expression"],["Lettres et Philosophie","25 min : problématique, argumentation et références"],["Mathématiques","30 min : exercices, calcul et méthodes"]];
 let data=load();
 data.quizletSets=Array.isArray(data.quizletSets)?data.quizletSets:[];
+data.flashcards=Array.isArray(data.flashcards)?data.flashcards:[];
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudPendingRemote=null,cloudSaveTimer=null;
 data.plans=data.plans||[];data.deletedPlanIds=data.deletedPlanIds||[];data.sessions=data.sessions||[];data.errors=data.errors||[];data.grades=(data.grades||[]).map(g=>({...g,coef:Number(g.coef)||1,scale:Number(g.scale)||20}));data.grades=[];localStorage.setItem("ectPerformance",JSON.stringify(data));if(data.taskCheckFixVersion!==3){data.checked=[];data.taskCheckFixVersion=3;localStorage.setItem("ectPerformance",JSON.stringify(data));const taskOwner=localStorage.getItem("ectLocalOwner");if(taskOwner)localStorage.setItem("ectPerformance:"+taskOwner,JSON.stringify(data));}const initialOwner=localStorage.getItem("ectLocalOwner");if(initialOwner)localStorage.setItem("ectPerformance:"+initialOwner,JSON.stringify(data));
 function load(){try{return JSON.parse(localStorage.getItem("ectPerformance")||"{}")}catch{return {}}}
@@ -1974,7 +1994,43 @@ function showQuizletSet(id){
  const frame=document.createElement("iframe");frame.src=flashcardsUrl.href;frame.title="Série Quizlet : "+set.title;frame.loading="eager";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";frame.setAttribute("allow","fullscreen");player.appendChild(frame);wrap.hidden=false;
  requestAnimationFrame(()=>wrap.scrollIntoView({behavior:"smooth",block:"start"}));
 }
-function renderCards(){renderQuizletLibrary()}
+let nativeFlashcardSession=[];
+let nativeFlashcardIndex=0;
+let nativeFlashcardRevealed=false;
+function renderNativeFlashcards(){
+ const subject=$("#flashcardSubject"),filter=$("#nativeFlashcardFilter"),list=$("#nativeFlashcardList");
+ if(subject){const keep=subject.value;subject.innerHTML=subjects.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("");subject.value=subjects.includes(keep)?keep:(subjects[0]||"")}
+ if(filter){const keep=filter.value;filter.innerHTML='<option value="all">Toutes les matières</option>'+subjects.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("");filter.value=keep==="all"||subjects.includes(keep)?keep:"all"}
+ const cards=data.flashcards||[],visible=cards.filter(c=>!filter||filter.value==="all"||c.subject===filter.value);
+ if(list)list.innerHTML=visible.length?visible.map(c=>'<div class="quizlet-set-row"><div class="quizlet-set-copy"><strong>'+escapeHtml(c.title||c.question)+'</strong><small>'+escapeHtml(c.subject||"Matière non définie")+' · '+(c.mastered?'Maîtrisée':'À revoir')+'</small></div><div class="quizlet-set-actions"><button class="btn" type="button" data-native-flashcard-edit="'+escapeHtml(c.id)+'">Modifier</button><button class="btn" type="button" data-native-flashcard-delete="'+escapeHtml(c.id)+'">Supprimer</button></div></div>').join(""):'<p class="muted tiny">Aucune flashcard dans cette matière pour le moment.</p>';
+ document.querySelectorAll("[data-native-flashcard-delete]").forEach(b=>b.onclick=()=>{data.flashcards=data.flashcards.filter(c=>String(c.id)!==String(b.dataset.nativeFlashcardDelete));save();renderNativeFlashcards()});
+ document.querySelectorAll("[data-native-flashcard-edit]").forEach(b=>b.onclick=()=>{const c=data.flashcards.find(x=>String(x.id)===String(b.dataset.nativeFlashcardEdit));if(!c)return;$("#flashcardSubject").value=c.subject||subjects[0];$("#flashcardTitle").value=c.title||"";$("#flashcardQuestion").value=c.question||"";$("#flashcardAnswer").value=c.answer||"";data.flashcards=data.flashcards.filter(x=>String(x.id)!==String(c.id));save();renderNativeFlashcards();$("#flashcardCreateStatus").textContent="Carte chargée dans le formulaire : modifie-la puis enregistre-la."});
+}
+function showNativeFlashcard(){
+ const panel=$("#nativeFlashcardPractice"),face=$("#nativeFlashcardFace"),progress=$("#nativeFlashcardProgress"),ratings=$("#nativeFlashcardRatings"),flip=$("#nativeFlashcardFlip");
+ const c=nativeFlashcardSession[nativeFlashcardIndex];
+ if(!c||!panel)return;
+ panel.hidden=false;nativeFlashcardRevealed=false;face.textContent=c.question;progress.textContent="Carte "+(nativeFlashcardIndex+1)+" / "+nativeFlashcardSession.length+" · "+(c.subject||"");
+ ratings.hidden=true;flip.hidden=false;flip.textContent="Voir la réponse";
+}
+function startNativeFlashcards(subject="all"){
+ nativeFlashcardSession=(data.flashcards||[]).filter(c=>subject==="all"||c.subject===subject);
+ if(!nativeFlashcardSession.length){$("#flashcardCreateStatus").textContent="Aucune carte à réviser dans cette matière.";return}
+ nativeFlashcardIndex=0;showNativeFlashcard();$("#nativeFlashcardPractice").scrollIntoView({behavior:"smooth",block:"center"});
+}
+$("#addNativeFlashcard").onclick=()=>{
+ const subject=$("#flashcardSubject").value,question=$("#flashcardQuestion").value.trim(),answer=$("#flashcardAnswer").value.trim(),title=$("#flashcardTitle").value.trim(),status=$("#flashcardCreateStatus");
+ if(!question||!answer){status.textContent="Renseigne le recto et le verso avant de créer la carte.";return}
+ data.flashcards.push({id:String(Date.now())+"-"+String(data.flashcards.length),subject,title,question,answer,mastered:false,createdAt:today()});save();
+ $("#flashcardTitle").value="";$("#flashcardQuestion").value="";$("#flashcardAnswer").value="";status.textContent="Flashcard créée et enregistrée.";renderNativeFlashcards();
+};
+$("#nativeFlashcardFilter").onchange=renderNativeFlashcards;
+$("#nativeFlashcardFlip").onclick=()=>{const c=nativeFlashcardSession[nativeFlashcardIndex];if(!c)return;nativeFlashcardRevealed=true;$("#nativeFlashcardFace").textContent=c.answer;$("#nativeFlashcardRatings").hidden=false;$("#nativeFlashcardFlip").hidden=true};
+function rateNativeFlashcard(mastered){const c=nativeFlashcardSession[nativeFlashcardIndex];if(!c)return;const saved=data.flashcards.find(x=>String(x.id)===String(c.id));if(saved)saved.mastered=mastered;save();nativeFlashcardIndex++;if(nativeFlashcardIndex>=nativeFlashcardSession.length){$("#nativeFlashcardPractice").hidden=true;$("#flashcardCreateStatus").textContent="Session terminée : "+nativeFlashcardSession.length+" carte(s) révisée(s).";renderNativeFlashcards()}else showNativeFlashcard()}
+$("#nativeFlashcardAgain").onclick=()=>rateNativeFlashcard(false);
+$("#nativeFlashcardKnown").onclick=()=>rateNativeFlashcard(true);
+$("#nativeFlashcardStop").onclick=()=>{$("#nativeFlashcardPractice").hidden=true};
+function renderCards(){renderQuizletLibrary();renderNativeFlashcards()}
 $("#addQuizletSet").onclick=()=>{
  const title=$("#quizletSetName").value.trim(),subject=$("#quizletSetSubject").value,embedUrl=parseQuizletEmbed($("#quizletEmbedCode").value),status=$("#quizletAddStatus");
  if(!title){status.textContent="Donne un nom à cette série.";$("#quizletSetName").focus();return}
