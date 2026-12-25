@@ -70,15 +70,15 @@ Les sections « Mes cours » et « Professeur » ont été retirées de l'interf
 
 ## Fil d’actualité quotidien (version 3.1)
 
-- Sélection d’articles récents en français (économie, politique et actualité générale), en espagnol et en allemand facile.
-- Agrégation automatique de flux RSS publics, sans clé API ni abonnement payant.
+- Sélection prioritaire d’articles économiques, politiques et géopolitiques : économie, décisions publiques, élections, relations internationales, conflits, entreprises, commerce et marchés.
+- Agrégation automatique de flux RSS publics (Le Monde, BBC, Deutsche Welle, Nachrichtenleicht et Al Jazeera), sans clé API ni abonnement payant. Les sujets météo, fêtes, divertissement et faits divers sans enjeu économique ou politique sont écartés par un filtre thématique multilingue.
 - Le fichier quotidien est actualisé automatiquement plusieurs fois par jour par GitHub Actions ; l’application charge la sélection lors de la première ouverture de chaque date locale.
 - Les articles affichent leur média, leur date, un résumé court et un lien vers la source originale.
 - Les favoris sont enregistrés dans les données de l’utilisateur et suivent la synchronisation Supabase déjà activée.
-- Sources utilisées : Le Monde, franceinfo, Nachrichtenleicht (Deutschlandfunk) et Deutsche Welle.
+- Sources utilisées : Le Monde, BBC News, Nachrichtenleicht (Deutschlandfunk), Deutsche Welle et Al Jazeera.
 - Les actualités restent accessibles hors ligne si elles ont déjà été chargées ; les nouvelles actualités nécessitent une connexion Internet.
 
 
 ## Actualités personnalisées par langue vivante B (version 3.2)
 
-Le fil quotidien affiche cinq actualités : une économique, une politique et une générale en français, une en anglais et une dans la LVB choisie (espagnol, allemand, arabe ou chinois). Les articles LVB des quatre langues sont récupérés dans le fichier quotidien, puis l’application n’affiche que celle du profil. La langue choisie est enregistrée dans le profil local et dans les métadonnées du compte Supabase. L’agrégation utilise des flux RSS publics gratuits ; la disponibilité dépend de la publication des médias.
+Le fil quotidien vise cinq actualités pertinentes : une économique, une politique et une internationale en français, une en anglais et une dans la LVB choisie (espagnol, allemand, arabe ou chinois). Les articles sont filtrés selon des mots-clés économiques, politiques et géopolitiques dans chaque langue ; si aucun article ne répond aux critères, le système préfère afficher moins d’articles plutôt que de compléter avec un sujet hors thème. Les articles LVB des quatre langues sont récupérés dans le fichier quotidien, puis l’application n’affiche que celle du profil. La langue choisie est enregistrée dans le profil local et dans les métadonnées du compte Supabase. L’agrégation utilise des flux RSS publics gratuits ; la disponibilité dépend de la publication des médias.
