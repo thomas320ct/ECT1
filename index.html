@@ -1607,7 +1607,7 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 <div class="span12"><label for="flashcardAnswer">Verso — réponse</label><textarea id="flashcardAnswer" rows="3" placeholder="Écris la réponse…"></textarea></div>
 <div class="span12"><button class="btn primary" id="addNativeFlashcard" type="button">Créer la flashcard</button><p class="muted tiny" id="flashcardCreateStatus" role="status"></p></div>
 </div>
-<div class="review-list-head"><h3>Ma collection</h3><select id="nativeFlashcardFilter" aria-label="Filtrer mes flashcards par matière"><option value="all">Toutes les matières</option></select></div>
+<div class="review-list-head"><h3>Ma collection</h3><select id="nativeFlashcardFilter" aria-label="Filtrer mes flashcards par matière"><option value="all">Toutes les matières</option></select><select id="nativeFlashcardTitleFilter" aria-label="Filtrer mes flashcards par titre ou chapitre"><option value="all">Tous les titres / chapitres</option></select></div>
 <div id="nativeFlashcardList"></div>
 <div id="nativeFlashcardPractice" class="feedback" hidden>
 <div class="muted tiny" id="nativeFlashcardProgress"></div>
@@ -1998,12 +1998,15 @@ let nativeFlashcardSession=[];
 let nativeFlashcardIndex=0;
 let nativeFlashcardRevealed=false;
 function renderNativeFlashcards(){
- const subject=$("#flashcardSubject"),filter=$("#nativeFlashcardFilter"),list=$("#nativeFlashcardList");
+ const subject=$("#flashcardSubject"),filter=$("#nativeFlashcardFilter"),titleFilter=$("#nativeFlashcardTitleFilter"),list=$("#nativeFlashcardList"),cards=data.flashcards||[];
  if(subject){const keep=subject.value;subject.innerHTML=subjects.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("");subject.value=subjects.includes(keep)?keep:(subjects[0]||"")}
  if(filter){const keep=filter.value;filter.innerHTML='<option value="all">Toutes les matières</option>'+subjects.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("");filter.value=keep==="all"||subjects.includes(keep)?keep:"all"}
- const cards=data.flashcards||[],visible=cards.filter(c=>!filter||filter.value==="all"||c.subject===filter.value);
- if(list)list.innerHTML=visible.length?visible.map(c=>'<div class="quizlet-set-row"><div class="quizlet-set-copy"><strong>'+escapeHtml(c.title||c.question)+'</strong><small>'+escapeHtml(c.subject||"Matière non définie")+' · '+(c.mastered?'Maîtrisée':'À revoir')+'</small></div><div class="quizlet-set-actions"><button class="btn primary" type="button" data-native-flashcard-review="escapeHtml(c.id)">Réviser</button><button class="btn" type="button" data-native-flashcard-edit="'+escapeHtml(c.id)+'">Modifier</button><button class="btn" type="button" data-native-flashcard-delete="'+escapeHtml(c.id)+'">Supprimer</button></div></div>').join(""):'<p class="muted tiny">Aucune flashcard dans cette matière pour le moment.</p>';
- document.querySelectorAll("[data-native-flashcard-review]").forEach(b=>b.onclick=()=>{const c=(data.flashcards||[]).find(x=>String(x.id)===String(b.dataset.nativeFlashcardReview));if(c)startNativeFlashcards(c.subject||"all")});
+ const subjectCards=cards.filter(c=>!filter||filter.value==="all"||c.subject===filter.value);
+ const chapters=[...new Set(subjectCards.map(c=>(c.title||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));
+ if(titleFilter){const keep=titleFilter.value;titleFilter.innerHTML='<option value="all">Tous les titres / chapitres</option>'+chapters.map(t=>'<option value="'+escapeHtml(t)+'">'+escapeHtml(t)+'</option>').join("")+'<option value="__untitled__">Sans titre / chapitre</option>';titleFilter.value=keep==="all"||keep==="__untitled__"||chapters.includes(keep)?keep:"all"}
+ const visible=subjectCards.filter(c=>!titleFilter||titleFilter.value==="all"||(titleFilter.value==="__untitled__"?!String(c.title||"").trim():String(c.title||"").trim()===titleFilter.value));
+ if(list)list.innerHTML=visible.length?visible.map(c=>'<div class="quizlet-set-row"><div class="quizlet-set-copy"><strong>'+escapeHtml(c.title||c.question)+'</strong><small>'+escapeHtml(c.subject||"Matière non définie")+' · '+(c.mastered?'Maîtrisée':'À revoir')+'</small></div><div class="quizlet-set-actions"><button class="btn primary" type="button" data-native-flashcard-review="'+escapeHtml(c.id)+'">Réviser</button><button class="btn" type="button" data-native-flashcard-edit="'+escapeHtml(c.id)+'">Modifier</button><button class="btn" type="button" data-native-flashcard-delete="'+escapeHtml(c.id)+'">Supprimer</button></div></div>').join(""):'<p class="muted tiny">Aucune flashcard ne correspond à ces filtres.</p>';
+ document.querySelectorAll("[data-native-flashcard-review]").forEach(b=>b.onclick=()=>{const c=cards.find(x=>String(x.id)===String(b.dataset.nativeFlashcardReview));if(c)startNativeFlashcards(c.subject||"all")});
  document.querySelectorAll("[data-native-flashcard-delete]").forEach(b=>b.onclick=()=>{data.flashcards=data.flashcards.filter(c=>String(c.id)!==String(b.dataset.nativeFlashcardDelete));save();renderNativeFlashcards()});
  document.querySelectorAll("[data-native-flashcard-edit]").forEach(b=>b.onclick=()=>{const c=data.flashcards.find(x=>String(x.id)===String(b.dataset.nativeFlashcardEdit));if(!c)return;$("#flashcardSubject").value=c.subject||subjects[0];$("#flashcardTitle").value=c.title||"";$("#flashcardQuestion").value=c.question||"";$("#flashcardAnswer").value=c.answer||"";data.flashcards=data.flashcards.filter(x=>String(x.id)!==String(c.id));save();renderNativeFlashcards();$("#flashcardCreateStatus").textContent="Carte chargée dans le formulaire : modifie-la puis enregistre-la."});
 }
@@ -2025,7 +2028,7 @@ $("#addNativeFlashcard").onclick=()=>{
  data.flashcards.push({id:String(Date.now())+"-"+String(data.flashcards.length),subject,title,question,answer,mastered:false,createdAt:today()});save();
  $("#flashcardTitle").value="";$("#flashcardQuestion").value="";$("#flashcardAnswer").value="";status.textContent="Flashcard créée et enregistrée.";renderNativeFlashcards();
 };
-$("#nativeFlashcardFilter").onchange=renderNativeFlashcards;
+$("#nativeFlashcardFilter").onchange=renderNativeFlashcards;$("#nativeFlashcardTitleFilter").onchange=renderNativeFlashcards;
 $("#nativeFlashcardFlip").onclick=()=>{const c=nativeFlashcardSession[nativeFlashcardIndex];if(!c)return;nativeFlashcardRevealed=true;$("#nativeFlashcardFace").textContent=c.answer;$("#nativeFlashcardRatings").hidden=false;$("#nativeFlashcardFlip").hidden=true};
 function rateNativeFlashcard(mastered){const c=nativeFlashcardSession[nativeFlashcardIndex];if(!c)return;const saved=data.flashcards.find(x=>String(x.id)===String(c.id));if(saved)saved.mastered=mastered;save();nativeFlashcardIndex++;if(nativeFlashcardIndex>=nativeFlashcardSession.length){$("#nativeFlashcardPractice").hidden=true;$("#flashcardCreateStatus").textContent="Session terminée : "+nativeFlashcardSession.length+" carte(s) révisée(s).";renderNativeFlashcards()}else showNativeFlashcard()}
 $("#nativeFlashcardAgain").onclick=()=>rateNativeFlashcard(false);
