@@ -424,7 +424,7 @@ function renderProgramSummary(){const cfg=programDetails[data.academicTrack],tar
 const defaultTasks=[["Anglais","30–45 min : grammaire, vocabulaire ou expression"],["Mathématiques","45 min : exercices et correction"],["Management","30 min : notions et application"],["Économie-droit","30 min : mécanismes et raisonnement"],["Révisions","20 min : rappel actif des notions précédentes"]];
 let data=load();
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudPendingRemote=null,cloudSaveTimer=null;
-data.plans=data.plans||[];data.sessions=data.sessions||[];data.errors=data.errors||[];data.grades=(data.grades||[]).map(g=>({...g,coef:Number(g.coef)||1,scale:Number(g.scale)||20}));
+data.plans=data.plans||[];data.sessions=data.sessions||[];data.errors=data.errors||[];data.grades=(data.grades||[]).map(g=>({...g,coef:Number(g.coef)||1,scale:Number(g.scale)||20}));data.grades=[];localStorage.setItem("ectPerformance",JSON.stringify(data));const initialOwner=localStorage.getItem("ectLocalOwner");if(initialOwner)localStorage.setItem("ectPerformance:"+initialOwner,JSON.stringify(data));
 function load(){try{return JSON.parse(localStorage.getItem("ectPerformance")||"{}")}catch{return {}}}
 function save(){const snapshot=JSON.stringify(data);localStorage.setItem("ectPerformance",snapshot);const owner=localStorage.getItem("ectLocalOwner");if(owner)localStorage.setItem("ectPerformance:"+owner,snapshot);const modifiedAt=String(Date.now());localStorage.setItem("ectLocalModifiedAt",modifiedAt);const ownerForSync=localStorage.getItem("ectLocalOwner");if(ownerForSync)localStorage.setItem("ectLocalModifiedAt:"+ownerForSync,modifiedAt);if(cloudUser&&cloudReady){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(pushCloudData,700)}}
 function localToday(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -524,7 +524,7 @@ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_V_af6leK5R0SgW23BAEkQQ_p6hRZ_j_";
 let cloudRealtimeChannel=null,cloudPushInFlight=false,cloudPushAgain=false,cloudPullInFlight=false;
 function cloudStatus(m){const e=$("#cloudStatus");if(!e)return;if(/Envoi automatique|Tout est synchronisé|Fusion automatique|Données en ligne chargées|Compte prêt|Synchronisation automatique (?:activée|active)|Synchronisation en ligne active/.test(m)){e.textContent="";return}e.textContent=m}
 function hasLocalWork(d){return ["plans","sessions","errors","grades","cards","debriefs","newsFavorites"].some(k=>Array.isArray(d[k])&&d[k].length)||!!(d.settings&&Object.keys(d.settings).length)||!!(d.checked&&d.checked.length)||!!d.academicTrack||!!d.lvb}
-function activateLocalAccount(userId){const owner=localStorage.getItem("ectLocalOwner");if(owner===userId)return;if(owner){const current=localStorage.getItem("ectPerformance");if(current)localStorage.setItem("ectPerformance:"+owner,current)}else if(hasLocalWork(data)){localStorage.setItem("ectPerformance:"+userId,JSON.stringify(data))}let saved=localStorage.getItem("ectPerformance:"+userId);try{data=saved?JSON.parse(saved):{}}catch(error){data={}}localStorage.setItem("ectLocalOwner",userId);const snapshot=JSON.stringify(data);localStorage.setItem("ectPerformance",snapshot);localStorage.setItem("ectPerformance:"+userId,snapshot);refreshAppViews()}
+function activateLocalAccount(userId){const owner=localStorage.getItem("ectLocalOwner");if(owner===userId){data.grades=[];const snapshot=JSON.stringify(data);localStorage.setItem("ectPerformance",snapshot);localStorage.setItem("ectPerformance:"+userId,snapshot);return}if(owner){const current=localStorage.getItem("ectPerformance");if(current)localStorage.setItem("ectPerformance:"+owner,current)}else if(hasLocalWork(data)){localStorage.setItem("ectPerformance:"+userId,JSON.stringify(data))}let saved=localStorage.getItem("ectPerformance:"+userId);try{data=saved?JSON.parse(saved):{}}catch(error){data={}}data.grades=[];localStorage.setItem("ectLocalOwner",userId);const snapshot=JSON.stringify(data);localStorage.setItem("ectPerformance",snapshot);localStorage.setItem("ectPerformance:"+userId,snapshot);refreshAppViews()}
 function refreshAppViews(){applyAcademicTrack();renderTasks();renderSubjects();renderCards();renderStats();renderPlans();renderErrors();renderProgramSummary();if(typeof renderNews==="function")renderNews()}
 function showCloudAccount(){$("#cloudSignedOut").classList.toggle("hidden",!!cloudUser);$("#cloudSignedIn").classList.toggle("hidden",!cloudUser);if(cloudUser)$("#cloudAccountEmail").textContent="Connecté : "+cloudUser.email}
 function mergeCloudData(localValue,remoteValue,prefer="local"){
@@ -578,14 +578,17 @@ async function pushCloudData(){
 async function applyRemoteCloudPayload(remotePayload,remoteUpdatedAt){
   if(!cloudUser||!cloudReady||!remotePayload)return;
   const before=JSON.stringify(data);
+  const cleanRemotePayload={...remotePayload,grades:[]};
+  data.grades=[];
   const localModified=Number(localStorage.getItem("ectLocalModifiedAt:"+cloudUser.id)||localStorage.getItem("ectLocalModifiedAt")||0);
   const lastSync=Number(localStorage.getItem("ectCloudLastSync")||0);
   const localHasPendingChanges=localModified>lastSync;
-  data=mergeCloudData(data,remotePayload,localHasPendingChanges?"local":"remote");
+  data=mergeCloudData(data,cleanRemotePayload,localHasPendingChanges?"local":"remote");
+  data.grades=[];
   persistCloudSnapshot();
   const after=JSON.stringify(data);
   if(after!==before)refreshAppViews();
-  if(after!==JSON.stringify(remotePayload)){
+  if(after!==JSON.stringify(cleanRemotePayload)){
     cloudStatus("Fusion automatique des données…");
     await pushCloudData();
   }else{
