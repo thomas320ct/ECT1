@@ -44,3 +44,11 @@ Le SDK Supabase est chargé depuis jsDelivr ; la première connexion nécessite 
 - QCM d'entraînement et corrections expliquées pour les questions intégrées.
 - Dialogue local fondé sur les données personnelles de l'application.
 - Cette version n'intègre pas encore un modèle génératif ChatGPT : une API de modèle externe nécessite une configuration sécurisée et peut entraîner des frais distincts de l'abonnement ChatGPT. Aucun service payant n'est activé.
+
+## Version 2.8 — profils de classe ECT / ECG
+
+- La création d'un compte demande obligatoirement de choisir ECT1, ECT2, ECG1 ou ECG2.
+- Le choix est enregistré dans les métadonnées du compte Supabase et dans les données personnelles synchronisées.
+- Les matières, les objectifs quotidiens, les repères de programme et une première banque de QCM s'adaptent au parcours déclaré.
+- Les anciens comptes peuvent renseigner ou modifier leur classe dans Réglages.
+- Pour ECG, le contenu ESH ou HGG reste à préciser selon l'option choisie dans l'établissement ; les repères affichés ne constituent pas encore un programme exhaustif.
