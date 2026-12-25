@@ -812,12 +812,12 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 .auth-portal-actions{display:grid;gap:10px}
 .auth-portal-actions .btn{width:100%;min-height:49px;font-size:14px}
 .auth-portal-actions .btn:not(.primary){background:#f3f6fb;border-color:#e1e8f2;color:#263e60}
-.auth-portal-visitor{border:0;background:transparent;color:#526985;font:700 13px inherit;padding:12px;cursor:pointer}
+.auth-portal-visitor{border:0;background:transparent;color:#526985;font-family:inherit;font-size:13px;font-weight:700;padding:12px;cursor:pointer}
 .auth-portal-visitor:hover,.auth-portal-back:hover{text-decoration:underline}
 .auth-portal-footnote{margin:20px 0 0;color:#8a97a9;font-size:11px}
 .auth-portal-form{text-align:left}
 .auth-portal-form h2{margin:12px 0 5px;color:#14243d}
-.auth-portal-back{border:0;background:transparent;color:#3569c9;font:700 13px inherit;padding:5px 0;cursor:pointer}
+.auth-portal-back{border:0;background:transparent;color:#3569c9;font-family:inherit;font-size:13px;font-weight:700;padding:5px 0;cursor:pointer}
 .auth-portal-form #accountSyncSettings{display:block!important}
 .auth-portal-form #cloudSignedOut{display:block!important}
 .auth-portal-form #cloudLogin,.auth-portal-form #cloudSignup{min-width:0}
@@ -1401,7 +1401,7 @@ function refreshAppViews(){applyAcademicTrack();renderTasks();renderSubjects();r
 function restorePortalAuthForm(){const mount=$("#accountSyncHome"),form=$("#accountSyncSettings");if(mount&&form&&form.parentElement!==mount)mount.appendChild(form);$("#cloudLogin").classList.remove("hidden");$("#cloudSignup").classList.remove("hidden")}
 function closeAuthPortal(){restorePortalAuthForm();$("#authPortal").hidden=true;localStorage.setItem("cpgeVisitorMode","1")}
 function openAuthPortal(mode){const portal=$("#authPortal"),mount=$("#portalAuthMount"),form=$("#accountSyncSettings");portal.hidden=false;$("#authPortalChoices").classList.add("hidden");$("#authPortalForm").classList.remove("hidden");$("#authPortalFormTitle").textContent=mode==="signup"?"Créer un compte":"Se connecter";$("#authPortalIntro").textContent=mode==="signup"?"Crée ton compte pour sauvegarder tes progrès et les retrouver sur tes différents appareils.":"Connecte-toi pour retrouver tes données et poursuivre ton travail.";mount.appendChild(form);$("#cloudLogin").classList.toggle("hidden",mode==="signup");$("#cloudSignup").classList.toggle("hidden",mode!=="signup");$("#cloudPassword").value="";$("#cloudStatus").textContent="";$("#cloudEmail").focus({preventScroll:true})}
-function showAuthPortalIfNeeded(){if(!cloudUser&&!localStorage.getItem("cpgeVisitorMode")){$("#authPortal").hidden=false}else{$("#authPortal").hidden=true"}}
+function showAuthPortalIfNeeded(){if(!cloudUser&&!localStorage.getItem("cpgeVisitorMode")){$("#authPortal").hidden=false}else{$("#authPortal").hidden=true}}
 function showCloudAccount(){$("#cloudSignedOut").classList.toggle("hidden",!!cloudUser);$("#cloudSignedIn").classList.toggle("hidden",!cloudUser);if(cloudUser)$("#cloudAccountEmail").textContent="Connecté : "+cloudUser.email;if(typeof updatePlanPushStatus==="function")updatePlanPushStatus()}
 function mergeCloudData(localValue,remoteValue,prefer="local"){
   if(Array.isArray(localValue)&&Array.isArray(remoteValue)){
