@@ -778,6 +778,12 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
   .timer-controls .btn{font-size:11px;padding:9px 3px;min-height:44px}
 }
 
+/* Contraste des messages d'accueil et du guide d'installation */
+#homeProgramNotice{background:linear-gradient(135deg,#102746,#1d4778)!important;border-color:#315783!important;color:#fff!important}
+#homeProgramNotice strong,#homeProgramNotice p,#homeProgramNotice .muted{color:#fff!important}
+#homeProgramNotice .btn.primary{color:#fff!important}
+.install-guide #installGuideSteps{color:#17243a!important}
+.install-guide #installAppButton{color:#fff!important}
 /* Guide d'installation de l'application */
 .install-guide{margin:0 auto 16px;padding:16px;border:1px solid var(--border,#d9e2ef);border-radius:16px;background:var(--card,#fff);box-shadow:0 5px 18px #102a4a0b}
 .install-guide h2{margin:0 0 7px;font-size:17px}
@@ -794,7 +800,7 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 <button type="button" class="btn install-close" id="dismissInstallGuide" aria-label="Masquer ce guide">×</button>
 <h2><span aria-hidden="true">📲</span> Installe l’application sur ton appareil</h2>
 <p id="installGuideText">Ajoute CPGE Performance à ton écran d’accueil pour la retrouver comme une véritable application, sans passer par le navigateur.</p>
-<div class="install-actions"><button type="button" class="btn primary" id="installAppButton">Installer l’application</button><button type="button" class="btn" id="installGuideMore">Comment faire ?</button></div>
+<div class="install-actions"><button type="button" class="btn primary" id="installAppButton">Voir les étapes d’installation</button></div>
 <p id="installGuideSteps" class="muted tiny" hidden></p>
 </section>
 <div id="updateToast" role="status" aria-live="polite" style="position:fixed;left:16px;right:16px;bottom:20px;z-index:9999;max-width:520px;margin:auto;padding:14px 16px;background:#16845c;color:#fff;border-radius:13px;box-shadow:0 8px 28px #0003;font-weight:650;display:none">CPGE Performance a été mise à jour.</div>
@@ -1336,11 +1342,10 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
 (()=>{
   const guide=document.getElementById("installGuide");
   const installButton=document.getElementById("installAppButton");
-  const moreButton=document.getElementById("installGuideMore");
   const steps=document.getElementById("installGuideSteps");
   const message=document.getElementById("installGuideText");
   const close=document.getElementById("dismissInstallGuide");
-  if(!guide||!installButton||!moreButton)return;
+  if(!guide||!installButton||!steps)return;
   let installPromptEvent=null;
   const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
   const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -1380,12 +1385,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
       else updateGuide();
     }else{
       steps.hidden=false;
-      moreButton.textContent="Masquer les étapes";
     }
-  });
-  moreButton.addEventListener("click",()=>{
-    steps.hidden=!steps.hidden;
-    moreButton.textContent=steps.hidden?"Comment faire ?":"Masquer les étapes";
   });
   close.addEventListener("click",()=>{hide();sessionStorage.setItem("installGuideDismissed","1")});
   window.addEventListener("pageshow",updateGuide);
