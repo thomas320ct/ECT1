@@ -1611,7 +1611,7 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 <p id="quizletAddStatus" class="muted tiny" role="status" aria-live="polite"></p>
 </div>
 <div class="card span12">
-<h2>Bibliothèque commune</h2>
+<div class="review-list-head"><h2>Bibliothèque commune</h2><select id="quizletCommonFilter" aria-label="Filtrer les séries communes par matière"><option value="all">Toutes les matières</option></select></div>
 <p class="muted tiny">Séries sélectionnées et accessibles à tous les utilisateurs de CPGE Performance.</p>
 <div id="quizletCommonSetList"></div>
 </div>
@@ -1951,11 +1951,13 @@ const commonQuizletSets=[
  {id:"common-droit-1250440443",title:"Série de droit — Quizlet",subject:"Droit",embedUrl:"https://quizlet.com/1250440443/match/embed?i=7fzkh0&x=1jj1",createdAt:"2026-12-25"}
 ];
 function renderQuizletLibrary(){
- const sets=data.quizletSets||[],filter=$("#quizletFilter"),list=$("#quizletSetList"),commonList=$("#quizletCommonSetList"),subjectSelect=$("#quizletSetSubject");
+ const sets=data.quizletSets||[],filter=$("#quizletFilter"),list=$("#quizletSetList"),commonFilter=$("#quizletCommonFilter"),commonList=$("#quizletCommonSetList"),subjectSelect=$("#quizletSetSubject");
  if(subjectSelect){const keep=subjectSelect.value;subjectSelect.innerHTML=subjects.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("");subjectSelect.value=subjects.includes(keep)?keep:(subjects[0]||"")}
  if(filter){const keep=filter.value;filter.innerHTML='<option value="all">Toutes les matières</option>'+subjects.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("");filter.value=keep==="all"||subjects.includes(keep)?keep:"all"}
+ if(commonFilter){const keep=commonFilter.value;commonFilter.innerHTML='<option value="all">Toutes les matières</option>'+subjects.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("");commonFilter.value=keep==="all"||subjects.includes(keep)?keep:"all"}
  const visible=sets.filter(s=>!filter||filter.value==="all"||s.subject===filter.value);
- if(commonList)commonList.innerHTML=commonQuizletSets.map(s=>'<div class="quizlet-set-row"><div class="quizlet-set-copy"><strong>'+escapeHtml(s.title)+'</strong><small>'+escapeHtml(s.subject)+' · Série commune</small></div><div class="quizlet-set-actions"><button class="btn primary" type="button" data-quizlet-common-open="'+escapeHtml(s.id)+'">Réviser</button></div></div>').join("");
+ const commonVisible=commonQuizletSets.filter(s=>!commonFilter||commonFilter.value==="all"||s.subject===commonFilter.value);
+ if(commonList)commonList.innerHTML=commonVisible.length?commonVisible.map(s=>'<div class="quizlet-set-row"><div class="quizlet-set-copy"><strong>'+escapeHtml(s.title)+'</strong><small>'+escapeHtml(s.subject)+' · Série commune</small></div><div class="quizlet-set-actions"><button class="btn primary" type="button" data-quizlet-common-open="'+escapeHtml(s.id)+'">Réviser</button></div></div>').join(""):'<p class="muted tiny">Aucune série commune dans cette matière pour le moment.</p>';
  if(list)list.innerHTML=visible.length?visible.map(s=>'<div class="quizlet-set-row"><div class="quizlet-set-copy"><strong>'+escapeHtml(s.title)+'</strong><small>'+escapeHtml(s.subject||"Matière non définie")+'</small></div><div class="quizlet-set-actions"><button class="btn primary" type="button" data-quizlet-open="'+escapeHtml(s.id)+'">Réviser</button><button class="btn" type="button" data-quizlet-delete="'+escapeHtml(s.id)+'">Supprimer</button></div></div>').join(""):'<p class="muted tiny">'+(sets.length?'Aucune série dans cette matière.':'Ta bibliothèque personnelle est vide. Ajoute une série avec son code d’intégration Quizlet.')+'</p>';
  document.querySelectorAll("[data-quizlet-common-open]").forEach(b=>b.onclick=()=>showQuizletSet(b.dataset.quizletCommonOpen));
  document.querySelectorAll("[data-quizlet-open]").forEach(b=>b.onclick=()=>{data.quizletActiveSetId=b.dataset.quizletOpen;save();showQuizletSet(data.quizletActiveSetId)});
@@ -1978,7 +1980,7 @@ $("#addQuizletSet").onclick=()=>{
  data.quizletSets.push({id,title,subject,embedUrl,createdAt:today()});data.quizletActiveSetId=id;save();
  $("#quizletSetName").value="";$("#quizletEmbedCode").value="";status.textContent="Série ajoutée à ta bibliothèque.";renderQuizletLibrary();renderSubjects();renderStats();
 };
-$("#quizletFilter").onchange=renderQuizletLibrary;
+$("#quizletFilter").onchange=renderQuizletLibrary;$("#quizletCommonFilter").onchange=renderQuizletLibrary;
 $("#quizletClosePlayer").onclick=()=>{$("#quizletPlayerWrap").hidden=true;$("#quizletPlayer").replaceChildren();delete data.quizletActiveSetId;save()};
 $("#saveSettings").onclick=()=>{data.settings={...(data.settings||{}),priority:$("#priority").value,rankGoal:$("#rankGoal").value};save();const status=$("#goalSettingsStatus");if(status)status.textContent="Tes préférences complémentaires sont enregistrées et synchronisées avec tes objectifs.";};
 function activateSettingsTab(name){const valid=["goals","reminders","school","account","updates"];if(!valid.includes(name))name="goals";document.querySelectorAll(".settings-tab").forEach(b=>b.classList.toggle("active",b.dataset.settingsTab===name));document.querySelectorAll(".settings-panel").forEach(p=>p.classList.toggle("hidden",p.id!=="settingsPanel-"+name));}
