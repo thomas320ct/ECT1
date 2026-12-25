@@ -61,3 +61,8 @@ Le SDK Supabase est chargé depuis jsDelivr ; la première connexion nécessite 
 - Liens vers les annales officielles BCE et la présentation des épreuves ECT.
 - Limite importante : les supports générés reposent actuellement sur des règles d'extraction et de reformulation, pas sur un grand modèle d'IA. Les QCM et khôlles sont des entraînements de départ à vérifier avec le cours et l'enseignant ; ils ne prétendent pas prédire les sujets. Les annales BCE sont accessibles par lien, mais leur contenu n'est pas encore automatiquement ingéré pour produire des sujets.
 - L'OCR et l'envoi des photos nécessitent Internet et un compte connecté. Les photos sont privées. L'espace de stockage Supabase Free reste soumis aux quotas du plan.
+
+
+## Version 3.0 — retrait des modules non aboutis
+
+Les sections « Mes cours » et « Professeur » ont été retirées de l'interface. Leur niveau actuel ne répondait pas encore à l'objectif d'un véritable professeur IA fiable et de supports de cours de qualité concours. Aucun service d'IA payant n'est utilisé ou activé. Ces fonctionnalités pourront être réintroduites ultérieurement si une solution réellement gratuite et suffisamment performante est disponible.
