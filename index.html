@@ -1111,7 +1111,7 @@ function renderSchoolTools(){
  const specialtyBox=$("#schoolSpecialtyChoices");
  if(specialtyBox)specialtyBox.innerHTML=[0,1,2].map((i)=>{
   const selected=data.schoolProfile.specialties[i]||"";
-  return '<div><label for="schoolSpecialty'+i+'">Spécialité n°'+(i+1)+'</label><select id="schoolSpecialty'+i+'" data-school-specialty><option value="">Choisir une spécialité</option>'+schoolSpecialties.map(name=>'<option value="'+escapeHtml(name)+'" '+(selected===name?"selected":"")+'>'+escapeHtml(name)+'</option>').join("")+'</select></div>';
+  return '<div><label for="schoolSpecialty'+i+'">Spécialité n°'+(i+1)+'</label><select id="schoolSpecialty'+i+'" data-school-specialty><option value="">Choisir une spécialité</option><option value="__unknown__" '+(selected==="__unknown__"?"selected":"")+'>Je ne sais pas</option>'+schoolSpecialties.map(name=>'<option value="'+escapeHtml(name)+'" '+(selected===name?"selected":"")+'>'+escapeHtml(name)+'</option>').join("")+'</select></div>';
  }).join("");
  const criteria=$("#schoolCriteriaSummary");
  if(criteria)criteria.innerHTML=schoolCriteria.map(([name,desc],i)=>{
@@ -1165,7 +1165,7 @@ $("#saveSchoolSpecialties").onclick=()=>{
  data.schoolProfile.specialties=chosen;
  save();
  renderSchoolAdmissionEstimate();
- $("#schoolSpecialtyStatus").textContent=chosen.includes("__unknown__")?"Ton top 3 est enregistré. Attention : la compatibilité sera biaisée tant que certains choix restent inconnus.":"Ton top 3 de spécialités a bien été enregistré.";
+ $("#schoolSpecialtyStatus").textContent=chosen.every(x=>x==="__unknown__")?"Ton top 3 est enregistré. La compatibilité sera biaisée, car aucune information n’est disponible sur les spécialités que tu souhaites choisir.":"Ton top 3 de spécialités a bien été enregistré.";
 };
 $("#saveSchoolCriteria").onclick=()=>{
  schoolDataInit();
@@ -1217,7 +1217,7 @@ function renderSchoolAdmissionEstimate(){
  const chosenSpecialties=Array.isArray(p.specialties)?p.specialties.slice(0,3):[];
  const specialtyWeights=[3,2,1];
  const knownSpecialties=chosenSpecialties.map((name,i)=>({name,i})).filter(x=>x.name&&x.name!=="__unknown__");
- const hasUnknownSpecialties=chosenSpecialties.length>0&&(chosenSpecialties.length<3||chosenSpecialties.includes("__unknown__"));
+ const allSpecialtiesUnknown=chosenSpecialties.length===3&&chosenSpecialties.every(name=>name==="__unknown__");
  const ranked=results.map(x=>{
   const profile=schoolFit[x.name]||[5,5,5,5,5];
   const criteriaScore=profile.reduce((sum,rating,i)=>sum+rating*importance[i],0)/(importanceTotal*10)*100;
@@ -1235,7 +1235,7 @@ function renderSchoolAdmissionEstimate(){
   return '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>'+String(i+1)+'. '+escapeHtml(x.name)+'</strong><strong style="white-space:nowrap">'+x.compatibility+'% compatible</strong></div><div class="tiny muted" style="margin-top:3px">'+grade+' · '+x.route+'</div></div>';
  }).join("");
  const criteriaSummary=schoolCriteria.map(([name])=>'<span style="display:inline-block;margin:3px 5px 3px 0;padding:4px 7px;border:1px solid var(--line);border-radius:8px;font-size:11px">'+escapeHtml(name)+' : '+(Number(p.criteriaImportance?.[name])||5)+'/10</span>').join("");
- target.innerHTML='<strong>Les écoles qui correspondent le mieux à tes critères</strong><p class="tiny muted" style="margin:5px 0 10px">Classement personnalisé, de la meilleure compatibilité à la moins élevée. Chaque critère compte en fonction de la note que tu lui as attribuée.</p>'+rows+'<p class="tiny muted" style="margin-top:10px">Tes spécialités : '+(chosenSpecialties.length?chosenSpecialties.map((name,i)=>(i+1)+'. '+(name==="__unknown__"?"Je ne sais pas":escapeHtml(name))).join(' · '):'Top 3 non renseigné — le classement repose uniquement sur tes critères')+'</p><p class="tiny muted">Pondération : 60 % pour tes critères personnels et 40 % pour les spécialités connues (choix n°1, n°2 et n°3 pondérés 3, 2 et 1). Tes critères : '+criteriaSummary+'</p>'+(hasUnknownSpecialties?'<p class="tiny" style="color:var(--danger);font-weight:700">Attention : compatibilité biaisée. Comme tu as indiqué « Je ne sais pas » pour au moins une spécialité, le classement ne tient pas pleinement compte de tes intérêts professionnels. Le score peut donc être moins représentatif.</p>':'')+'<p class="tiny muted">Le pourcentage est un indicateur comparatif, pas une note officielle ni une probabilité d’admission. La correspondance avec les spécialités est une grille indicative des domaines de formation et des orientations proposés par les écoles ; les intitulés, parcours et campus peuvent varier. Vérifie les catalogues de cours de chaque programme avant de choisir.</p>';
+ target.innerHTML='<strong>Les écoles qui correspondent le mieux à tes critères</strong><p class="tiny muted" style="margin:5px 0 10px">Classement personnalisé, de la meilleure compatibilité à la moins élevée. Chaque critère compte en fonction de la note que tu lui as attribuée.</p>'+rows+'<p class="tiny muted" style="margin-top:10px">Tes spécialités : '+(chosenSpecialties.length?chosenSpecialties.map((name,i)=>(i+1)+'. '+(name==="__unknown__"?"Je ne sais pas":escapeHtml(name))).join(' · '):'Top 3 non renseigné — le classement repose uniquement sur tes critères')+'</p><p class="tiny muted">Pondération : 60 % pour tes critères personnels et 40 % pour les spécialités connues (choix n°1, n°2 et n°3 pondérés 3, 2 et 1). Tes critères : '+criteriaSummary+'</p>'+(allSpecialtiesUnknown?'<p class="tiny" style="color:var(--danger);font-weight:700">Attention : compatibilité biaisée. Aucune information n’est disponible sur les spécialités que tu souhaites choisir, car les trois choix sont indiqués « Je ne sais pas ». Le classement repose donc uniquement sur tes critères personnels.</p>':'')+'<p class="tiny muted">Le pourcentage est un indicateur comparatif, pas une note officielle ni une probabilité d’admission. La correspondance avec les spécialités est une grille indicative des domaines de formation et des orientations proposés par les écoles ; les intitulés, parcours et campus peuvent varier. Vérifie les catalogues de cours de chaque programme avant de choisir.</p>';
 }
 $("#schoolPreferenceList").addEventListener("click",e=>{
  const button=e.target.closest("[data-school-move]");if(!button)return;
