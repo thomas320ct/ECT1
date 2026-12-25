@@ -1154,17 +1154,18 @@ $("#saveSchoolSpecialties").onclick=()=>{
  schoolDataInit();
  const chosen=[0,1,2].map(i=>$("#schoolSpecialty"+i)?.value||"");
  if(chosen.some(x=>!x)){
-  $("#schoolSpecialtyStatus").textContent="Choisis trois spécialités pour valider ton top 3.";
+  $("#schoolSpecialtyStatus").textContent="Pour chaque position, choisis une spécialité ou « Je ne sais pas ».";
   return;
  }
- if(new Set(chosen).size!==3){
-  $("#schoolSpecialtyStatus").textContent="Chaque spécialité doit être différente.";
+ const known=chosen.filter(x=>x!=="__unknown__");
+ if(new Set(known).size!==known.length){
+  $("#schoolSpecialtyStatus").textContent="Une même spécialité ne peut pas apparaître plusieurs fois.";
   return;
  }
  data.schoolProfile.specialties=chosen;
  save();
  renderSchoolAdmissionEstimate();
- $("#schoolSpecialtyStatus").textContent="Ton top 3 de spécialités a bien été enregistré.";
+ $("#schoolSpecialtyStatus").textContent=chosen.includes("__unknown__")?"Ton top 3 est enregistré. Attention : la compatibilité sera biaisée tant que certains choix restent inconnus.":"Ton top 3 de spécialités a bien été enregistré.";
 };
 $("#saveSchoolCriteria").onclick=()=>{
  schoolDataInit();
@@ -1215,15 +1216,18 @@ function renderSchoolAdmissionEstimate(){
  const importanceTotal=importance.reduce((a,b)=>a+b,0);
  const chosenSpecialties=Array.isArray(p.specialties)?p.specialties.slice(0,3):[];
  const specialtyWeights=[3,2,1];
+ const knownSpecialties=chosenSpecialties.map((name,i)=>({name,i})).filter(x=>x.name&&x.name!=="__unknown__");
+ const hasUnknownSpecialties=chosenSpecialties.length>0&&(chosenSpecialties.length<3||chosenSpecialties.includes("__unknown__"));
  const ranked=results.map(x=>{
   const profile=schoolFit[x.name]||[5,5,5,5,5];
   const criteriaScore=profile.reduce((sum,rating,i)=>sum+rating*importance[i],0)/(importanceTotal*10)*100;
   const specialtyProfile=schoolSpecialtyFit[x.name]||[];
-  const specialtyScore=chosenSpecialties.length?chosenSpecialties.reduce((sum,name,i)=>{
-   const specialtyIndex=schoolSpecialties.indexOf(name);
-   return sum+(specialtyProfile[specialtyIndex]||5)*specialtyWeights[i];
-  },0)/(chosenSpecialties.reduce((sum,name,i)=>sum+specialtyWeights[i],0)*10)*100:criteriaScore;
-  const compatibility=Math.round(chosenSpecialties.length?criteriaScore*.6+specialtyScore*.4:criteriaScore);
+  const specialtyWeightTotal=knownSpecialties.reduce((sum,item)=>sum+specialtyWeights[item.i],0);
+  const specialtyScore=specialtyWeightTotal?knownSpecialties.reduce((sum,item)=>{
+   const specialtyIndex=schoolSpecialties.indexOf(item.name);
+   return sum+(specialtyProfile[specialtyIndex]||5)*specialtyWeights[item.i];
+  },0)/(specialtyWeightTotal*10)*100:criteriaScore;
+  const compatibility=Math.round(knownSpecialties.length?criteriaScore*.6+specialtyScore*.4:criteriaScore);
   return {...x,compatibility,criteriaScore:Math.round(criteriaScore),specialtyScore:Math.round(specialtyScore)};
  }).sort((a,b)=>b.compatibility-a.compatibility||a.name.localeCompare(b.name,"fr"));
  const rows=ranked.map((x,i)=>{
@@ -1231,7 +1235,7 @@ function renderSchoolAdmissionEstimate(){
   return '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>'+String(i+1)+'. '+escapeHtml(x.name)+'</strong><strong style="white-space:nowrap">'+x.compatibility+'% compatible</strong></div><div class="tiny muted" style="margin-top:3px">'+grade+' · '+x.route+'</div></div>';
  }).join("");
  const criteriaSummary=schoolCriteria.map(([name])=>'<span style="display:inline-block;margin:3px 5px 3px 0;padding:4px 7px;border:1px solid var(--line);border-radius:8px;font-size:11px">'+escapeHtml(name)+' : '+(Number(p.criteriaImportance?.[name])||5)+'/10</span>').join("");
- target.innerHTML='<strong>Les écoles qui correspondent le mieux à tes critères</strong><p class="tiny muted" style="margin:5px 0 10px">Classement personnalisé, de la meilleure compatibilité à la moins élevée. Chaque critère compte en fonction de la note que tu lui as attribuée.</p>'+rows+'<p class="tiny muted" style="margin-top:10px">Tes spécialités : '+(chosenSpecialties.length?chosenSpecialties.map((name,i)=>(i+1)+'. '+escapeHtml(name)).join(' · '):'Top 3 non renseigné — le classement repose uniquement sur tes critères')+'</p><p class="tiny muted">Pondération : 60 % pour tes critères personnels et 40 % pour tes spécialités (choix n°1, n°2 et n°3 pondérés 3, 2 et 1). Tes critères : '+criteriaSummary+'</p><p class="tiny muted">Le pourcentage est un indicateur comparatif, pas une note officielle ni une probabilité d’admission. La correspondance avec les spécialités est une grille indicative des domaines de formation et des orientations proposés par les écoles ; les intitulés, parcours et campus peuvent varier. Vérifie les catalogues de cours de chaque programme avant de choisir.</p>';
+ target.innerHTML='<strong>Les écoles qui correspondent le mieux à tes critères</strong><p class="tiny muted" style="margin:5px 0 10px">Classement personnalisé, de la meilleure compatibilité à la moins élevée. Chaque critère compte en fonction de la note que tu lui as attribuée.</p>'+rows+'<p class="tiny muted" style="margin-top:10px">Tes spécialités : '+(chosenSpecialties.length?chosenSpecialties.map((name,i)=>(i+1)+'. '+(name==="__unknown__"?"Je ne sais pas":escapeHtml(name))).join(' · '):'Top 3 non renseigné — le classement repose uniquement sur tes critères')+'</p><p class="tiny muted">Pondération : 60 % pour tes critères personnels et 40 % pour les spécialités connues (choix n°1, n°2 et n°3 pondérés 3, 2 et 1). Tes critères : '+criteriaSummary+'</p>'+(hasUnknownSpecialties?'<p class="tiny" style="color:var(--danger);font-weight:700">Attention : compatibilité biaisée. Comme tu as indiqué « Je ne sais pas » pour au moins une spécialité, le classement ne tient pas pleinement compte de tes intérêts professionnels. Le score peut donc être moins représentatif.</p>':'')+'<p class="tiny muted">Le pourcentage est un indicateur comparatif, pas une note officielle ni une probabilité d’admission. La correspondance avec les spécialités est une grille indicative des domaines de formation et des orientations proposés par les écoles ; les intitulés, parcours et campus peuvent varier. Vérifie les catalogues de cours de chaque programme avant de choisir.</p>';
 }
 $("#schoolPreferenceList").addEventListener("click",e=>{
  const button=e.target.closest("[data-school-move]");if(!button)return;
