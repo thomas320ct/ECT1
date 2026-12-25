@@ -970,6 +970,46 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 :root[data-theme] select:focus,
 :root[data-theme] textarea:focus{border-color:var(--theme-mid);box-shadow:0 0 0 3px color-mix(in srgb,var(--theme-mid) 17%,transparent)}
 
+
+/* Harmonisation des bulles contenant du texte avec la palette active */
+:root[data-theme] .coach-message,
+:root[data-theme] .coach-feedback,
+:root[data-theme] .feedback,
+:root[data-theme] .choice,
+:root[data-theme] .coach-option,
+:root[data-theme] .coach-metric,
+:root[data-theme] .statbox,
+:root[data-theme] .settings-goals,
+:root[data-theme] .settings-tabs,
+:root[data-theme] .settings-intro,
+:root[data-theme] .install-guide,
+:root[data-theme] .subject{
+  background:linear-gradient(145deg,var(--theme-light),var(--theme-soft))!important;
+  border-color:color-mix(in srgb,var(--theme-mid) 22%,white)!important;
+}
+:root[data-theme] .coach-message.user,
+:root[data-theme] .coach-feedback.correct,
+:root[data-theme] .coach-feedback.incorrect{
+  background:linear-gradient(145deg,var(--theme-light),var(--theme-soft))!important;
+}
+:root[data-theme] .settings-tab{
+  background:color-mix(in srgb,var(--theme-light) 72%,white)!important;
+  color:var(--ink)!important;
+}
+:root[data-theme] .settings-tab.active{
+  background:linear-gradient(135deg,var(--theme-mid),var(--theme-dark))!important;
+  color:#fff!important;
+}
+:root[data-theme] .settings-goals summary,
+:root[data-theme] .settings-goals summary:after{
+  color:var(--theme-dark)!important;
+}
+:root[data-theme] .subject:hover,
+:root[data-theme] .choice:hover,
+:root[data-theme] .coach-option:hover{
+  border-color:var(--theme-mid)!important;
+}
+
 </style>
 </head>
 <body>
