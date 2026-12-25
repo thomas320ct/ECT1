@@ -777,10 +777,26 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
   .timer-controls{gap:6px}
   .timer-controls .btn{font-size:11px;padding:9px 3px;min-height:44px}
 }
+
+/* Guide d'installation de l'application */
+.install-guide{margin:0 auto 16px;padding:16px;border:1px solid var(--border,#d9e2ef);border-radius:16px;background:var(--card,#fff);box-shadow:0 5px 18px #102a4a0b}
+.install-guide h2{margin:0 0 7px;font-size:17px}
+.install-guide p{margin:6px 0;font-size:13px;line-height:1.5}
+.install-guide .install-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.install-guide .install-actions .btn{flex:1;min-width:130px}
+.install-guide .install-close{float:right;padding:3px 8px;min-width:34px}
+.install-guide[hidden]{display:none}
 </style>
 </head>
 <body>
-<header><div class="headerrow"><div><div class="brand">CPGE PERFORMANCE</div><div class="tag">Ton espace de progression en prépa</div></div><div class="header-mark" aria-hidden="true">CPGE<span>+</span></div></div></header>
+<header><div class="headerrow"><div><div class="brand">CPGE PERFORMANCE</div><div class="tag">Ton espace de progression en prépa</div></div><div class="h
+<section id="installGuide" class="install-guide" aria-live="polite" hidden>
+<button type="button" class="btn install-close" id="dismissInstallGuide" aria-label="Masquer ce guide">×</button>
+<h2><span aria-hidden="true">📲</span> Installe l’application sur ton appareil</h2>
+<p id="installGuideText">Ajoute CPGE Performance à ton écran d’accueil pour la retrouver comme une véritable application, sans passer par le navigateur.</p>
+<div class="install-actions"><button type="button" class="btn primary" id="installAppButton">Installer l’application</button><button type="button" class="btn" id="installGuideMore">Comment faire ?</button></div>
+<p id="installGuideSteps" class="muted tiny" hidden></p>
+</section>eader-mark" aria-hidden="true">CPGE<span>+</span></div></div></header>
 <div id="updateToast" role="status" aria-live="polite" style="position:fixed;left:16px;right:16px;bottom:20px;z-index:9999;max-width:520px;margin:auto;padding:14px 16px;background:#16845c;color:#fff;border-radius:13px;box-shadow:0 8px 28px #0003;font-weight:650;display:none">CPGE Performance a été mise à jour.</div>
 <main>
 <section class="welcome"><h1>Construis ton avance.</h1><div class="muted">Un système simple pour travailler régulièrement, corriger tes erreurs et mesurer tes progrès.</div></section>
@@ -1314,7 +1330,68 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   }
   document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="visible")checkForUpdates();
+ 
+/* Installation guidée PWA */
+(()=>{
+  const guide=document.getElementById("installGuide");
+  const installButton=document.getElementById("installAppButton");
+  const moreButton=document.getElementById("installGuideMore");
+  const steps=document.getElementById("installGuideSteps");
+  const message=document.getElementById("installGuideText");
+  const close=document.getElementById("dismissInstallGuide");
+  if(!guide||!installButton||!moreButton)return;
+  let installPromptEvent=null;
+  const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+  const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const isAndroid=()=>/android/i.test(navigator.userAgent);
+  const hide=()=>{guide.hidden=true};
+  const show=()=>{if(!isStandalone()&&sessionStorage.getItem("installGuideDismissed")!=="1")guide.hidden=false};
+  const updateGuide=()=>{
+    if(isStandalone()){hide();return}
+    if(isIOS()){
+      message.textContent="Ajoute l’application à ton écran d’accueil pour l’ouvrir comme une vraie appli.";
+      installButton.textContent="Voir les étapes d’installation";
+      steps.textContent="1. Ouvre cette page dans Safari.  2. Appuie sur le bouton Partager (le carré avec la flèche vers le haut).  3. Fais défiler puis choisis « Sur l’écran d’accueil ».  4. Appuie sur « Ajouter » en haut à droite.";
+    }else if(isAndroid()){
+      message.textContent="Installe CPGE Performance sur ton téléphone pour la retrouver directement depuis ton écran d’accueil.";
+      installButton.textContent=installPromptEvent?"Installer maintenant":"Voir les étapes d’installation";
+      steps.textContent="Dans Chrome, ouvre le menu ⋮ puis choisis « Installer l’application » ou « Ajouter à l’écran d’accueil », puis confirme.";
+    }else{
+      message.textContent="Installe CPGE Performance sur ton appareil pour l’ouvrir dans sa propre fenêtre et la retrouver facilement.";
+      installButton.textContent=installPromptEvent?"Installer maintenant":"Voir les étapes d’installation";
+      steps.textContent="Dans la barre d’adresse de ton navigateur, cherche l’icône d’installation. Sinon, ouvre le menu du navigateur et choisis « Installer la page » ou « Installer CPGE Performance ».";
+    }
+    show();
+  };
+  window.addEventListener("beforeinstallprompt",event=>{
+    event.preventDefault();
+    installPromptEvent=event;
+    updateGuide();
   });
+  window.addEventListener("appinstalled",()=>{hide();sessionStorage.setItem("installGuideDismissed","1")});
+  installButton.addEventListener("click",async()=>{
+    if(installPromptEvent){
+      const promptEvent=installPromptEvent;
+      installPromptEvent=null;
+      await promptEvent.prompt();
+      const choice=await promptEvent.userChoice;
+      if(choice?.outcome==="accepted"){hide();sessionStorage.setItem("installGuideDismissed","1")}
+      else updateGuide();
+    }else{
+      steps.hidden=false;
+      moreButton.textContent="Masquer les étapes";
+    }
+  });
+  moreButton.addEventListener("click",()=>{
+    steps.hidden=!steps.hidden;
+    moreButton.textContent=steps.hidden?"Comment faire ?":"Masquer les étapes";
+  });
+  close.addEventListener("click",()=>{hide();sessionStorage.setItem("installGuideDismissed","1")});
+  window.addEventListener("pageshow",updateGuide);
+  updateGuide();
+})();
+
+ });
   window.addEventListener("pageshow",checkForUpdates);
   window.addEventListener("focus",checkForUpdates);
   window.addEventListener("online",checkForUpdates);
