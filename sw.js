@@ -1,4 +1,4 @@
-const CACHE = "ect-performance-v49";
+const CACHE = "ect-performance-v50";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
@@ -45,6 +45,32 @@ self.addEventListener("fetch", event => {
       }
       return Response.error();
     }
+  })());
+});
+
+self.addEventListener("push", event => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch (_) {}
+  event.waitUntil(self.registration.showNotification(payload.title || "CPGE Performance", {
+    body: payload.body || "Une tâche de ton planning est prévue maintenant.",
+    tag: payload.tag || "cpge-task-reminder",
+    icon: "./icon.svg",
+    data: { url: payload.url || "./" }
+  }));
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "./", self.location.origin).href;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if (new URL(client.url).origin === self.location.origin) {
+        await client.navigate(target);
+        return client.focus();
+      }
+    }
+    return self.clients.openWindow(target);
   })());
 });
 
