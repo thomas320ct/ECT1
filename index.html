@@ -465,7 +465,7 @@ function renderProgramSummary(){const cfg=programDetails[data.academicTrack],tar
 const defaultTasks=[["Anglais","30–45 min : grammaire, vocabulaire ou expression"],["Mathématiques","45 min : exercices et correction"],["Management","30 min : notions et application"],["Économie-droit","30 min : mécanismes et raisonnement"],["Révisions","20 min : rappel actif des notions précédentes"]];
 let data=load();
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudPendingRemote=null,cloudSaveTimer=null;
-data.plans=data.plans||[];data.sessions=data.sessions||[];data.errors=data.errors||[];data.grades=(data.grades||[]).map(g=>({...g,coef:Number(g.coef)||1,scale:Number(g.scale)||20}));data.grades=[];localStorage.setItem("ectPerformance",JSON.stringify(data));const initialOwner=localStorage.getItem("ectLocalOwner");if(initialOwner)localStorage.setItem("ectPerformance:"+initialOwner,JSON.stringify(data));
+data.plans=data.plans||[];data.sessions=data.sessions||[];data.errors=data.errors||[];data.grades=(data.grades||[]).map(g=>({...g,coef:Number(g.coef)||1,scale:Number(g.scale)||20}));data.grades=[];localStorage.setItem("ectPerformance",JSON.stringify(data));if(data.taskCheckFixVersion!==1){data.checked=[];data.taskCheckFixVersion=1;localStorage.setItem("ectPerformance",JSON.stringify(data));const taskOwner=localStorage.getItem("ectLocalOwner");if(taskOwner)localStorage.setItem("ectPerformance:"+taskOwner,JSON.stringify(data));}const initialOwner=localStorage.getItem("ectLocalOwner");if(initialOwner)localStorage.setItem("ectPerformance:"+initialOwner,JSON.stringify(data));
 function load(){try{return JSON.parse(localStorage.getItem("ectPerformance")||"{}")}catch{return {}}}
 function save(){const snapshot=JSON.stringify(data);localStorage.setItem("ectPerformance",snapshot);const owner=localStorage.getItem("ectLocalOwner");if(owner)localStorage.setItem("ectPerformance:"+owner,snapshot);const modifiedAt=String(Date.now());localStorage.setItem("ectLocalModifiedAt",modifiedAt);const ownerForSync=localStorage.getItem("ectLocalOwner");if(ownerForSync)localStorage.setItem("ectLocalModifiedAt:"+ownerForSync,modifiedAt);if(cloudUser&&cloudReady){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(pushCloudData,700)}}
 function localToday(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -586,6 +586,7 @@ function mergeCloudData(localValue,remoteValue,prefer="local"){
     const merged={...localValue};
     for(const key of Object.keys(remoteValue)){
       if(!(key in localValue))merged[key]=remoteValue[key];
+      else if(key==="checked")merged[key]=prefer==="remote"?remoteValue[key]:localValue[key];
       else merged[key]=mergeCloudData(localValue[key],remoteValue[key],prefer);
     }
     return merged;
@@ -620,6 +621,7 @@ async function applyRemoteCloudPayload(remotePayload,remoteUpdatedAt){
   if(!cloudUser||!cloudReady||!remotePayload)return;
   const before=JSON.stringify(data);
   const cleanRemotePayload={...remotePayload,grades:[]};
+  if(cleanRemotePayload.taskCheckFixVersion!==1){cleanRemotePayload.checked=[];cleanRemotePayload.taskCheckFixVersion=1;}
   data.grades=[];
   const localModified=Number(localStorage.getItem("ectLocalModifiedAt:"+cloudUser.id)||localStorage.getItem("ectLocalModifiedAt")||0);
   const lastSync=Number(localStorage.getItem("ectCloudLastSync")||0);
