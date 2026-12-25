@@ -1507,14 +1507,18 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 /* Mention informative du pied de page en bleu */
 .footer .footer-disclaimer{color:#000!important;-webkit-text-fill-color:#000!important}
 
-/* Révisions manuelles et répétition espacée sans API */
-.review-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.review-stats>div{background:#f0f4fb;border:1px solid #e3eaf5;border-radius:13px;padding:10px;min-width:0}.review-stats strong{display:block;font-size:25px}.review-stats span{font-size:11px;color:var(--muted)}
-.review-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.review-list-head h2{margin:0}.review-list-head select{max-width:210px}.review-card-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.review-card-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.review-card-copy span{overflow-wrap:anywhere}.review-card-copy small{color:var(--muted);font-size:11px}.review-session-top{display:flex;justify-content:space-between;gap:8px;margin:14px 0 8px;color:var(--muted);font-size:12px;font-weight:700}.review-question{font-size:19px;font-weight:750;line-height:1.4;padding:18px 0}.review-answer{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#f7f9fd}.review-answer p{white-space:pre-wrap;overflow-wrap:anywhere}.review-ratings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.review-ratings button{white-space:normal}.review-finished{margin-top:14px;padding:15px;border-radius:14px;background:#edf7f1}.review-finished p{font-size:13px}.review-finished strong{color:#176345}
-@media(max-width:480px){.review-stats{gap:6px}.review-stats>div{padding:8px}.review-stats strong{font-size:22px}.review-stats span{font-size:10px}.review-list-head{align-items:flex-start;flex-direction:column}.review-list-head select{max-width:none}.review-card-row{align-items:flex-start}.review-card-row .btn{flex:0 0 auto;padding:8px 10px}.review-ratings{grid-template-columns:1fr 1fr}}
-
-/* Texte noir dans les indicateurs de progression des révisions */
-#review .review-stats strong,
-#review .review-stats span{color:#000!important;-webkit-text-fill-color:#000!important}
+/* Bibliothèque Quizlet intégrée */
+.review-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.review-list-head h2{margin:0}.review-list-head select{max-width:230px}
+.quizlet-set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.quizlet-set-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.quizlet-set-copy strong{overflow-wrap:anywhere}.quizlet-set-copy small{color:var(--muted);font-size:11px}
+.quizlet-set-actions{display:flex;gap:7px;flex:0 0 auto}.quizlet-set-actions .btn{padding:8px 11px}
+.quizlet-player-wrap{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.quizlet-player-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.quizlet-player-head>div{display:flex;flex-direction:column;min-width:0}.quizlet-player-head small{color:var(--muted);font-size:12px}
+#quizletPlayer iframe{display:block;width:100%;height:520px;border:0;border-radius:13px;background:#fff}
+#quizletEmbedCode{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;min-height:110px}
+@media(max-width:520px){.review-list-head{align-items:flex-start;flex-direction:column}.review-list-head select{max-width:none}.quizlet-set-row{align-items:flex-start;flex-direction:column}.quizlet-set-actions{width:100%}.quizlet-set-actions .btn{flex:1}.quizlet-player-head{align-items:flex-start}#quizletPlayer iframe{height:500px}}
 </style>
 </head>
 <body>
@@ -1567,10 +1571,10 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 <div class="card span12" id="homeNewsCard"><div class="row" style="justify-content:space-between"><h2>À la une aujourd’hui</h2><button class="btn" type="button" data-go="news">Toutes les actualités</button></div><div id="homeNewsPreview"><p class="muted tiny">Chargement des actualités du jour…</p></div></div>
 <div class="card span12" id="homePodcastCard"><details class="podcast-details"><summary>Podcasts pour progresser en langues</summary><div class="podcast-details-content"><p class="tiny">Des conversations et podcasts à écouter régulièrement pour entraîner ta compréhension orale.</p><span class="podcast-chip">YouTube</span><div id="homePodcastRecommendations"></div></div></details></div><div class="grid">
 <div id="homeProgramNotice" class="card span12 hidden"><strong>Complète ton profil scolaire</strong><p class="muted tiny">Choisis ta classe dans Réglages pour adapter les matières et les contenus pédagogiques.</p><button class="btn primary" type="button" data-go="settings">Renseigner ma classe</button></div><div class="card span12" id="goalQuizCard"><h2>Définis tes priorités de travail</h2><p class="muted tiny">Réponds à ces quelques questions : les objectifs de ta journée seront automatiquement classés selon tes choix.</p><div class="grid"><div class="span6"><label for="goalPriority1">1. Quelle matière veux-tu travailler en priorité ?</label><select id="goalPriority1"></select></div><div class="span6"><label for="goalPriority2">2. Quelle matière vient ensuite ?</label><select id="goalPriority2"></select></div><div class="span12"><label for="goalFocus">3. Quel est ton objectif principal ?</label><select id="goalFocus"><option value="lacunes">Combler mes lacunes et progresser dans mes matières faibles</option><option value="concours">Préparer les concours et gagner en efficacité</option><option value="equilibre">Garder un bon équilibre entre toutes les matières</option></select></div></div><button class="btn primary" id="saveGoalQuiz" type="button">Valider mes priorités</button><p class="muted tiny" id="goalQuizStatus" role="status" aria-live="polite"></p></div>
-<div class="card span8"><h2>Ta journée</h2><p class="muted tiny">Coche les objectifs accomplis aujourd’hui.</p><div class="big"><span id="done">0</span><span class="muted"> / 7</span></div><div class="muted tiny">objectifs accomplis pour le jour sélectionné</div><div class="progress" style="margin:10px 0 8px"><i id="bar"></i></div><div id="tasks"></div><button class="btn" id="resetDay" type="button">Réinitialiser cette journée</button><div class="quick-actions"><span class="tiny muted">Accès rapide</span><button class="btn" type="button" data-go="work">+ Démarrer une séance</button><button class="btn" type="button" data-go="review">Réviser mes cartes</button><button class="btn" type="button" data-go="planning">Voir mon planning</button></div></div>
+<div class="card span8"><h2>Ta journée</h2><p class="muted tiny">Coche les objectifs accomplis aujourd’hui.</p><div class="big"><span id="done">0</span><span class="muted"> / 7</span></div><div class="muted tiny">objectifs accomplis pour le jour sélectionné</div><div class="progress" style="margin:10px 0 8px"><i id="bar"></i></div><div id="tasks"></div><button class="btn" id="resetDay" type="button">Réinitialiser cette journée</button><div class="quick-actions"><span class="tiny muted">Accès rapide</span><button class="btn" type="button" data-go="work">+ Démarrer une séance</button><button class="btn" type="button" data-go="review">Mes séries Quizlet</button><button class="btn" type="button" data-go="planning">Voir mon planning</button></div></div>
 <div class="card span4"><h2>Mes priorités de progression</h2><div id="prioritySummary"><p class="muted tiny">Réponds au questionnaire pour personnaliser tes priorités.</p></div><p class="muted tiny">Chaque erreur doit devenir une règle ou une méthode.</p></div>
 <div class="card span12"><h2>Mes matières</h2><div class="subjects" id="subjectCards"></div></div>
-<div class="card span12"><div class="statrow"><div class="statbox"><span class="tiny muted">Temps travaillé</span><strong id="totalMinutes">0 min</strong></div><div class="statbox"><span class="tiny muted">Cartes à revoir</span><strong id="dueCount">0</strong></div><div class="statbox"><span class="tiny muted">Séances réalisées</span><strong id="sessionCount">0</strong></div><div class="statbox"><span class="tiny muted">Série actuelle</span><strong id="studyStreak">0 j</strong></div></div></div><div class="card span12"><h2>Dernière consigne</h2><p class="muted">Après chaque exercice ou DS, note précisément ce qui t'a fait perdre des points : connaissance, méthode, raisonnement, rédaction ou gestion du temps.</p></div>
+<div class="card span12"><div class="statrow"><div class="statbox"><span class="tiny muted">Temps travaillé</span><strong id="totalMinutes">0 min</strong></div><div class="statbox"><span class="tiny muted">Séries Quizlet</span><strong id="dueCount">0</strong></div><div class="statbox"><span class="tiny muted">Séances réalisées</span><strong id="sessionCount">0</strong></div><div class="statbox"><span class="tiny muted">Série actuelle</span><strong id="studyStreak">0 j</strong></div></div></div><div class="card span12"><h2>Dernière consigne</h2><p class="muted">Après chaque exercice ou DS, note précisément ce qui t'a fait perdre des points : connaissance, méthode, raisonnement, rédaction ou gestion du temps.</p></div>
 </div></section>
 <section id="news" class="page hidden">
 <div class="grid">
@@ -1593,9 +1597,28 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 </section>
 <section id="review" class="page hidden">
 <div class="grid">
-<div class="card span6"><h2>Créer mes cartes de révision</h2><p class="muted tiny">Crée toi-même une question et sa réponse à partir de tes cours. Aucune IA ni API n'est utilisée.</p><label for="cardSubject">Matière</label><select id="cardSubject"></select><label for="cardQ">Question / notion à retrouver</label><textarea id="cardQ" placeholder="Ex. Quelles sont les conditions de validité d’un contrat ?"></textarea><label for="cardA">Réponse attendue</label><textarea id="cardA" placeholder="Écris la définition, la règle ou les étapes essentielles."></textarea><button class="btn primary" id="addCard" type="button">Ajouter à mes révisions</button><p class="muted tiny" id="addCardStatus" role="status" aria-live="polite"></p></div>
-<div class="card span6"><h2>Ma progression</h2><div class="review-stats"><div><strong id="reviewCount" class="big">0</strong><span>À réviser aujourd’hui</span></div><div><strong id="reviewTotalCount" class="big">0</strong><span>Cartes créées</span></div><div><strong id="reviewMasteredCount" class="big">0</strong><span>Bien maîtrisées</span></div></div><p class="muted tiny">Le calendrier de révision s'adapte à tes réponses : les cartes difficiles reviennent plus vite, les cartes faciles sont espacées davantage.</p><button class="btn primary" id="startReview" type="button">Commencer ma révision</button><div id="reviewBox" aria-live="polite"></div></div>
-<div class="card span12"><div class="review-list-head"><h2>Mes cartes</h2><select id="reviewFilter" aria-label="Filtrer les cartes par matière"><option value="all">Toutes les matières</option></select></div><div id="cardList"></div></div>
+<div class="card span12">
+<h2>Mes séries Quizlet</h2>
+<p class="muted tiny">Ajoute tes propres séries Quizlet publiques pour les retrouver et les réviser directement dans CPGE Perf. Chaque utilisateur dispose de sa bibliothèque personnelle.</p>
+<label for="quizletSetName">Nom de la série</label>
+<input id="quizletSetName" type="text" maxlength="100" placeholder="Ex. Les contrats — conditions de validité">
+<label for="quizletSetSubject">Matière</label>
+<select id="quizletSetSubject"></select>
+<label for="quizletEmbedCode">Code d'intégration Quizlet</label>
+<textarea id="quizletEmbedCode" rows="4" placeholder="Colle ici le code HTML fourni par Quizlet (iframe)…"></textarea>
+<div class="row"><button class="btn primary" id="addQuizletSet" type="button">Ajouter à ma bibliothèque</button><a class="btn" href="https://quizlet.com/create-set" target="_blank" rel="noopener noreferrer">Créer une série sur Quizlet</a></div>
+<p class="muted tiny">Pour obtenir le code : ouvre une série publique sur Quizlet → menu « … » → « Intégrer » → choisis un mode d'étude → « Copier le code HTML ». Colle ensuite ce code ci-dessus.</p>
+<p id="quizletAddStatus" class="muted tiny" role="status" aria-live="polite"></p>
+</div>
+<div class="card span12">
+<div class="review-list-head"><h2>Ma bibliothèque</h2><select id="quizletFilter" aria-label="Filtrer les séries par matière"><option value="all">Toutes les matières</option></select></div>
+<div id="quizletSetList"></div>
+<div id="quizletPlayerWrap" class="quizlet-player-wrap" hidden>
+<div class="quizlet-player-head"><div><strong id="quizletPlayerTitle"></strong><small id="quizletPlayerSubject"></small></div><button class="btn" id="quizletClosePlayer" type="button">Fermer</button></div>
+<div id="quizletPlayer"></div>
+<p class="muted tiny">Le lecteur est fourni par Quizlet. Selon les paramètres de confidentialité et les restrictions de ton navigateur, certaines séries peuvent nécessiter une ouverture sur Quizlet.</p>
+</div>
+</div>
 </div></section>
 
 <section id="settings" class="page hidden">
@@ -1712,11 +1735,12 @@ function renderPodcastRecommendations(){
  const lvbName=lvbSubjectName(lvb);
  target.innerHTML=renderGroup("Anglais · LVA",english)+(selections[lvb]?renderGroup(lvbName+" · LVB",selections[lvb]):'<div class="podcast-group"><p class="podcast-group-title">Ta LVB</p><div class="podcast-empty">Choisis ta langue vivante B dans Réglages → Parcours pour afficher les chaînes adaptées.</div></div>');
 }
-function applyAcademicTrack(){const cfg=programDetails[data.academicTrack];subjects=(cfg?cfg.subjects.slice():baseSubjects.slice()).map(s=>(s==="LVB"||s==="Espagnol")?lvbSubjectName(data.lvb):s==="ESH / HGG"?(data.ecgOption==="HGG"?"HGG":"ESH"):s);["planSubject","errorSubject","workSubject","cardSubject","coachSubject"].forEach(id=>{const el=$("#"+id);if(!el)return;const previous=el.value,isCoach=id==="coachSubject";el.innerHTML=(isCoach?'<option value="auto">Choix automatique selon mes résultats</option>':"")+subjects.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("")+(id==="planSubject"?'<option value="Autres">Autres</option>':"");if(isCoach&&previous==="auto")el.value="auto";else if(subjects.includes(previous)||id==="planSubject"&&previous==="Autres")el.value=previous;});const p=$("#profileTrack");if(p)p.value=data.academicTrack||"";const l=$("#profileLvb");if(l)l.value=data.lvb||"";const ew=$("#ecgOptionWrap"),eo=$("#profileEcgOption");if(ew)ew.classList.toggle("hidden",!String(data.academicTrack||"").startsWith("ECG"));if(eo)eo.value=data.ecgOption==="HGG"?"HGG":"ESH";renderProgramSummary();renderPodcastRecommendations();}
+function applyAcademicTrack(){const cfg=programDetails[data.academicTrack];subjects=(cfg?cfg.subjects.slice():baseSubjects.slice()).map(s=>(s==="LVB"||s==="Espagnol")?lvbSubjectName(data.lvb):s==="ESH / HGG"?(data.ecgOption==="HGG"?"HGG":"ESH"):s);["planSubject","errorSubject","workSubject","coachSubject"].forEach(id=>{const el=$("#"+id);if(!el)return;const previous=el.value,isCoach=id==="coachSubject";el.innerHTML=(isCoach?'<option value="auto">Choix automatique selon mes résultats</option>':"")+subjects.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("")+(id==="planSubject"?'<option value="Autres">Autres</option>':"");if(isCoach&&previous==="auto")el.value="auto";else if(subjects.includes(previous)||id==="planSubject"&&previous==="Autres")el.value=previous;});const p=$("#profileTrack");if(p)p.value=data.academicTrack||"";const l=$("#profileLvb");if(l)l.value=data.lvb||"";const ew=$("#ecgOptionWrap"),eo=$("#profileEcgOption");if(ew)ew.classList.toggle("hidden",!String(data.academicTrack||"").startsWith("ECG"));if(eo)eo.value=data.ecgOption==="HGG"?"HGG":"ESH";renderProgramSummary();renderPodcastRecommendations();}
 function renderProgramSummary(){const cfg=programDetails[data.academicTrack],target=$("#programSummary");if(target)target.innerHTML=cfg?'<p><strong>Parcours : '+cfg.label+'</strong></p><p class="muted tiny">'+escapeHtml(cfg.focus)+'</p><ul>'+cfg.axes.map(x=>'<li>'+escapeHtml(x)+'</li>').join("")+'</ul><p class="tiny muted">Repères pédagogiques généraux, à affiner selon la progression de ton établissement.</p>':'<p class="muted">Renseigne ta classe dans Réglages pour afficher les matières et les axes de travail adaptés à ton parcours.</p>';const home=$("#homeProgramNotice");if(home)home.classList.toggle("hidden",!!cfg);}
 
 const defaultTasks=[["Droit","30 min : notions, qualification juridique et cas pratique"],["Économie","30 min : mécanismes, analyse et actualité économique"],["Management","30 min : diagnostic, décisions et applications"],["Anglais","30 min : vocabulaire, grammaire ou expression"],["LVB","25 min : compréhension et expression"],["Lettres et Philosophie","25 min : problématique, argumentation et références"],["Mathématiques","30 min : exercices, calcul et méthodes"]];
 let data=load();
+data.quizletSets=Array.isArray(data.quizletSets)?data.quizletSets:[];
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudPendingRemote=null,cloudSaveTimer=null;
 data.plans=data.plans||[];data.deletedPlanIds=data.deletedPlanIds||[];data.sessions=data.sessions||[];data.errors=data.errors||[];data.grades=(data.grades||[]).map(g=>({...g,coef:Number(g.coef)||1,scale:Number(g.scale)||20}));data.grades=[];localStorage.setItem("ectPerformance",JSON.stringify(data));if(data.taskCheckFixVersion!==3){data.checked=[];data.taskCheckFixVersion=3;localStorage.setItem("ectPerformance",JSON.stringify(data));const taskOwner=localStorage.getItem("ectLocalOwner");if(taskOwner)localStorage.setItem("ectPerformance:"+taskOwner,JSON.stringify(data));}const initialOwner=localStorage.getItem("ectLocalOwner");if(initialOwner)localStorage.setItem("ectPerformance:"+initialOwner,JSON.stringify(data));
 function load(){try{return JSON.parse(localStorage.getItem("ectPerformance")||"{}")}catch{return {}}}
@@ -1750,8 +1774,8 @@ function renderTasks(){
  updateProgress();
 }
 function updateProgress(){const checks=(data.taskChecksByDay||{})[today()]||data.checked||[],total=orderedTasksForToday().length;$("#done").textContent=checks.length;const count=$("#done")?.nextElementSibling;if(count)count.textContent=" / "+total;$("#bar").style.width=(checks.length/Math.max(1,total)*100)+"%"}
-function renderSubjects(){$("#subjectCards").innerHTML=subjects.map(s=>`<div class="subject"><strong>${s}</strong><small>${(data.cards||[]).filter(c=>c.subject===s).length} carte(s) de révision</small></div>`).join("")}
-function renderStats(){let sessions=data.sessions||[],mins=sessions.reduce((a,s)=>a+(Number(s.minutes)||0),0);$("#totalMinutes").textContent=mins>=60?Math.floor(mins/60)+" h "+mins%60+" min":mins+" min";$("#dueCount").textContent=(data.cards||[]).filter(c=>c.due<=today()).length;$("#sessionCount").textContent=sessions.length;const days=new Set(sessions.map(s=>s.date).filter(Boolean));let cursor=new Date();if(!days.has(localToday()))cursor.setDate(cursor.getDate()-1);let streak=0;while(days.has(cursor.getFullYear()+"-"+String(cursor.getMonth()+1).padStart(2,"0")+"-"+String(cursor.getDate()).padStart(2,"0"))){streak++;cursor.setDate(cursor.getDate()-1)}$("#studyStreak").textContent=streak+" j"}
+function renderSubjects(){$("#subjectCards").innerHTML=subjects.map(s=>'<div class="subject"><strong>'+escapeHtml(s)+'</strong><small>'+((data.quizletSets||[]).filter(set=>set.subject===s).length)+' série(s) Quizlet</small></div>').join("")}
+function renderStats(){let sessions=data.sessions||[],mins=sessions.reduce((a,s)=>a+(Number(s.minutes)||0),0);$("#totalMinutes").textContent=mins>=60?Math.floor(mins/60)+" h "+mins%60+" min":mins+" min";$("#dueCount").textContent=(data.quizletSets||[]).length;$("#sessionCount").textContent=sessions.length;const days=new Set(sessions.map(s=>s.date).filter(Boolean));let cursor=new Date();if(!days.has(localToday()))cursor.setDate(cursor.getDate()-1);let streak=0;while(days.has(cursor.getFullYear()+"-"+String(cursor.getMonth()+1).padStart(2,"0")+"-"+String(cursor.getDate()).padStart(2,"0"))){streak++;cursor.setDate(cursor.getDate()-1)}$("#studyStreak").textContent=streak+" j"}
 function taskDateObject(key){const [y,m,d]=key.split("-").map(Number);return new Date(y,m-1,d)}
 function taskDateKey(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0")}
 let selectedPlanningDate=today();
@@ -1896,51 +1920,47 @@ $("#timerPause").onclick=()=>{if(timerEndAt){timerSeconds=Math.max(0,Math.ceil((
 function editTimerDuration(){const current=Math.max(1,Math.round(timerDurationSeconds/60));const value=prompt("Nouvelle durée du minuteur en minutes (1 à 240) :",String(current));if(value===null)return;const minutes=Number(value);if(!Number.isInteger(minutes)||minutes<1||minutes>240){alert("Saisis un nombre entier entre 1 et 240 minutes.");return;}timerDurationSeconds=minutes*60;localStorage.setItem("ectTimerDuration",String(timerDurationSeconds));if(timerId){timerSeconds=timerDurationSeconds;timerEndAt=Date.now()+timerSeconds*1000;localStorage.setItem("ectTimerEndAt",String(timerEndAt));}else{timerSeconds=timerDurationSeconds;}renderTimer()}
 $("#timer").onclick=editTimerDuration;$("#timer").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();editTimerDuration()}};
 $("#saveDebrief").onclick=()=>{data.debriefs=data.debriefs||[];data.debriefs.unshift({date:today(),learned:$("#debrief1").value,errors:$("#debrief2").value});data.sessions=data.sessions||[];data.sessions.push({date:today(),subject:$("#workSubject").value,minutes:Math.round(timerDurationSeconds/60),goal:$("#workGoal").value.trim(),learned:$("#debrief1").value,errors:$("#debrief2").value});save();renderStats();$("#debriefMsg").textContent="Débrief et séance enregistrés."};
-function reviewAddDays(date,days){const d=new Date(date+"T12:00:00");d.setDate(d.getDate()+days);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function reviewDaysUntil(date){return Math.floor((new Date(date+"T12:00:00")-new Date(today()+"T12:00:00"))/86400000)}
-let currentCard=null,reviewQueue=[],reviewDone=0,reviewTotal=0;
-function reviewInterval(card,rating){
- const previous=Math.max(0,Number(card.interval)||0),reps=Math.max(0,Number(card.repetitions)||0);
- if(rating==="again"){card.repetitions=0;card.interval=1;card.ease=Math.max(1.3,(Number(card.ease)||2.5)-.2);return 1}
- if(rating==="hard"){card.repetitions=reps+1;card.interval=Math.max(1,Math.round((previous||1)*1.2));card.ease=Math.max(1.3,(Number(card.ease)||2.5)-.15);return card.interval}
- if(rating==="good"){card.repetitions=reps+1;card.interval=previous===0?1:reps===0?1:reps===1?3:Math.max(4,Math.round(previous*(Number(card.ease)||2.5)));return card.interval}
- card.repetitions=reps+1;card.ease=Math.min(3.2,(Number(card.ease)||2.5)+.15);card.interval=previous===0?3:Math.max(3,Math.round(previous*Math.max(2.5,Number(card.ease)||2.65)));return card.interval
+function parseQuizletEmbed(code){
+ const source=String(code||"");
+ if(!/<iframe\\b/i.test(source))return null;
+ const match=source.match(/src\\s*=\\s*["']([^"']+)["']/i);
+ if(!match)return null;
+ try{
+  const url=new URL(match[1]);
+  if(!["quizlet.com","www.quizlet.com"].includes(url.hostname)||url.protocol!=="https:")return null;
+  const parts=url.pathname.split("/").filter(Boolean);
+  if(parts.length!==3||! /^[0-9]+$/.test(parts[0])||!["flashcards","learn","test","match","spell"].includes(parts[1])||parts[2]!=="embed")return null;
+  return url.href;
+ }catch(error){return null}
 }
-function renderReviewStats(){
- const cards=data.cards||[],due=cards.filter(c=>(c.due||today())<=today()).length,mastered=cards.filter(c=>(Number(c.interval)||0)>=21).length;
- $("#reviewCount").textContent=due;$("#reviewTotalCount").textContent=cards.length;$("#reviewMasteredCount").textContent=mastered;
+function renderQuizletLibrary(){
+ const sets=data.quizletSets||[],filter=$("#quizletFilter"),list=$("#quizletSetList"),subjectSelect=$("#quizletSetSubject");
+ if(subjectSelect){const keep=subjectSelect.value;subjectSelect.innerHTML=subjects.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("");subjectSelect.value=subjects.includes(keep)?keep:(subjects[0]||"")}
+ if(filter){const keep=filter.value;filter.innerHTML='<option value="all">Toutes les matières</option>'+subjects.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("");filter.value=keep==="all"||subjects.includes(keep)?keep:"all"}
+ const visible=sets.filter(s=>!filter||filter.value==="all"||s.subject===filter.value);
+ if(list)list.innerHTML=visible.length?visible.map(s=>'<div class="quizlet-set-row"><div class="quizlet-set-copy"><strong>'+escapeHtml(s.title)+'</strong><small>'+escapeHtml(s.subject||"Matière non définie")+'</small></div><div class="quizlet-set-actions"><button class="btn primary" type="button" data-quizlet-open="'+escapeHtml(s.id)+'">Réviser</button><button class="btn" type="button" data-quizlet-delete="'+escapeHtml(s.id)+'">Supprimer</button></div></div>').join(""):'<p class="muted tiny">'+(sets.length?'Aucune série dans cette matière.':'Ta bibliothèque est vide. Ajoute une première série avec son code d’intégration Quizlet.')+'</p>';
+ document.querySelectorAll("[data-quizlet-open]").forEach(b=>b.onclick=()=>{data.quizletActiveSetId=b.dataset.quizletOpen;save();showQuizletSet(data.quizletActiveSetId)});
+ document.querySelectorAll("[data-quizlet-delete]").forEach(b=>b.onclick=()=>{const id=b.dataset.quizletDelete;data.quizletSets=(data.quizletSets||[]).filter(s=>String(s.id)!==String(id));if(String(data.quizletActiveSetId)===String(id))delete data.quizletActiveSetId;save();renderQuizletLibrary();renderSubjects();renderStats()});
+ if(data.quizletActiveSetId&&sets.some(s=>String(s.id)===String(data.quizletActiveSetId)))showQuizletSet(data.quizletActiveSetId);else if($("#quizletPlayerWrap"))$("#quizletPlayerWrap").hidden=true;
 }
-function renderCards(){
- const cards=data.cards||[],filter=$("#reviewFilter")?.value||"all",filterEl=$("#reviewFilter");
- if(filterEl){const keep=filterEl.value;filterEl.innerHTML='<option value="all">Toutes les matières</option>'+subjects.map(x=>'<option value="'+escapeHtml(x)+'">'+escapeHtml(x)+'</option>').join("");filterEl.value=subjects.includes(keep)?keep:"all"}
- const visible=cards.filter(c=>filter==="all"||c.subject===filter).sort((a,b)=>String(a.due||"").localeCompare(String(b.due||"")));
- $("#cardList").innerHTML=visible.length?visible.map(c=>'<div class="review-card-row"><div class="review-card-copy"><strong>'+escapeHtml(c.subject||"Matière non définie")+'</strong><span>'+escapeHtml(c.q)+'</span><small>'+((c.due||today())<=today()?"À revoir aujourd’hui":"À revoir le "+c.due)+' · '+(Number(c.interval)||0)+' jour(s) d’intervalle</small></div><button class="btn" type="button" data-review-delete="'+escapeHtml(c.id)+'">Supprimer</button></div>').join(""):"<p class='muted'>Aucune carte dans cette sélection.</p>";
- document.querySelectorAll("[data-review-delete]").forEach(b=>b.onclick=()=>{data.cards=(data.cards||[]).filter(c=>String(c.id)!==b.dataset.reviewDelete);save();renderCards();renderReviewStats()});
- renderReviewStats();
+function showQuizletSet(id){
+ const set=(data.quizletSets||[]).find(s=>String(s.id)===String(id)),wrap=$("#quizletPlayerWrap"),player=$("#quizletPlayer");
+ if(!set||!wrap||!player)return;
+ $("#quizletPlayerTitle").textContent=set.title;$("#quizletPlayerSubject").textContent=set.subject||"";
+ player.replaceChildren();
+ const frame=document.createElement("iframe");frame.src=set.embedUrl;frame.title="Série Quizlet : "+set.title;frame.loading="lazy";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";frame.setAttribute("allow","fullscreen");player.appendChild(frame);wrap.hidden=false;
 }
-function showNextReviewCard(){
- const box=$("#reviewBox");
- if(!reviewQueue.length){currentCard=null;box.innerHTML='<div class="review-finished"><strong>Révision terminée !</strong><p>Tu as traité '+reviewDone+' carte(s) sur '+reviewTotal+'. Reviens demain pour les prochaines échéances.</p><button class="btn" type="button" id="restartReview">Revoir les cartes restantes</button></div>';$("#restartReview").onclick=startReviewSession;return}
- const id=reviewQueue.shift();currentCard=(data.cards||[]).find(c=>String(c.id)===String(id));if(!currentCard){showNextReviewCard();return}
- const position=reviewTotal-reviewQueue.length;
- box.innerHTML='<div class="review-session-top"><span>Carte '+position+' / '+reviewTotal+'</span><span>'+escapeHtml(currentCard.subject||"")+'</span></div><div class="progress"><i style="width:'+Math.round((position-1)/Math.max(1,reviewTotal)*100)+'%"></i></div><div class="review-question">'+escapeHtml(currentCard.q)+'</div><button class="btn" type="button" id="showAnswer">Afficher la réponse</button><div id="answerArea"></div>';
- $("#showAnswer").onclick=()=>{$("#answerArea").innerHTML='<div class="review-answer"><strong>Réponse attendue</strong><p>'+escapeHtml(currentCard.a)+'</p><p class="muted tiny">Évalue honnêtement ta restitution :</p><div class="review-ratings"><button class="btn" data-rate="again">À revoir</button><button class="btn" data-rate="hard">Difficile</button><button class="btn primary" data-rate="good">Bien</button><button class="btn primary" data-rate="easy">Facile</button></div></div>';document.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>rateReviewCard(b.dataset.rate))};
-}
-function startReviewSession(){
- const filter=$("#reviewFilter")?.value||"all";
- reviewQueue=(data.cards||[]).filter(c=>(c.due||today())<=today()&&(filter==="all"||c.subject===filter)).sort((a,b)=>String(a.due||"").localeCompare(String(b.due||""))).map(c=>c.id);
- reviewDone=0;reviewTotal=reviewQueue.length;
- if(!reviewTotal){$("#reviewBox").innerHTML='<p class="muted">Aucune carte à revoir dans cette sélection. Tu es à jour !</p>';return}
- showNextReviewCard();
-}
-function rateReviewCard(rating){
- const card=(data.cards||[]).find(c=>String(c.id)===String(currentCard?.id));if(!card)return;
- const interval=reviewInterval(card,rating);card.due=reviewAddDays(today(),interval);card.lastReviewed=today();card.lapses=(Number(card.lapses)||0)+(rating==="again"?1:0);
- reviewDone++;save();renderCards();showNextReviewCard();
-}
-$("#addCard").onclick=()=>{const q=$("#cardQ").value.trim(),a=$("#cardA").value.trim();if(!q||!a){$("#addCardStatus").textContent="Renseigne la question et la réponse avant d’ajouter la carte.";return}data.cards=data.cards||[];data.cards.push({id:Date.now(),subject:$("#cardSubject").value,q,a,due:today(),interval:0,repetitions:0,ease:2.5,lapses:0});save();$("#cardQ").value="";$("#cardA").value="";$("#addCardStatus").textContent="Carte ajoutée : elle apparaîtra dans ta prochaine session de révision.";renderCards();};
-$("#reviewFilter").onchange=()=>{renderCards();$("#reviewBox").innerHTML="";reviewQueue=[];currentCard=null};
-$("#startReview").onclick=startReviewSession;
+function renderCards(){renderQuizletLibrary()}
+$("#addQuizletSet").onclick=()=>{
+ const title=$("#quizletSetName").value.trim(),subject=$("#quizletSetSubject").value,embedUrl=parseQuizletEmbed($("#quizletEmbedCode").value),status=$("#quizletAddStatus");
+ if(!title){status.textContent="Donne un nom à cette série.";$("#quizletSetName").focus();return}
+ if(!embedUrl){status.textContent="Le code ne semble pas être un code d’intégration Quizlet valide. Copie le code HTML depuis « Intégrer » sur une série publique.";return}
+ data.quizletSets=data.quizletSets||[];const id=String(Date.now())+"-"+String(data.quizletSets.length);
+ data.quizletSets.push({id,title,subject,embedUrl,createdAt:today()});data.quizletActiveSetId=id;save();
+ $("#quizletSetName").value="";$("#quizletEmbedCode").value="";status.textContent="Série ajoutée à ta bibliothèque.";renderQuizletLibrary();renderSubjects();renderStats();
+};
+$("#quizletFilter").onchange=renderQuizletLibrary;
+$("#quizletClosePlayer").onclick=()=>{$("#quizletPlayerWrap").hidden=true;$("#quizletPlayer").replaceChildren();delete data.quizletActiveSetId;save()};
 $("#saveSettings").onclick=()=>{data.settings={...(data.settings||{}),priority:$("#priority").value,rankGoal:$("#rankGoal").value};save();const status=$("#goalSettingsStatus");if(status)status.textContent="Tes préférences complémentaires sont enregistrées et synchronisées avec tes objectifs.";};
 function activateSettingsTab(name){const valid=["goals","reminders","school","account","updates"];if(!valid.includes(name))name="goals";document.querySelectorAll(".settings-tab").forEach(b=>b.classList.toggle("active",b.dataset.settingsTab===name));document.querySelectorAll(".settings-panel").forEach(p=>p.classList.toggle("hidden",p.id!=="settingsPanel-"+name));}
 document.querySelectorAll(".settings-tab").forEach(b=>b.addEventListener("click",()=>activateSettingsTab(b.dataset.settingsTab)));
