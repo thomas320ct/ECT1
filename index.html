@@ -440,6 +440,41 @@ body .card input::placeholder,body .card textarea::placeholder {
   }
 }
 
+
+
+/* Palette équilibrée : texte sombre sur clair, texte clair sur bleu soutenu */
+header,header :is(h1,h2,h3,p,span,small,strong,b,em,i,a,label) {
+  color:#f7faff !important;
+}
+header .tag,header .app-version,header .app-version * {color:#d5e2f5 !important}
+nav button.active,nav button.active :is(span,strong,small,b) {
+  color:#ffffff !important;
+  -webkit-text-fill-color:#ffffff !important;
+}
+.btn.primary,.btn.primary :is(span,strong,small,b,i),
+button.primary,button.primary :is(span,strong,small,b,i),
+a.btn.primary,a.btn.primary :is(span,strong,small,b,i) {
+  color:#ffffff !important;
+  -webkit-text-fill-color:#ffffff !important;
+}
+.coach-hero,.coach-hero :is(h1,h2,h3,p,span,small,strong,b,em,i,label) {
+  color:#f7faff !important;
+}
+.coach-hero p,.coach-hero small {color:#dce8f8 !important}
+@media(prefers-color-scheme:dark){
+  header,header :is(h1,h2,h3,p,span,small,strong,b,em,i,a,label) {
+    color:#f7faff !important;
+  }
+  nav button.active,nav button.active *,
+  .btn.primary,.btn.primary *,
+  button.primary,button.primary *,
+  a.btn.primary,a.btn.primary *,
+  .coach-hero,.coach-hero * {
+    color:#ffffff !important;
+    -webkit-text-fill-color:#ffffff !important;
+  }
+}
+
 </style>
 </head>
 <body>
