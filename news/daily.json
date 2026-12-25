@@ -1,7 +1,29 @@
 {
   "date": "2026-12-25",
-  "updatedAt": "2026-12-25T16:50:04.735Z",
+  "updatedAt": "2026-12-25T20:44:57.832Z",
   "articles": [
+    {
+      "id": "https://www.lemonde.fr/politique/article/2026/12/25/jean-luc-tavernier-xavier-jaravel-natacha-valla-xavier-ragot-bercy-missionne-quatre-economistes-pour-faire-des-propositions-concretes-afin-de-reduire-le-deficit_6825301_823448.html",
+      "title": "Présidentielle 2027 : Bercy missionne quatre économistes pour faire des propositions concrètes afin de réduire le déficit",
+      "summary": "Les ministres des comptes publics et de l’économie espèrent ainsi mettre la question des finances publiques au centre des débats à l’approche du scrutin. Le sujet étant, selon Bercy, ignoré par la plupart des candidats.",
+      "url": "https://www.lemonde.fr/politique/article/2026/12/25/jean-luc-tavernier-xavier-jaravel-natacha-valla-xavier-ragot-bercy-missionne-quatre-economistes-pour-faire-des-propositions-concretes-afin-de-reduire-le-deficit_6825301_823448.html",
+      "source": "Le Monde",
+      "category": "Politique",
+      "language": "fr",
+      "languageLabel": "Français",
+      "publishedAt": "2026-12-25T18:11:54.000Z"
+    },
+    {
+      "id": "https://www.aljazeera.net/news/2026/12/25/%d8%a7%d8%b3%d8%aa%d9%86%d9%83%d8%a7%d8%b1-%d9%81%d9%84%d8%b3%d8%b7%d9%8a%d9%86%d9%8a-%d9%84%d8%aa%d8%b5%d8%b1%d9%8a%d8%ad%d8%a7%d8%aa-%d8%b1%d8%a6%d9%8a%d8%b3?traffic_source=rss",
+      "title": "اتهامات فلسطينية للرئيس الأرجنتيني بـ\"تزييف الحقائق والتواطؤ في الإبادة\"",
+      "summary": "تواجه تصريحات الرئيس الأرجنتيني خافيير ميلي المؤيدة لإسرائيل والمسيئة للفلسطينيين غضبا رسميا وفصائليا واسعا، إذ أدانتها الخارجية الفلسطينية وحركة الجهاد الإسلامي، معتبرتين إياها \"تزييفا للحقائق\".",
+      "url": "https://www.aljazeera.net/news/2026/12/25/%d8%a7%d8%b3%d8%aa%d9%86%d9%83%d8%a7%d8%b1-%d9%81%d9%84%d8%b3%d8%b7%d9%8a%d9%86%d9%8a-%d9%84%d8%aa%d8%b5%d8%b1%d9%8a%d8%ad%d8%a7%d8%aa-%d8%b1%d8%a6%d9%8a%d8%b3?traffic_source=rss",
+      "source": "الجزيرة نت",
+      "category": "سياسة واقتصاد",
+      "language": "ar",
+      "languageLabel": "العربية",
+      "publishedAt": "2026-12-25T16:36:04.000Z"
+    },
     {
       "id": "https://www.lemonde.fr/international/article/2026/12/25/etats-unis-la-chine-promet-une-riposte-apres-les-nouvelles-restrictions-sur-les-exportations-de-puces-americaines_6825275_3210.html",
       "title": "Etats-Unis : la Chine promet une riposte après les nouvelles restrictions sur les exportations de puces américaines",
@@ -25,17 +47,6 @@
       "publishedAt": "2026-12-25T14:01:20.000Z"
     },
     {
-      "id": "https://www.aljazeera.net/ebusiness/2026/12/25/680-%d9%85%d9%84%d9%8a%d8%a7%d8%b1-%d8%af%d9%88%d9%84%d8%a7%d8%b1-%d8%a5%d8%b6%d8%a7%d9%81%d9%8a%d8%a9-%d8%aa%d9%83%d8%a8%d8%af%d9%87%d8%a7-%d8%a7%d9%84%d8%b9%d8%a7%d9%84%d9%85?traffic_source=rss",
-      "title": "680 مليار دولار إضافية تكبدها العالم لاستيراد الوقود في 2026 جراء الحرب",
-      "summary": "دراسة لمركز أبحاث الطاقة توضح أن الدول المستوردة للنفط ومشتقاته والغاز الطبيعي دفعت مبالغ إضافية تصل إلى 680 مليار دولار في 2026، نتيجة ارتفاع الأسعار عقب اندلاع حرب إيران.",
-      "url": "https://www.aljazeera.net/ebusiness/2026/12/25/680-%d9%85%d9%84%d9%8a%d8%a7%d8%b1-%d8%af%d9%88%d9%84%d8%a7%d8%b1-%d8%a5%d8%b6%d8%a7%d9%81%d9%8a%d8%a9-%d8%aa%d9%83%d8%a8%d8%af%d9%87%d8%a7-%d8%a7%d9%84%d8%b9%d8%a7%d9%84%d9%85?traffic_source=rss",
-      "source": "الجزيرة نت",
-      "category": "سياسة واقتصاد",
-      "language": "ar",
-      "languageLabel": "العربية",
-      "publishedAt": "2026-12-25T11:33:31.000Z"
-    },
-    {
       "id": "https://www.dw.com/es/jap%C3%B3n-gobierno-aprueba-presupuesto-r%C3%A9cord-para-el-a%C3%B1o-fiscal-2027/a-80295452?maca=spa-rss-sp-all-1122-rdf",
       "title": "Japón: Gobierno aprueba presupuesto récord para el año fiscal 2027",
       "summary": "El borrador, que debe ser ahora revisado por el Parlamento, incluye un importante aumento en el gasto en defensa, que llegará a 13 billones de yenes.",
@@ -56,17 +67,6 @@
       "language": "fr",
       "languageLabel": "Français",
       "publishedAt": "2026-12-24T19:23:56.000Z"
-    },
-    {
-      "id": "https://www.lemonde.fr/politique/article/2026/12/24/la-dette-francaise-desormais-detenue-a-60-par-des-investisseurs-etrangers_6825101_823448.html",
-      "title": "La dette française désormais détenue à 60 % par des investisseurs étrangers",
-      "summary": "Depuis cinq ans, la part de la dette publique aux mains de détenteurs dits « non résidents » ne cesse de grimper. Elle a retrouvé au troisième trimestre son niveau de 2016, et se rapproche de son sommet de 2010, selon les données diffusées mercredi par l’Agence France Trésor.",
-      "url": "https://www.lemonde.fr/politique/article/2026/12/24/la-dette-francaise-desormais-detenue-a-60-par-des-investisseurs-etrangers_6825101_823448.html",
-      "source": "Le Monde",
-      "category": "Politique",
-      "language": "fr",
-      "languageLabel": "Français",
-      "publishedAt": "2026-12-24T15:14:50.000Z"
     },
     {
       "id": "https://www.bbc.com/zhongwen/articles/c5vgg3lnp8m2o/trad?at_medium=RSS&at_campaign=rss",
@@ -93,8 +93,8 @@
   ],
   "sources": [
     "Le Monde",
-    "BBC News",
     "الجزيرة نت",
+    "BBC News",
     "Deutsche Welle",
     "BBC 中文",
     "Nachrichtenleicht"
