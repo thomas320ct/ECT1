@@ -71,4 +71,4 @@ const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: 
 const output = { date, updatedAt: new Date().toISOString(), articles: selected, sources: [...new Set(selected.map(a => a.source))], feedErrors: results.filter(r => r.status === "rejected").length };
 await mkdir("news", { recursive: true });
 await writeFile("news/daily.json", JSON.stringify(output, null, 2) + "\n");
-console.log("Published " + selected.length + " articles for " + date + "; failed feeds: " + output.feedErrors);
+console.log("Published " + selected.length + " articles for " + date + " across French, English and LVB feeds; failed feeds: " + output.feedErrors);
