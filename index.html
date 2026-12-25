@@ -1081,7 +1081,7 @@ function renderSchoolTools(){
  const criteria=$("#schoolCriteriaSummary");
  if(criteria)criteria.innerHTML=schoolCriteria.map(([name,desc],i)=>{
   const importance=Number(schoolCriteriaDraft?.[name]??data.schoolProfile.criteriaImportance?.[name]??5);
-  return '<div class="school-criterion" style="padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--panel)"><strong>'+(i+1)+'. '+escapeHtml(name)+'</strong><p class="tiny muted" style="margin:5px 0 8px">'+escapeHtml(desc)+'</p><div style="display:flex;align-items:center;gap:10px"><input aria-label="Importance de '+escapeHtml(name)+' sur 10" type="range" min="1" max="10" step="1" value="'+importance+'" data-school-criterion="'+escapeHtml(name)+'" style="padding:0;flex:1;accent-color:var(--blue)"><strong data-criterion-value="'+escapeHtml(name)+'" style="min-width:32px;text-align:right">'+importance+'/10</strong></div></div>';
+  return '<div class="school-criterion" style="padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--panel)"><strong>'+(i+1)+'. '+escapeHtml(name)+'</strong><p class="tiny muted" style="margin:5px 0 8px">'+escapeHtml(desc)+'</p><div style="display:flex;align-items:center;gap:10px"><input aria-label="Importance de '+escapeHtml(name)+' sur 10" type="range" min="1" max="10" step="1" value="'+importance+'" data-school-criterion="'+escapeHtml(name)+'" oninput="updateSchoolCriterion(this)" onchange="updateSchoolCriterion(this)" style="padding:0;flex:1;accent-color:var(--blue)"><strong data-criterion-value="'+escapeHtml(name)+'" style="min-width:32px;text-align:right">'+importance+'/10</strong></div></div>';
  }).join("");
  const list=$("#schoolPreferenceList");
  if(list)list.innerHTML=data.schoolPreferences.map((name,i)=>'<div style="display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--line)"><strong style="width:25px;color:var(--muted)">'+(i+1)+'.</strong><span style="flex:1;font-weight:700">'+escapeHtml(name)+'</span><button type="button" class="btn" data-school-move="'+i+'" data-direction="-1" aria-label="Monter '+escapeHtml(name)+'" '+(i===0?"disabled":"")+' style="padding:7px 11px">↑</button><button type="button" class="btn" data-school-move="'+i+'" data-direction="1" aria-label="Descendre '+escapeHtml(name)+'" '+(i===data.schoolPreferences.length-1?"disabled":"")+' style="padding:7px 11px">↓</button></div>').join("");
@@ -1106,14 +1106,15 @@ $("#saveSchoolProfile").onclick=()=>{
  if(summary!==null)data.schoolProfile.grades["Résumé ECRICOME"]=summary;
  save();$("#schoolProfileStatus").textContent="Profil académique enregistré.";renderSchoolTools();
 };
-$("#schoolCriteriaSummary").addEventListener("input",e=>{
- const slider=e.target.closest("[data-school-criterion]");if(!slider)return;
+function updateSchoolCriterion(slider){
+ if(!slider||!slider.dataset.schoolCriterion)return;
  schoolDataInit();
  const name=slider.dataset.schoolCriterion,value=Math.max(1,Math.min(10,Number(slider.value)||5));
  schoolCriteriaDraft[name]=value;
- const output=[...$("#schoolCriteriaSummary [data-criterion-value]")].find(el=>el.dataset.criterionValue===name);
+ const output=slider.parentElement?.querySelector("[data-criterion-value]");
  if(output)output.textContent=value+"/10";
-});
+ const status=$("#schoolCriteriaStatus");if(status)status.textContent="";
+}
 $("#saveSchoolCriteria").onclick=()=>{
  schoolDataInit();
  data.schoolProfile.criteriaImportance={...schoolCriteriaDraft};
