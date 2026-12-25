@@ -799,10 +799,56 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 #schoolCriteriaSummary input[type="range"]{accent-color:#356fe0!important}
 #schoolAdmissionEstimate{color:var(--ink)}
 @media(prefers-color-scheme:dark){#schoolAdmissionEstimate{color:#e8eef8}#schoolAdmissionEstimate .muted{color:#aab9cf!important}}
-#schoolPlannerCard>summary::-webkit-details-marker{display:none}#schoolPlannerCard>summary>span:last-child{transition:transform .18s ease}#schoolPlannerCard[open]>summary>span:last-child{transform:rotate(180deg)}</style>
+#schoolPlannerCard>summary::-webkit-details-marker{display:none}#schoolPlannerCard>summary>span:last-child{transition:transform .18s ease}#schoolPlannerCard[open]>summary>span:last-child{transform:rotate(180deg)}
+/* Portail d’accueil et choix du mode de visite */
+.auth-portal{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 15% 5%,rgba(80,130,220,.2),transparent 38%),linear-gradient(145deg,#091a33,#17385f 65%,#244d7d);overflow:auto}
+.auth-portal[hidden]{display:none!important}
+.auth-portal-card{width:min(100%,460px);padding:clamp(25px,6vw,42px);border:1px solid rgba(255,255,255,.2);border-radius:26px;background:#fff;box-shadow:0 28px 80px rgba(0,0,0,.28);text-align:center}
+.auth-portal-mark{width:58px;height:58px;margin:0 auto 20px;display:grid;place-items:center;border-radius:19px;background:linear-gradient(145deg,#17365f,#3978e8);color:#fff;font-size:17px;font-weight:900;letter-spacing:-.05em;box-shadow:0 9px 22px rgba(40,88,160,.25)}
+.auth-portal-mark span{color:#a9c7ff}
+.auth-portal-eyebrow{margin:0 0 8px;color:#52719d;font-size:10px;font-weight:850;letter-spacing:.18em}
+.auth-portal-card h1{margin:0 0 10px;color:#14243d;font-size:clamp(25px,6vw,31px);line-height:1.15;letter-spacing:-.05em}
+.auth-portal-subtitle{margin:0 auto 24px;max-width:340px;color:#68788f;font-size:14px;line-height:1.65}
+.auth-portal-actions{display:grid;gap:10px}
+.auth-portal-actions .btn{width:100%;min-height:49px;font-size:14px}
+.auth-portal-actions .btn:not(.primary){background:#f3f6fb;border-color:#e1e8f2;color:#263e60}
+.auth-portal-visitor{border:0;background:transparent;color:#526985;font:700 13px inherit;padding:12px;cursor:pointer}
+.auth-portal-visitor:hover,.auth-portal-back:hover{text-decoration:underline}
+.auth-portal-footnote{margin:20px 0 0;color:#8a97a9;font-size:11px}
+.auth-portal-form{text-align:left}
+.auth-portal-form h2{margin:12px 0 5px;color:#14243d}
+.auth-portal-back{border:0;background:transparent;color:#3569c9;font:700 13px inherit;padding:5px 0;cursor:pointer}
+.auth-portal-form #accountSyncSettings{display:block!important}
+.auth-portal-form #cloudSignedOut{display:block!important}
+.auth-portal-form #cloudLogin,.auth-portal-form #cloudSignup{min-width:0}
+.auth-portal-form #cloudStatus{margin-top:12px;color:#52647d!important}
+.auth-portal-form .row{flex-wrap:wrap}
+.auth-portal-form .row>*{flex:1 1 130px}
+@media(max-width:480px){.auth-portal{padding:14px}.auth-portal-card{border-radius:22px;padding:26px 21px}.auth-portal-subtitle{font-size:13px}}
+</style>
 </head>
 <body>
 <header><div class="headerrow"><div><div class="brand">CPGE PERFORMANCE</div><div class="tag">Ton espace de progression en prépa</div></div><div class="header-mark" aria-hidden="true">CPGE<span>+</span></div></div></header>
+<section id="authPortal" class="auth-portal" hidden aria-modal="true" role="dialog" aria-labelledby="authPortalTitle">
+  <div class="auth-portal-card">
+    <div class="auth-portal-mark">CPGE<span>+</span></div>
+    <p class="auth-portal-eyebrow">TON ESPACE DE PROGRESSION</p>
+    <h1 id="authPortalTitle">Bienvenue sur CPGE Perf</h1>
+    <p id="authPortalIntro" class="auth-portal-subtitle">Connecte-toi pour retrouver tes données sur tous tes appareils, crée ton compte ou découvre librement l’application.</p>
+    <div id="authPortalChoices" class="auth-portal-actions">
+      <button type="button" class="btn primary" id="portalLogin">Se connecter</button>
+      <button type="button" class="btn" id="portalSignup">Créer un compte</button>
+      <button type="button" class="auth-portal-visitor" id="portalVisitor">Je visite</button>
+    </div>
+    <div id="authPortalForm" class="auth-portal-form hidden">
+      <button type="button" class="auth-portal-back" id="portalBack">← Retour</button>
+      <h2 id="authPortalFormTitle">Connexion</h2>
+      <p class="muted tiny">Tes données seront synchronisées automatiquement lorsque tu seras connecté.</p>
+      <div id="portalAuthMount"></div>
+    </div>
+    <p class="auth-portal-footnote">Tu pourras créer un compte plus tard depuis les réglages.</p>
+  </div>
+</section>
 <section id="installGuide" class="install-guide" aria-live="polite" hidden>
 <button type="button" class="btn install-close" id="dismissInstallGuide" aria-label="Masquer ce guide">×</button>
 <h2><span aria-hidden="true">📲</span> Installe l’application sur ton appareil</h2>
@@ -911,7 +957,7 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 </div>
 </details>
 <div class="settings-panel hidden" id="settingsPanel-account">
-<div class="card"><h2>👤 Compte et synchronisation</h2><p class="muted tiny">Tes modifications sont synchronisées automatiquement entre tes appareils lorsque tu es connecté et que tu disposes d’une connexion Internet.</p><div id="accountSyncSettings"><div id="cloudSignedOut"><label>Adresse e-mail</label><input id="cloudEmail" type="email" autocomplete="email" placeholder="toi@exemple.fr"><label>Mot de passe</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Au moins 8 caractères"><label>Classe (obligatoire pour créer un compte)</label><select id="cloudTrack"><option value="">Choisir ma classe</option><option value="ECT1">ECT1</option><option value="ECT2">ECT2</option><option value="ECG1">ECG1</option><option value="ECG2">ECG2</option></select><label>Langue vivante B (obligatoire)</label><select id="cloudLvb"><option value="">Choisir ma LVB</option><option value="es">Espagnol</option><option value="de">Allemand</option><option value="ar">Arabe</option><option value="zh">Chinois</option></select><div class="row" style="margin-top:10px"><button class="btn primary" id="cloudLogin" type="button">Se connecter</button><button class="btn" id="cloudSignup" type="button">Créer un compte</button></div></div><div id="cloudSignedIn" class="hidden"><p id="cloudAccountEmail" class="tiny"></p><button class="btn" id="cloudLogout" type="button">Se déconnecter</button></div><p id="cloudStatus" class="muted tiny" role="status" aria-live="polite">Non connecté. La sauvegarde locale continue de fonctionner.</p></div></div>
+<div class="card"><h2>👤 Compte et synchronisation</h2><p class="muted tiny">Tes modifications sont synchronisées automatiquement entre tes appareils lorsque tu es connecté et que tu disposes d’une connexion Internet.</p><div id="accountSyncHome"></div><div id="accountSyncSettings"><div id="cloudSignedOut"><label>Adresse e-mail</label><input id="cloudEmail" type="email" autocomplete="email" placeholder="toi@exemple.fr"><label>Mot de passe</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Au moins 8 caractères"><label>Classe (obligatoire pour créer un compte)</label><select id="cloudTrack"><option value="">Choisir ma classe</option><option value="ECT1">ECT1</option><option value="ECT2">ECT2</option><option value="ECG1">ECG1</option><option value="ECG2">ECG2</option></select><label>Langue vivante B (obligatoire)</label><select id="cloudLvb"><option value="">Choisir ma LVB</option><option value="es">Espagnol</option><option value="de">Allemand</option><option value="ar">Arabe</option><option value="zh">Chinois</option></select><div class="row" style="margin-top:10px"><button class="btn primary" id="cloudLogin" type="button">Se connecter</button><button class="btn" id="cloudSignup" type="button">Créer un compte</button></div></div><div id="cloudSignedIn" class="hidden"><p id="cloudAccountEmail" class="tiny"></p><button class="btn" id="cloudLogout" type="button">Se déconnecter</button></div><p id="cloudStatus" class="muted tiny" role="status" aria-live="polite">Non connecté. La sauvegarde locale continue de fonctionner.</p></div></div>
 <div class="card"><h2>💾 Sauvegarde et données</h2><p class="muted tiny">Tu peux exporter une copie de tes données ou restaurer une sauvegarde précédente.</p><button class="btn" id="exportData">Exporter mes données</button><label for="importData">Importer une sauvegarde JSON</label><input type="file" id="importData" accept=".json,application/json"><button class="btn" id="clearData">Effacer toutes mes données</button></div>
 </div>
 <div class="settings-panel hidden" id="settingsPanel-updates">
@@ -1352,6 +1398,10 @@ function cloudStatus(m){const e=$("#cloudStatus");if(!e)return;if(/Envoi automat
 function hasLocalWork(d){return ["plans","sessions","errors","grades","cards","debriefs","newsFavorites"].some(k=>Array.isArray(d[k])&&d[k].length)||!!(d.settings&&Object.keys(d.settings).length)||!!(d.checked&&d.checked.length)||!!d.academicTrack||!!d.lvb}
 function activateLocalAccount(userId){const owner=localStorage.getItem("ectLocalOwner");if(owner===userId){data.grades=[];const snapshot=JSON.stringify(data);localStorage.setItem("ectPerformance",snapshot);localStorage.setItem("ectPerformance:"+userId,snapshot);return}if(owner){const current=localStorage.getItem("ectPerformance");if(current)localStorage.setItem("ectPerformance:"+owner,current)}else if(hasLocalWork(data)){localStorage.setItem("ectPerformance:"+userId,JSON.stringify(data))}let saved=localStorage.getItem("ectPerformance:"+userId);try{data=saved?JSON.parse(saved):{}}catch(error){data={}}data.grades=[];localStorage.setItem("ectLocalOwner",userId);const snapshot=JSON.stringify(data);localStorage.setItem("ectPerformance",snapshot);localStorage.setItem("ectPerformance:"+userId,snapshot);refreshAppViews()}
 function refreshAppViews(){applyAcademicTrack();renderTasks();renderSubjects();renderCards();renderStats();renderPlans();renderErrors();renderProgramSummary();if(typeof renderNews==="function")renderNews()}
+function restorePortalAuthForm(){const mount=$("#accountSyncHome"),form=$("#accountSyncSettings");if(mount&&form&&form.parentElement!==mount)mount.appendChild(form);$("#cloudLogin").classList.remove("hidden");$("#cloudSignup").classList.remove("hidden")}
+function closeAuthPortal(){restorePortalAuthForm();$("#authPortal").hidden=true;localStorage.setItem("cpgeVisitorMode","1")}
+function openAuthPortal(mode){const portal=$("#authPortal"),mount=$("#portalAuthMount"),form=$("#accountSyncSettings");portal.hidden=false;$("#authPortalChoices").classList.add("hidden");$("#authPortalForm").classList.remove("hidden");$("#authPortalFormTitle").textContent=mode==="signup"?"Créer un compte":"Se connecter";$("#authPortalIntro").textContent=mode==="signup"?"Crée ton compte pour sauvegarder tes progrès et les retrouver sur tes différents appareils.":"Connecte-toi pour retrouver tes données et poursuivre ton travail.";mount.appendChild(form);$("#cloudLogin").classList.toggle("hidden",mode==="signup");$("#cloudSignup").classList.toggle("hidden",mode!=="signup");$("#cloudPassword").value="";$("#cloudStatus").textContent="";$("#cloudEmail").focus({preventScroll:true})}
+function showAuthPortalIfNeeded(){if(!cloudUser&&!localStorage.getItem("cpgeVisitorMode")){$("#authPortal").hidden=false}else{$("#authPortal").hidden=true"}}
 function showCloudAccount(){$("#cloudSignedOut").classList.toggle("hidden",!!cloudUser);$("#cloudSignedIn").classList.toggle("hidden",!cloudUser);if(cloudUser)$("#cloudAccountEmail").textContent="Connecté : "+cloudUser.email;if(typeof updatePlanPushStatus==="function")updatePlanPushStatus()}
 function mergeCloudData(localValue,remoteValue,prefer="local"){
   if(Array.isArray(localValue)&&Array.isArray(remoteValue)){
@@ -1469,10 +1519,10 @@ function startRealtimeSync(){
 }
 async function syncAcademicTrackFromAuth(){const meta=cloudUser?.user_metadata||{},authTrack=meta.academic_track,authLvb=meta.academic_lvb;let changed=false;if(!data.academicTrack&&programDetails[authTrack]){data.academicTrack=authTrack;changed=true}if(!data.lvb&&["es","de","ar","zh"].includes(authLvb)){data.lvb=authLvb;changed=true}if(data.academicTrack&&!programDetails[data.academicTrack]){delete data.academicTrack;changed=true}if(changed)save();applyAcademicTrack();refreshAppViews()}
 async function initCloud(){
-  if(!window.supabase?.createClient){cloudStatus("Module de connexion indisponible. Vérifie Internet.");return}
+  if(!window.supabase?.createClient){cloudStatus("Module de connexion indisponible. Vérifie Internet.");showAuthPortalIfNeeded();return}
   cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
   const {data:s}=await cloudClient.auth.getSession();
-  if(s.session){cloudUser=s.session.user;showCloudAccount();await pullCloudData();await syncAcademicTrackFromAuth();startRealtimeSync()}
+  if(s.session){cloudUser=s.session.user;localStorage.setItem("cpgeVisitorMode","1");showCloudAccount();await pullCloudData();await syncAcademicTrackFromAuth();startRealtimeSync()}else{showAuthPortalIfNeeded()}
 }
 async function cloudAuth(mode){
   const email=$("#cloudEmail").value.trim(),password=$("#cloudPassword").value,track=$("#cloudTrack").value,lvb=$("#cloudLvb").value;
@@ -1483,10 +1533,15 @@ async function cloudAuth(mode){
   const r=mode==="signup"?await cloudClient.auth.signUp({email,password,options:{data:{academic_track:track,academic_lvb:lvb},emailRedirectTo:"https://thomas320ct.github.io/ECT1/"}}):await cloudClient.auth.signInWithPassword({email,password});
   if(r.error){cloudStatus("Erreur : "+r.error.message);return}
   if(mode==="signup"&&!r.data.session){cloudStatus("Compte créé. Confirme ton adresse e-mail depuis ta boîte mail, puis connecte-toi.");return}
-  if(r.data.user){cloudUser=r.data.user;showCloudAccount();await pullCloudData();await syncAcademicTrackFromAuth();startRealtimeSync()}
+  if(r.data.user){cloudUser=r.data.user;localStorage.setItem("cpgeVisitorMode","1");closeAuthPortal();showCloudAccount();await pullCloudData();await syncAcademicTrackFromAuth();startRealtimeSync()}
 }
 $("#profileTrack").addEventListener("change",()=>{const wrap=$("#ecgOptionWrap");if(wrap)wrap.classList.toggle("hidden",!$("#profileTrack").value.startsWith("ECG"))});
 $("#cloudLogin").onclick=()=>cloudAuth("login");$("#cloudSignup").onclick=()=>cloudAuth("signup");$("#enablePlanNotifications").onclick=enablePlanNotifications;
+$("#portalLogin").onclick=()=>openAuthPortal("login");
+$("#portalSignup").onclick=()=>openAuthPortal("signup");
+$("#portalVisitor").onclick=()=>{localStorage.setItem("cpgeVisitorMode","1");$("#authPortal").hidden=true};
+$("#portalBack").onclick=()=>{restorePortalAuthForm();$("#authPortalForm").classList.add("hidden");$("#authPortalChoices").classList.remove("hidden");$("#authPortalIntro").textContent="Connecte-toi pour retrouver tes données sur tous tes appareils, crée ton compte ou découvre librement l’application."};
+
 $("#saveAcademicTrack").onclick=async()=>{
   const track=$("#profileTrack").value,lvb=$("#profileLvb").value,ecgOption=$("#profileEcgOption")?.value||"ESH";
   if(!programDetails[track]){$("#profileTrackStatus").textContent="Choisis une classe avant d'enregistrer.";return}
@@ -1505,7 +1560,7 @@ $("#cloudLogout").onclick=async()=>{
   if(cloudRealtimeChannel){await cloudClient.removeChannel(cloudRealtimeChannel);cloudRealtimeChannel=null}
   const {error}=await cloudClient.auth.signOut();
   if(error){cloudStatus("Déconnexion impossible : "+error.message);return}
-  cloudUser=null;cloudReady=false;showCloudAccount();cloudStatus("Déconnecté. Les données locales sont conservées sur cet appareil.")
+  cloudUser=null;cloudReady=false;localStorage.removeItem("cpgeVisitorMode");restorePortalAuthForm();showCloudAccount();cloudStatus("Déconnecté. Les données locales sont conservées sur cet appareil.");showAuthPortalIfNeeded()
 };
 window.addEventListener("online",async()=>{if(!cloudUser)return;await pullCloudData();if(cloudReady)await pushCloudData()});
 document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="visible"&&cloudUser&&cloudReady)await pullCloudData()});
