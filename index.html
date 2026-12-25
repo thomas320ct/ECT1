@@ -636,6 +636,90 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
   -webkit-text-fill-color:#64748b!important;
 }
 
+
+
+/* Harmonisation des autres onglets : texte blanc sur surfaces bleues */
+#errors .card,
+#work .card,
+#review .card,
+#settings .card{
+  background:linear-gradient(145deg,#173b70,#102b53)!important;
+  border-color:#244b7e!important;
+}
+#errors .card :where(h2,h3,p,label,small,strong,span,div),
+#work .card :where(h2,h3,p,label,small,strong,span,div),
+#review .card :where(h2,h3,p,label,small,strong,span,div),
+#settings .card :where(h2,h3,p,label,small,strong,span,div){
+  color:#fff;
+  -webkit-text-fill-color:#fff;
+}
+#errors .card :where(.feedback,.coach-feedback,.coach-question,.coach-message,.coach-option),
+#work .card :where(.feedback,.coach-feedback,.coach-question,.coach-message,.coach-option),
+#review .card :where(.feedback,.coach-feedback,.coach-question,.coach-message,.coach-option),
+#settings .card :where(.feedback,.coach-feedback,.coach-question,.coach-message,.coach-option){
+  background:rgba(255,255,255,.09)!important;
+  border-color:rgba(255,255,255,.2)!important;
+}
+#errors .card button:not(.primary),
+#work .card button:not(.primary),
+#review .card button:not(.primary),
+#settings .card button:not(.primary){
+  background:linear-gradient(135deg,#356fe0,#2858bd)!important;
+  border-color:#4b7fe0!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+#errors .card input:not([type="checkbox"]),
+#errors .card select,
+#errors .card textarea,
+#work .card input:not([type="checkbox"]),
+#work .card select,
+#work .card textarea,
+#review .card input:not([type="checkbox"]),
+#review .card select,
+#review .card textarea,
+#settings .card input:not([type="checkbox"]),
+#settings .card select,
+#settings .card textarea{
+  color:#172033!important;
+  -webkit-text-fill-color:#172033!important;
+  background:#fff!important;
+}
+#errors .card input::placeholder,
+#errors .card textarea::placeholder,
+#work .card input::placeholder,
+#work .card textarea::placeholder,
+#review .card input::placeholder,
+#review .card textarea::placeholder,
+#settings .card input::placeholder,
+#settings .card textarea::placeholder{
+  color:#64748b!important;
+  -webkit-text-fill-color:#64748b!important;
+}
+#errors .card a,
+#errors .card a:visited,
+#errors .card .blue,
+#errors .card [style*="color: blue"],
+#errors .card [style*="color:blue"],
+#work .card a,
+#work .card a:visited,
+#work .card .blue,
+#work .card [style*="color: blue"],
+#work .card [style*="color:blue"],
+#review .card a,
+#review .card a:visited,
+#review .card .blue,
+#review .card [style*="color: blue"],
+#review .card [style*="color:blue"],
+#settings .card a,
+#settings .card a:visited,
+#settings .card .blue,
+#settings .card [style*="color: blue"],
+#settings .card [style*="color:blue"]{
+  color:#8db7ff!important;
+  -webkit-text-fill-color:#8db7ff!important;
+}
+
 </style>
 </head>
 <body>
