@@ -1506,6 +1506,11 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 
 /* Mention informative du pied de page en bleu */
 .footer .footer-disclaimer{color:#000!important;-webkit-text-fill-color:#000!important}
+
+/* Révisions manuelles et répétition espacée sans API */
+.review-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.review-stats>div{background:#f0f4fb;border:1px solid #e3eaf5;border-radius:13px;padding:10px;min-width:0}.review-stats strong{display:block;font-size:25px}.review-stats span{font-size:11px;color:var(--muted)}
+.review-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.review-list-head h2{margin:0}.review-list-head select{max-width:210px}.review-card-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.review-card-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.review-card-copy span{overflow-wrap:anywhere}.review-card-copy small{color:var(--muted);font-size:11px}.review-session-top{display:flex;justify-content:space-between;gap:8px;margin:14px 0 8px;color:var(--muted);font-size:12px;font-weight:700}.review-question{font-size:19px;font-weight:750;line-height:1.4;padding:18px 0}.review-answer{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#f7f9fd}.review-answer p{white-space:pre-wrap;overflow-wrap:anywhere}.review-ratings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.review-ratings button{white-space:normal}.review-finished{margin-top:14px;padding:15px;border-radius:14px;background:#edf7f1}.review-finished p{font-size:13px}.review-finished strong{color:#176345}
+@media(max-width:480px){.review-stats{gap:6px}.review-stats>div{padding:8px}.review-stats strong{font-size:22px}.review-stats span{font-size:10px}.review-list-head{align-items:flex-start;flex-direction:column}.review-list-head select{max-width:none}.review-card-row{align-items:flex-start}.review-card-row .btn{flex:0 0 auto;padding:8px 10px}.review-ratings{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -1583,10 +1588,11 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 <div class="card span12"><h2>Débrief de séance</h2><label>Ce que j'ai appris / compris</label><textarea id="debrief1"></textarea><label>Mes erreurs à ne plus refaire</label><textarea id="debrief2"></textarea><button class="btn primary" id="saveDebrief">Enregistrer mon débrief</button><div id="debriefMsg" class="muted tiny"></div></div></div>
 </section>
 <section id="review" class="page hidden">
-<div class="grid"><div class="card span6"><h2>Ajouter une carte de révision</h2><label>Matière</label><select id="cardSubject"><option>Anglais</option><option>Mathématiques</option><option>Management</option><option>Économie-droit</option><option>Culture générale</option><option>Espagnol</option></select><label>Question / notion à retrouver</label><textarea id="cardQ" placeholder="Ex. Comment forme-t-on le present perfect ?"></textarea><label>Réponse attendue</label><textarea id="cardA" placeholder="Écris la règle ou les éléments essentiels."></textarea><button class="btn primary" id="addCard">Ajouter à mes révisions</button></div>
-<div class="card span6"><h2>Cartes à revoir</h2><div id="reviewCount" class="big">0</div><p class="muted tiny">Les cartes sont enregistrées sur cet appareil. Une bonne réponse espace progressivement les révisions.</p><button class="btn primary" id="startReview">Commencer la révision</button><div id="reviewBox"></div></div>
-<div class="card span12"><h2>Mes cartes</h2><div id="cardList"></div></div></div>
-</section>
+<div class="grid">
+<div class="card span6"><h2>Créer mes cartes de révision</h2><p class="muted tiny">Crée toi-même une question et sa réponse à partir de tes cours. Aucune IA ni API n'est utilisée.</p><label for="cardSubject">Matière</label><select id="cardSubject"></select><label for="cardQ">Question / notion à retrouver</label><textarea id="cardQ" placeholder="Ex. Quelles sont les conditions de validité d’un contrat ?"></textarea><label for="cardA">Réponse attendue</label><textarea id="cardA" placeholder="Écris la définition, la règle ou les étapes essentielles."></textarea><button class="btn primary" id="addCard" type="button">Ajouter à mes révisions</button><p class="muted tiny" id="addCardStatus" role="status" aria-live="polite"></p></div>
+<div class="card span6"><h2>Ma progression</h2><div class="review-stats"><div><strong id="reviewCount" class="big">0</strong><span>À réviser aujourd’hui</span></div><div><strong id="reviewTotalCount" class="big">0</strong><span>Cartes créées</span></div><div><strong id="reviewMasteredCount" class="big">0</strong><span>Bien maîtrisées</span></div></div><p class="muted tiny">Le calendrier de révision s'adapte à tes réponses : les cartes difficiles reviennent plus vite, les cartes faciles sont espacées davantage.</p><button class="btn primary" id="startReview" type="button">Commencer ma révision</button><div id="reviewBox" aria-live="polite"></div></div>
+<div class="card span12"><div class="review-list-head"><h2>Mes cartes</h2><select id="reviewFilter" aria-label="Filtrer les cartes par matière"><option value="all">Toutes les matières</option></select></div><div id="cardList"></div></div>
+</div></section>
 
 <section id="settings" class="page hidden">
 <div class="settings-tabs" role="tablist" aria-label="Rubriques des réglages">
@@ -1886,11 +1892,51 @@ $("#timerPause").onclick=()=>{if(timerEndAt){timerSeconds=Math.max(0,Math.ceil((
 function editTimerDuration(){const current=Math.max(1,Math.round(timerDurationSeconds/60));const value=prompt("Nouvelle durée du minuteur en minutes (1 à 240) :",String(current));if(value===null)return;const minutes=Number(value);if(!Number.isInteger(minutes)||minutes<1||minutes>240){alert("Saisis un nombre entier entre 1 et 240 minutes.");return;}timerDurationSeconds=minutes*60;localStorage.setItem("ectTimerDuration",String(timerDurationSeconds));if(timerId){timerSeconds=timerDurationSeconds;timerEndAt=Date.now()+timerSeconds*1000;localStorage.setItem("ectTimerEndAt",String(timerEndAt));}else{timerSeconds=timerDurationSeconds;}renderTimer()}
 $("#timer").onclick=editTimerDuration;$("#timer").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();editTimerDuration()}};
 $("#saveDebrief").onclick=()=>{data.debriefs=data.debriefs||[];data.debriefs.unshift({date:today(),learned:$("#debrief1").value,errors:$("#debrief2").value});data.sessions=data.sessions||[];data.sessions.push({date:today(),subject:$("#workSubject").value,minutes:Math.round(timerDurationSeconds/60),goal:$("#workGoal").value.trim(),learned:$("#debrief1").value,errors:$("#debrief2").value});save();renderStats();$("#debriefMsg").textContent="Débrief et séance enregistrés."};
-$("#addCard").onclick=()=>{let q=$("#cardQ").value.trim(),a=$("#cardA").value.trim();if(!q||!a){alert("Renseigne la question et la réponse.");return}data.cards=data.cards||[];data.cards.push({id:Date.now(),subject:$("#cardSubject").value,q,a,due:today(),interval:1});save();$("#cardQ").value="";$("#cardA").value="";renderCards();alert("Carte ajoutée.")};
-function renderCards(){let cs=data.cards||[];let due=cs.filter(c=>c.due<=today());$("#reviewCount").textContent=due.length;$("#cardList").innerHTML=cs.length?cs.map(c=>`<div class="task"><span><strong>${c.subject}</strong><small>${escapeHtml(c.q)} · prochaine révision : ${c.due}</small></span><button class="btn" data-del="${c.id}">Supprimer</button></div>`).join(""):"<p class='muted'>Aucune carte pour le moment.</p>";document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{data.cards=data.cards.filter(c=>c.id!==+b.dataset.del);save();renderCards()})}
-let currentCard=null;
-$("#startReview").onclick=()=>{let c=(data.cards||[]).filter(c=>c.due<=today())[0];if(!c){$("#reviewBox").innerHTML="<p class='muted'>Aucune carte à revoir aujourd'hui. Ajoute des notions à apprendre.</p>";return}currentCard=c;$("#reviewBox").innerHTML=`<div class="feedback"><strong>${c.subject}</strong><p>${escapeHtml(c.q)}</p><button class="btn" id="showAnswer">Afficher la réponse</button><div id="answerArea"></div></div>`;$("#showAnswer").onclick=()=>{$("#answerArea").innerHTML=`<p>${escapeHtml(c.a)}</p><p>As-tu retrouvé la réponse ?</p><button class="btn" id="hard">Difficile</button> <button class="btn primary" id="easy">Facile</button>`;$("#hard").onclick=()=>rateCard(false);$("#easy").onclick=()=>rateCard(true)}};
-function rateCard(easy){let c=data.cards.find(x=>x.id===currentCard.id);c.interval=easy?Math.min(30,Math.max(1,c.interval*2)):1;c.due=new Date(Date.now()+c.interval*86400000).toISOString().slice(0,10);save();renderCards();$("#reviewBox").innerHTML="<p class='good'>Révision enregistrée. Continue avec la carte suivante.</p>"}
+function reviewAddDays(date,days){const d=new Date(date+"T12:00:00");d.setDate(d.getDate()+days);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function reviewDaysUntil(date){return Math.floor((new Date(date+"T12:00:00")-new Date(today()+"T12:00:00"))/86400000)}
+let currentCard=null,reviewQueue=[],reviewDone=0,reviewTotal=0;
+function reviewInterval(card,rating){
+ const previous=Math.max(0,Number(card.interval)||0),reps=Math.max(0,Number(card.repetitions)||0);
+ if(rating==="again"){card.repetitions=0;card.interval=1;card.ease=Math.max(1.3,(Number(card.ease)||2.5)-.2);return 1}
+ if(rating==="hard"){card.repetitions=reps+1;card.interval=Math.max(1,Math.round((previous||1)*1.2));card.ease=Math.max(1.3,(Number(card.ease)||2.5)-.15);return card.interval}
+ if(rating==="good"){card.repetitions=reps+1;card.interval=previous===0?1:reps===0?1:reps===1?3:Math.max(4,Math.round(previous*(Number(card.ease)||2.5)));return card.interval}
+ card.repetitions=reps+1;card.ease=Math.min(3.2,(Number(card.ease)||2.5)+.15);card.interval=previous===0?3:Math.max(3,Math.round(previous*Math.max(2.5,Number(card.ease)||2.65)));return card.interval
+}
+function renderReviewStats(){
+ const cards=data.cards||[],due=cards.filter(c=>(c.due||today())<=today()).length,mastered=cards.filter(c=>(Number(c.interval)||0)>=21).length;
+ $("#reviewCount").textContent=due;$("#reviewTotalCount").textContent=cards.length;$("#reviewMasteredCount").textContent=mastered;
+}
+function renderCards(){
+ const cards=data.cards||[],filter=$("#reviewFilter")?.value||"all",filterEl=$("#reviewFilter");
+ if(filterEl){const keep=filterEl.value;filterEl.innerHTML='<option value="all">Toutes les matières</option>'+subjects.map(x=>'<option value="'+escapeHtml(x)+'">'+escapeHtml(x)+'</option>').join("");filterEl.value=subjects.includes(keep)?keep:"all"}
+ const visible=cards.filter(c=>filter==="all"||c.subject===filter).sort((a,b)=>String(a.due||"").localeCompare(String(b.due||"")));
+ $("#cardList").innerHTML=visible.length?visible.map(c=>'<div class="review-card-row"><div class="review-card-copy"><strong>'+escapeHtml(c.subject||"Matière non définie")+'</strong><span>'+escapeHtml(c.q)+'</span><small>'+((c.due||today())<=today()?"À revoir aujourd’hui":"À revoir le "+c.due)+' · '+(Number(c.interval)||0)+' jour(s) d’intervalle</small></div><button class="btn" type="button" data-review-delete="'+escapeHtml(c.id)+'">Supprimer</button></div>').join(""):"<p class='muted'>Aucune carte dans cette sélection.</p>";
+ document.querySelectorAll("[data-review-delete]").forEach(b=>b.onclick=()=>{data.cards=(data.cards||[]).filter(c=>String(c.id)!==b.dataset.reviewDelete);save();renderCards();renderReviewStats()});
+ renderReviewStats();
+}
+function showNextReviewCard(){
+ const box=$("#reviewBox");
+ if(!reviewQueue.length){currentCard=null;box.innerHTML='<div class="review-finished"><strong>Révision terminée !</strong><p>Tu as traité '+reviewDone+' carte(s) sur '+reviewTotal+'. Reviens demain pour les prochaines échéances.</p><button class="btn" type="button" id="restartReview">Revoir les cartes restantes</button></div>';$("#restartReview").onclick=startReviewSession;return}
+ const id=reviewQueue.shift();currentCard=(data.cards||[]).find(c=>String(c.id)===String(id));if(!currentCard){showNextReviewCard();return}
+ const position=reviewTotal-reviewQueue.length;
+ box.innerHTML='<div class="review-session-top"><span>Carte '+position+' / '+reviewTotal+'</span><span>'+escapeHtml(currentCard.subject||"")+'</span></div><div class="progress"><i style="width:'+Math.round((position-1)/Math.max(1,reviewTotal)*100)+'%"></i></div><div class="review-question">'+escapeHtml(currentCard.q)+'</div><button class="btn" type="button" id="showAnswer">Afficher la réponse</button><div id="answerArea"></div>';
+ $("#showAnswer").onclick=()=>{$("#answerArea").innerHTML='<div class="review-answer"><strong>Réponse attendue</strong><p>'+escapeHtml(currentCard.a)+'</p><p class="muted tiny">Évalue honnêtement ta restitution :</p><div class="review-ratings"><button class="btn" data-rate="again">À revoir</button><button class="btn" data-rate="hard">Difficile</button><button class="btn primary" data-rate="good">Bien</button><button class="btn primary" data-rate="easy">Facile</button></div></div>';document.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>rateReviewCard(b.dataset.rate))};
+}
+function startReviewSession(){
+ const filter=$("#reviewFilter")?.value||"all";
+ reviewQueue=(data.cards||[]).filter(c=>(c.due||today())<=today()&&(filter==="all"||c.subject===filter)).sort((a,b)=>String(a.due||"").localeCompare(String(b.due||""))).map(c=>c.id);
+ reviewDone=0;reviewTotal=reviewQueue.length;
+ if(!reviewTotal){$("#reviewBox").innerHTML='<p class="muted">Aucune carte à revoir dans cette sélection. Tu es à jour !</p>';return}
+ showNextReviewCard();
+}
+function rateReviewCard(rating){
+ const card=(data.cards||[]).find(c=>String(c.id)===String(currentCard?.id));if(!card)return;
+ const interval=reviewInterval(card,rating);card.due=reviewAddDays(today(),interval);card.lastReviewed=today();card.lapses=(Number(card.lapses)||0)+(rating==="again"?1:0);
+ reviewDone++;save();renderCards();showNextReviewCard();
+}
+$("#addCard").onclick=()=>{const q=$("#cardQ").value.trim(),a=$("#cardA").value.trim();if(!q||!a){$("#addCardStatus").textContent="Renseigne la question et la réponse avant d’ajouter la carte.";return}data.cards=data.cards||[];data.cards.push({id:Date.now(),subject:$("#cardSubject").value,q,a,due:today(),interval:0,repetitions:0,ease:2.5,lapses:0});save();$("#cardQ").value="";$("#cardA").value="";$("#addCardStatus").textContent="Carte ajoutée : elle apparaîtra dans ta prochaine session de révision.";renderCards();};
+$("#reviewFilter").onchange=()=>{renderCards();$("#reviewBox").innerHTML="";reviewQueue=[];currentCard=null};
+$("#startReview").onclick=startReviewSession;
 $("#saveSettings").onclick=()=>{data.settings={...(data.settings||{}),priority:$("#priority").value,rankGoal:$("#rankGoal").value};save();const status=$("#goalSettingsStatus");if(status)status.textContent="Tes préférences complémentaires sont enregistrées et synchronisées avec tes objectifs.";};
 function activateSettingsTab(name){const valid=["goals","reminders","school","account","updates"];if(!valid.includes(name))name="goals";document.querySelectorAll(".settings-tab").forEach(b=>b.classList.toggle("active",b.dataset.settingsTab===name));document.querySelectorAll(".settings-panel").forEach(p=>p.classList.toggle("hidden",p.id!=="settingsPanel-"+name));}
 document.querySelectorAll(".settings-tab").forEach(b=>b.addEventListener("click",()=>activateSettingsTab(b.dataset.settingsTab)));
