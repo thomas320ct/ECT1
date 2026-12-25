@@ -1383,6 +1383,18 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
   border-color:color-mix(in srgb,var(--theme-mid) 38%,var(--theme-deep))!important;
 }
 
+
+/* Planning : la croix de suppression suit la couleur choisie. */
+:root[data-theme] #planning #planList button[data-plan-del]{
+  background:linear-gradient(135deg,var(--theme-mid),var(--theme-dark))!important;
+  border:1px solid var(--theme-mid)!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+:root[data-theme] #planning #planList button[data-plan-del]:hover{
+  background:linear-gradient(135deg,var(--theme-dark),var(--theme-deep))!important;
+}
+
 </style>
 </head>
 <body>
