@@ -29,7 +29,8 @@ function parseFeed(xml, feed) {
     const linkTag = block.match(/<link\b([^>]*)\/?\s*>/i)?.[1] || "";
     const link = tag(block, "link") || linkTag.match(/href=["']([^"']+)["']/i)?.[1] || "";
     const published = tag(block, "pubDate") || tag(block, "published") || tag(block, "updated") || tag(block, "date");
-    const date = published ? new Date(published) : new Date();
+    if (!published) return null;
+    const date = new Date(published);
     if (!title || !link || !/^https?:\/\//i.test(link) || Number.isNaN(date.getTime())) return null;
     const url = new URL(link, feed.url).href;
     const cleanSummary = summary.slice(0, 420);
