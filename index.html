@@ -1320,6 +1320,36 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
   color:var(--ink,#14243d)!important;
 }
 
+
+/* Apparence : colorer aussi le bandeau du titre et le support des pastilles */
+:root[data-theme] #settingsPanel-account #appearanceSettingsCard>h2{
+  display:block;
+  width:fit-content;
+  max-width:100%;
+  padding:10px 13px;
+  margin:0 0 14px;
+  border-radius:11px;
+  background:linear-gradient(135deg,var(--theme-mid),var(--theme-dark))!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+:root[data-theme] #settingsPanel-account #appearanceSettingsCard>.theme-swatches{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  width:fit-content;
+  max-width:100%;
+  padding:11px 13px;
+  margin:12px 0;
+  border:1px solid color-mix(in srgb,var(--theme-light) 55%,var(--theme-mid))!important;
+  border-radius:13px;
+  background:linear-gradient(135deg,var(--theme-mid),var(--theme-dark))!important;
+}
+:root[data-theme] #settingsPanel-account #appearanceSettingsCard>.theme-swatches .theme-swatch{
+  flex:0 0 27px;
+  box-shadow:0 0 0 2px rgba(255,255,255,.72),0 2px 6px rgba(0,0,0,.18)!important;
+}
+
 </style>
 </head>
 <body>
