@@ -398,6 +398,48 @@ nav button:not(.active){color:#34445b}
   nav button:not(.active){color:#d1dbea}
 }
 
+
+
+/* Lisibilité maximale sur les cartes et surfaces blanches */
+body .card,
+body .card :is(p,span,small,label,strong,b,em,i,li,td,th,h1,h2,h3,h4,summary,legend,dt,dd),
+body .welcome :is(p,span,small,strong),
+body .subject :is(*),
+body .statbox :is(*) {
+  color:#17263a !important;
+}
+body .card :is(.muted,.tiny,.footer,.hint,.description,.task small,.plan-item small),
+body .welcome .muted {
+  color:#35465d !important;
+}
+body .card a:not(.btn),body .card a:not(.btn) *,
+body .card button:not(.primary) {color:#174f9b}
+body .card button.primary,body .card .btn.primary {color:#fff !important}
+body .card input,body .card select,body .card textarea {
+  color:#17263a !important;
+  -webkit-text-fill-color:#17263a !important;
+  background:#fff !important;
+}
+body .card input::placeholder,body .card textarea::placeholder {
+  color:#596a80 !important;
+  -webkit-text-fill-color:#596a80 !important;
+  opacity:1 !important;
+}
+@media(prefers-color-scheme:dark){
+  body .card,
+  body .card :is(p,span,small,label,strong,b,em,i,li,td,th,h1,h2,h3,h4,summary,legend,dt,dd),
+  body .welcome :is(p,span,small,strong),
+  body .subject :is(*),
+  body .statbox :is(*) {color:#17263a !important}
+  body .card :is(.muted,.tiny,.footer,.hint,.description,.task small,.plan-item small),
+  body .welcome .muted {color:#35465d !important}
+  body .card a:not(.btn),body .card a:not(.btn) * {color:#174f9b !important}
+  body .card button.primary,body .card .btn.primary {color:#fff !important}
+  body .card input,body .card select,body .card textarea {
+    color:#17263a !important;-webkit-text-fill-color:#17263a !important;background:#fff !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -465,7 +507,7 @@ function renderProgramSummary(){const cfg=programDetails[data.academicTrack],tar
 const defaultTasks=[["Anglais","30–45 min : grammaire, vocabulaire ou expression"],["Mathématiques","45 min : exercices et correction"],["Management","30 min : notions et application"],["Économie-droit","30 min : mécanismes et raisonnement"],["Révisions","20 min : rappel actif des notions précédentes"]];
 let data=load();
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudPendingRemote=null,cloudSaveTimer=null;
-data.plans=data.plans||[];data.sessions=data.sessions||[];data.errors=data.errors||[];data.grades=(data.grades||[]).map(g=>({...g,coef:Number(g.coef)||1,scale:Number(g.scale)||20}));data.grades=[];localStorage.setItem("ectPerformance",JSON.stringify(data));if(data.taskCheckFixVersion!==1){data.checked=[];data.taskCheckFixVersion=1;localStorage.setItem("ectPerformance",JSON.stringify(data));const taskOwner=localStorage.getItem("ectLocalOwner");if(taskOwner)localStorage.setItem("ectPerformance:"+taskOwner,JSON.stringify(data));}const initialOwner=localStorage.getItem("ectLocalOwner");if(initialOwner)localStorage.setItem("ectPerformance:"+initialOwner,JSON.stringify(data));
+data.plans=data.plans||[];data.sessions=data.sessions||[];data.errors=data.errors||[];data.grades=(data.grades||[]).map(g=>({...g,coef:Number(g.coef)||1,scale:Number(g.scale)||20}));data.grades=[];localStorage.setItem("ectPerformance",JSON.stringify(data));if(data.taskCheckFixVersion!==2){data.checked=[];data.taskCheckFixVersion=2;localStorage.setItem("ectPerformance",JSON.stringify(data));const taskOwner=localStorage.getItem("ectLocalOwner");if(taskOwner)localStorage.setItem("ectPerformance:"+taskOwner,JSON.stringify(data));}const initialOwner=localStorage.getItem("ectLocalOwner");if(initialOwner)localStorage.setItem("ectPerformance:"+initialOwner,JSON.stringify(data));
 function load(){try{return JSON.parse(localStorage.getItem("ectPerformance")||"{}")}catch{return {}}}
 function save(){const snapshot=JSON.stringify(data);localStorage.setItem("ectPerformance",snapshot);const owner=localStorage.getItem("ectLocalOwner");if(owner)localStorage.setItem("ectPerformance:"+owner,snapshot);const modifiedAt=String(Date.now());localStorage.setItem("ectLocalModifiedAt",modifiedAt);const ownerForSync=localStorage.getItem("ectLocalOwner");if(ownerForSync)localStorage.setItem("ectLocalModifiedAt:"+ownerForSync,modifiedAt);if(cloudUser&&cloudReady){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(pushCloudData,700)}}
 function localToday(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -607,11 +649,13 @@ async function pushCloudData(){
       cloudPushAgain=false;
       const snapshot=JSON.stringify(data);
       cloudStatus("Envoi automatique des modifications…");
-      const {error}=await cloudClient.from("user_data").upsert({user_id:cloudUser.id,payload:JSON.parse(snapshot),updated_at:new Date().toISOString()},{onConflict:"user_id"});
+      const pushedAt=new Date().toISOString();
+      const {error}=await cloudClient.from("user_data").upsert({user_id:cloudUser.id,payload:JSON.parse(snapshot),updated_at:pushedAt},{onConflict:"user_id"});
       if(error){cloudStatus("Synchronisation en attente : "+error.message);break}
       const savedAt=Date.now();
       persistCloudSnapshot();
       localStorage.setItem("ectCloudLastSync",String(savedAt));
+      localStorage.setItem("ectCloudLastPushedRemoteAt",String(Date.parse(pushedAt)));
       cloudStatus("Tout est synchronisé · "+new Date(savedAt).toLocaleTimeString("fr-FR"));
       if(JSON.stringify(data)!==snapshot)cloudPushAgain=true;
     }while(cloudPushAgain&&cloudUser&&cloudReady);
@@ -619,16 +663,22 @@ async function pushCloudData(){
 }
 async function applyRemoteCloudPayload(remotePayload,remoteUpdatedAt){
   if(!cloudUser||!cloudReady||!remotePayload)return;
+  const remoteStamp=Date.parse(remoteUpdatedAt||"")||0;
+  const lastPushedRemoteAt=Number(localStorage.getItem("ectCloudLastPushedRemoteAt")||0);
+  const lastAppliedRemoteAt=Number(localStorage.getItem("ectCloudLastAppliedRemoteAt")||0);
+  if(remoteStamp && remoteStamp<=Math.max(lastPushedRemoteAt,lastAppliedRemoteAt))return;
   const before=JSON.stringify(data);
   const cleanRemotePayload={...remotePayload,grades:[]};
-  if(cleanRemotePayload.taskCheckFixVersion!==1){cleanRemotePayload.checked=[];cleanRemotePayload.taskCheckFixVersion=1;}
+  if(cleanRemotePayload.taskCheckFixVersion!==2){cleanRemotePayload.checked=[];cleanRemotePayload.taskCheckFixVersion=2;}
   data.grades=[];
   const localModified=Number(localStorage.getItem("ectLocalModifiedAt:"+cloudUser.id)||localStorage.getItem("ectLocalModifiedAt")||0);
   const lastSync=Number(localStorage.getItem("ectCloudLastSync")||0);
   const localHasPendingChanges=localModified>lastSync;
   data=mergeCloudData(data,cleanRemotePayload,localHasPendingChanges?"local":"remote");
   data.grades=[];
+  if(data.day!==today()){data.day=today();data.checked=[];}
   persistCloudSnapshot();
+  if(remoteStamp)localStorage.setItem("ectCloudLastAppliedRemoteAt",String(remoteStamp));
   const after=JSON.stringify(data);
   if(after!==before)refreshAppViews();
   if(after!==JSON.stringify(cleanRemotePayload)){
