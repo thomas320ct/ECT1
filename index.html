@@ -775,7 +775,7 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 <div id="newsStatus" class="feedback hidden" role="status" aria-live="polite"></div>
 <div id="newsList"></div>
 </div></div></section>
-<section id="planning" class="page hidden"><div class="grid"><div class="card span6"><h2>Ajouter une tâche</h2><label>Matière</label><select id="planSubject"><option>Anglais</option><option>Mathématiques</option><option>Management</option><option>Économie-droit</option><option>Culture générale</option><option>Espagnol</option></select><label>Travail à faire</label><textarea id="planTitle" placeholder="Ex. Refaire les exercices sur les suites"></textarea><div class="row"><div><label>Échéance</label><input id="planDate" type="date"></div><div><label>Horaire (facultatif)</label><input id="planTime" type="time"></div></div><label>Durée estimée (min)</label><input id="planDuration" type="number" min="5" max="600" value="45"><label>Priorité</label><select id="planPriority"><option value="1">Normale</option><option value="2">Importante</option><option value="3">Urgente</option></select><button class="btn primary" id="addPlan">Ajouter au planning</button></div><div class="card span6"><h2>À faire</h2><div id="planList"></div></div><div class="card span12"><h2>Charge des 7 prochains jours</h2><div id="weekLoad"></div></div></div></section>
+<section id="planning" class="page hidden"><div class="grid"><div class="card span6"><h2>Ajouter une tâche</h2><label>Matière</label><select id="planSubject"><option>Anglais</option><option>Mathématiques</option><option>Management</option><option>Économie-droit</option><option>Culture générale</option><option>Espagnol</option><option>Autres</option></select><label>Travail à faire</label><textarea id="planTitle" placeholder="Ex. Refaire les exercices sur les suites"></textarea><div class="row"><div><label>Échéance</label><input id="planDate" type="date"></div><div><label>Horaire (facultatif)</label><input id="planTime" type="time"></div></div><label>Durée estimée (min)</label><input id="planDuration" type="number" min="5" max="600" value="45"><label>Priorité</label><select id="planPriority"><option value="1">Normale</option><option value="2">Importante</option><option value="3">Urgente</option></select><button class="btn primary" id="addPlan">Ajouter au planning</button></div><div class="card span6"><h2>À faire</h2><div class="feedback" id="planPushPanel"><p id="planPushStatus" aria-live="polite">Active les rappels pour recevoir une notification à l’heure des tâches planifiées.</p><button class="btn primary" id="enablePlanNotifications" type="button">Activer les notifications</button></div><div id="planList"></div></div><div class="card span12"><h2>Charge des 7 prochains jours</h2><div id="weekLoad"></div></div></div></section>
 <section id="errors" class="page hidden"><div class="grid"><div class="card span6"><h2>Ajouter une erreur</h2><label>Matière</label><select id="errorSubject"><option>Anglais</option><option>Mathématiques</option><option>Management</option><option>Économie-droit</option><option>Culture générale</option><option>Espagnol</option></select><label>Notion / exercice</label><input id="errorTopic" placeholder="Notion concernée"><label>Mon erreur</label><textarea id="errorWhat" placeholder="Ce que j’ai fait de faux ou oublié"></textarea><label>Pourquoi ?</label><textarea id="errorWhy" placeholder="Cause de l’erreur"></textarea><label>La bonne méthode à retenir</label><textarea id="errorFix" placeholder="Ce que je dois faire la prochaine fois"></textarea><button class="btn primary" id="addError">Enregistrer l’erreur</button></div><div class="card span6"><h2>Erreurs à retravailler</h2><div id="errorList"></div></div></div></section>
 <section id="work" class="page hidden">
 <div class="grid"><div class="card span6"><h2>Préparer une séance</h2>
@@ -914,12 +914,105 @@ renderTasks();renderSubjects();renderCards();renderTimer();renderStats();renderP
 /* Supabase : clé publishable uniquement, jamais de clé secrète. */
 const SUPABASE_URL="https://crrwqskoraqxqwexjsic.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_V_af6leK5R0SgW23BAEkQQ_p6hRZ_j_";
+const PUSH_VAPID_PUBLIC_KEY="BMsrYCSMZTWGwEBwttwUsRINUQkKiVllysvUJdCLSREQ8H1B2fWFBNS_NGimZJInjVE1ho2DH3cfQDCHaF_Z0qU";
+
+function setPlanPushStatus(message){
+  const status=$("#planPushStatus");
+  if(status)status.textContent=message;
+}
+function base64UrlToBytes(value){
+  const padding="=".repeat((4-value.length%4)%4);
+  const base64=(value+padding).replace(/-/g,"+").replace(/_/g,"/");
+  const raw=atob(base64);
+  return Uint8Array.from(raw,c=>c.charCodeAt(0));
+}
+async function updatePlanPushStatus(){
+  const button=$("#enablePlanNotifications");
+  if(!button)return;
+  if(!cloudUser){
+    setPlanPushStatus("Connecte-toi à ton compte pour activer les rappels sur tes appareils.");
+    button.textContent="Activer les notifications";
+    return;
+  }
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
+    setPlanPushStatus("Les notifications push ne sont pas prises en charge par ce navigateur.");
+    return;
+  }
+  if(Notification.permission==="denied"){
+    setPlanPushStatus("Les notifications sont bloquées dans les réglages de ton appareil. Autorise-les pour CPGE Performance.");
+    button.textContent="Notifications bloquées";
+    return;
+  }
+  try{
+    const registration=await navigator.serviceWorker.getRegistration("./");
+    const subscription=registration?await registration.pushManager.getSubscription():null;
+    setPlanPushStatus(subscription
+      ?"Notifications activées sur cet appareil. Les tâches avec une heure recevront un rappel."
+      :"Active les notifications pour recevoir un rappel à l’heure des tâches planifiées.");
+    button.textContent=subscription?"Actualiser l’activation":"Activer les notifications";
+  }catch(error){
+    setPlanPushStatus("Impossible de vérifier l’état des notifications pour le moment.");
+  }
+}
+async function enablePlanNotifications(){
+  const button=$("#enablePlanNotifications");
+  if(!cloudUser||!cloudClient){
+    setPlanPushStatus("Connecte-toi à ton compte dans Réglages avant d’activer les rappels.");
+    return;
+  }
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
+    setPlanPushStatus("Ce navigateur ne prend pas en charge les notifications push.");
+    return;
+  }
+  const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const isStandalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+  if(isIOS&&!isStandalone){
+    setPlanPushStatus("Sur iPhone, ajoute d’abord CPGE Performance à l’écran d’accueil, puis ouvre l’application depuis son icône pour activer les notifications.");
+    return;
+  }
+  if(button){button.disabled=true;button.textContent="Activation…"}
+  try{
+    const permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
+    if(permission!=="granted"){
+      setPlanPushStatus("Autorisation refusée. Tu peux l’activer dans les réglages de notifications de ton appareil.");
+      return;
+    }
+    const registration=await navigator.serviceWorker.ready;
+    let subscription=await registration.pushManager.getSubscription();
+    if(!subscription){
+      subscription=await registration.pushManager.subscribe({
+        userVisibleOnly:true,
+        applicationServerKey:base64UrlToBytes(PUSH_VAPID_PUBLIC_KEY)
+      });
+    }
+    const {data:sessionData}=await cloudClient.auth.getSession();
+    const session=sessionData?.session;
+    if(!session)throw new Error("Session expirée. Reconnecte-toi à ton compte.");
+    const result=await fetch(SUPABASE_URL+"/functions/v1/push-notifications",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":SUPABASE_PUBLISHABLE_KEY,
+        "Authorization":"Bearer "+session.access_token
+      },
+      body:JSON.stringify({action:"subscribe",subscription:subscription.toJSON()})
+    });
+    if(!result.ok)throw new Error("Le serveur n’a pas pu enregistrer cet appareil ("+result.status+").");
+    setPlanPushStatus("Notifications activées ! Les tâches du planning avec une heure déclencheront un rappel, même lorsque l’application est fermée.");
+    if(button)button.textContent="Notifications activées";
+  }catch(error){
+    setPlanPushStatus(error.message||"Activation impossible. Vérifie ta connexion puis réessaie.");
+  }finally{
+    if(button)button.disabled=false;
+  }
+}
+
 let cloudRealtimeChannel=null,cloudPushInFlight=false,cloudPushAgain=false,cloudPullInFlight=false;
 function cloudStatus(m){const e=$("#cloudStatus");if(!e)return;if(/Envoi automatique|Tout est synchronisé|Fusion automatique|Données en ligne chargées|Compte prêt|Synchronisation automatique (?:activée|active)|Synchronisation en ligne active/.test(m)){e.textContent="";return}e.textContent=m}
 function hasLocalWork(d){return ["plans","sessions","errors","grades","cards","debriefs","newsFavorites"].some(k=>Array.isArray(d[k])&&d[k].length)||!!(d.settings&&Object.keys(d.settings).length)||!!(d.checked&&d.checked.length)||!!d.academicTrack||!!d.lvb}
 function activateLocalAccount(userId){const owner=localStorage.getItem("ectLocalOwner");if(owner===userId){data.grades=[];const snapshot=JSON.stringify(data);localStorage.setItem("ectPerformance",snapshot);localStorage.setItem("ectPerformance:"+userId,snapshot);return}if(owner){const current=localStorage.getItem("ectPerformance");if(current)localStorage.setItem("ectPerformance:"+owner,current)}else if(hasLocalWork(data)){localStorage.setItem("ectPerformance:"+userId,JSON.stringify(data))}let saved=localStorage.getItem("ectPerformance:"+userId);try{data=saved?JSON.parse(saved):{}}catch(error){data={}}data.grades=[];localStorage.setItem("ectLocalOwner",userId);const snapshot=JSON.stringify(data);localStorage.setItem("ectPerformance",snapshot);localStorage.setItem("ectPerformance:"+userId,snapshot);refreshAppViews()}
 function refreshAppViews(){applyAcademicTrack();renderTasks();renderSubjects();renderCards();renderStats();renderPlans();renderErrors();renderProgramSummary();if(typeof renderNews==="function")renderNews()}
-function showCloudAccount(){$("#cloudSignedOut").classList.toggle("hidden",!!cloudUser);$("#cloudSignedIn").classList.toggle("hidden",!cloudUser);if(cloudUser)$("#cloudAccountEmail").textContent="Connecté : "+cloudUser.email}
+function showCloudAccount(){$("#cloudSignedOut").classList.toggle("hidden",!!cloudUser);$("#cloudSignedIn").classList.toggle("hidden",!cloudUser);if(cloudUser)$("#cloudAccountEmail").textContent="Connecté : "+cloudUser.email;if(typeof updatePlanPushStatus==="function")updatePlanPushStatus()}
 function mergeCloudData(localValue,remoteValue,prefer="local"){
   if(Array.isArray(localValue)&&Array.isArray(remoteValue)){
     const result=localValue.slice();
@@ -1050,7 +1143,7 @@ async function cloudAuth(mode){
   if(mode==="signup"&&!r.data.session){cloudStatus("Compte créé. Confirme ton adresse e-mail depuis ta boîte mail, puis connecte-toi.");return}
   if(r.data.user){cloudUser=r.data.user;showCloudAccount();await pullCloudData();await syncAcademicTrackFromAuth();startRealtimeSync()}
 }
-$("#cloudLogin").onclick=()=>cloudAuth("login");$("#cloudSignup").onclick=()=>cloudAuth("signup");
+$("#cloudLogin").onclick=()=>cloudAuth("login");$("#cloudSignup").onclick=()=>cloudAuth("signup");$("#enablePlanNotifications").onclick=enablePlanNotifications;
 $("#saveAcademicTrack").onclick=async()=>{
   const track=$("#profileTrack").value,lvb=$("#profileLvb").value;
   if(!programDetails[track]){$("#profileTrackStatus").textContent="Choisis une classe avant d'enregistrer.";return}
