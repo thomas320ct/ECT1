@@ -1385,7 +1385,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
       if(choice?.outcome==="accepted"){hide();sessionStorage.setItem("installGuideDismissed","1")}
       else updateGuide();
     }else{
-      steps.hidden=false;
+      steps.hidden=!steps.hidden;
     }
   });
   close.addEventListener("click",()=>{hide();sessionStorage.setItem("installGuideDismissed","1")});
