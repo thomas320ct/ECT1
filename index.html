@@ -1963,7 +1963,6 @@ function renderQuizletLibrary(){
  document.querySelectorAll("[data-quizlet-common-open]").forEach(b=>b.onclick=()=>{data.quizletActiveSetId=b.dataset.quizletCommonOpen;save();showQuizletSet(data.quizletActiveSetId)});
  document.querySelectorAll("[data-quizlet-open]").forEach(b=>b.onclick=()=>{data.quizletActiveSetId=b.dataset.quizletOpen;save();showQuizletSet(data.quizletActiveSetId)});
  document.querySelectorAll("[data-quizlet-delete]").forEach(b=>b.onclick=()=>{const id=b.dataset.quizletDelete;data.quizletSets=(data.quizletSets||[]).filter(s=>String(s.id)!==String(id));if(String(data.quizletActiveSetId)===String(id))delete data.quizletActiveSetId;save();renderQuizletLibrary();renderSubjects();renderStats()});
- if(data.quizletActiveSetId&&[...commonQuizletSets,...sets].some(s=>String(s.id)===String(data.quizletActiveSetId)))showQuizletSet(data.quizletActiveSetId);else if($("#quizletPlayerWrap"))$("#quizletPlayerWrap").hidden=true;
 }
 function showQuizletSet(id){
  const set=[...commonQuizletSets,...(data.quizletSets||[])].find(s=>String(s.id)===String(id)),wrap=$("#quizletPlayerWrap"),player=$("#quizletPlayer");
