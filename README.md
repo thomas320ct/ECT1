@@ -35,3 +35,12 @@ Configuration requise une seule fois :
 3. Déployer la version GitHub Pages et tester la création de compte, la confirmation e-mail, la connexion et la synchronisation sur un second appareil.
 
 Le SDK Supabase est chargé depuis jsDelivr ; la première connexion nécessite Internet. Sans réseau, les fonctionnalités locales restent disponibles.
+
+
+## Version 2.7 — Coach pédagogique
+
+- Diagnostic à partir des notes, séances, cartes et erreurs enregistrées.
+- Priorisation automatique de la matière la plus fragile parmi les matières notées.
+- QCM d'entraînement et corrections expliquées pour les questions intégrées.
+- Dialogue local fondé sur les données personnelles de l'application.
+- Cette version n'intègre pas encore un modèle génératif ChatGPT : une API de modèle externe nécessite une configuration sécurisée et peut entraîner des frais distincts de l'abonnement ChatGPT. Aucun service payant n'est activé.
