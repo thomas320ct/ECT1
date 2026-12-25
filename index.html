@@ -1493,6 +1493,8 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 #planningDayTasks .plan-item{margin-bottom:7px}
 @media(max-width:420px){.planning-day-picker{gap:4px}.planning-day-button{padding:7px 1px}.planning-day-button span,.planning-day-button small{font-size:8px}.planning-day-button strong{font-size:15px}}
 
+
+.phone-calendar-export{margin:12px 0 16px;padding:13px;border:1px solid var(--line);border-radius:14px;background:rgba(238,244,253,.65)}.phone-calendar-export .btn{width:100%;white-space:normal}.phone-calendar-export p{margin:8px 0 0}.planning-calendar-head{flex-wrap:wrap;gap:10px}@media(max-width:700px){.phone-calendar-export{padding:11px}.phone-calendar-export .btn{font-size:12px;line-height:1.35}}
 </style>
 </head>
 <body>
@@ -1559,7 +1561,7 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 <div id="newsStatus" class="feedback hidden" role="status" aria-live="polite"></div>
 <div id="newsList"></div>
 </div></div></section>
-<section id="planning" class="page hidden"><div class="grid"><div class="card span6"><h2>Ajouter une tâche</h2><label>Matière</label><select id="planSubject"><option>Anglais</option><option>Mathématiques</option><option>Management</option><option>Économie-droit</option><option>Culture générale</option><option>Espagnol</option><option>Autres</option></select><label>Travail à faire</label><textarea id="planTitle" placeholder="Ex. Refaire les exercices sur les suites"></textarea><div class="row plan-date-time-row"><div><label>Échéance</label><input id="planDate" type="date"></div><div><label>Horaire (facultatif)</label><input id="planTime" type="time"></div></div><label>Durée estimée (min)</label><input id="planDuration" type="number" min="5" max="600" value="45"><label>Priorité</label><select id="planPriority"><option value="1">Normale</option><option value="2">Importante</option><option value="3">Urgente</option></select><button class="btn primary" id="addPlan">Ajouter au planning</button></div><div class="card span6"><h2>À faire</h2><div id="planList"></div></div><div class="card span12"><div class="planning-day-head"><button class="btn" id="planningDayPrev" type="button" aria-label="Semaine précédente">‹</button><strong id="planningDayWeekLabel"></strong><button class="btn" id="planningDayNext" type="button" aria-label="Semaine suivante">›</button></div><div class="planning-day-picker" id="planningDayPicker" aria-label="Choisir un jour du planning"></div><h2 id="planningSelectedDayTitle">Tâches du jour</h2><div id="planningDayTasks"><p class="muted">Sélectionne un jour pour afficher ses tâches.</p></div></div><div class="card span12"><details class="week-load-details"><summary>Charge des 7 prochains jours</summary><div id="weekLoad"></div></details></div><div class="card span12"><div class="planning-calendar"><div class="planning-calendar-head"><h2>Calendrier des tâches programmées</h2><div class="planning-calendar-nav"><button class="btn" type="button" id="calendarPrev" aria-label="Mois précédent">‹</button><strong id="calendarMonthLabel"></strong><button class="btn" type="button" id="calendarNext" aria-label="Mois suivant">›</button></div></div><p class="muted tiny" id="calendarTaskCount">Les tâches avec un horaire apparaîtront ici.</p><div class="planning-calendar-scroll" tabindex="0" aria-label="Calendrier hebdomadaire, faire défiler horizontalement pour voir les jours"><div id="planningCalendar" class="planning-calendar-grid" aria-live="polite"></div></div></div></div></div></section>
+<section id="planning" class="page hidden"><div class="grid"><div class="card span6"><h2>Ajouter une tâche</h2><label>Matière</label><select id="planSubject"><option>Anglais</option><option>Mathématiques</option><option>Management</option><option>Économie-droit</option><option>Culture générale</option><option>Espagnol</option><option>Autres</option></select><label>Travail à faire</label><textarea id="planTitle" placeholder="Ex. Refaire les exercices sur les suites"></textarea><div class="row plan-date-time-row"><div><label>Échéance</label><input id="planDate" type="date"></div><div><label>Horaire (facultatif)</label><input id="planTime" type="time"></div></div><label>Durée estimée (min)</label><input id="planDuration" type="number" min="5" max="600" value="45"><label>Priorité</label><select id="planPriority"><option value="1">Normale</option><option value="2">Importante</option><option value="3">Urgente</option></select><button class="btn primary" id="addPlan">Ajouter au planning</button></div><div class="card span6"><h2>À faire</h2><div id="planList"></div></div><div class="card span12"><div class="planning-day-head"><button class="btn" id="planningDayPrev" type="button" aria-label="Semaine précédente">‹</button><strong id="planningDayWeekLabel"></strong><button class="btn" id="planningDayNext" type="button" aria-label="Semaine suivante">›</button></div><div class="planning-day-picker" id="planningDayPicker" aria-label="Choisir un jour du planning"></div><h2 id="planningSelectedDayTitle">Tâches du jour</h2><div id="planningDayTasks"><p class="muted">Sélectionne un jour pour afficher ses tâches.</p></div></div><div class="card span12"><details class="week-load-details"><summary>Charge des 7 prochains jours</summary><div id="weekLoad"></div></details></div><div class="card span12"><div class="planning-calendar"><div class="planning-calendar-head"><h2>Calendrier des tâches programmées</h2><div class="planning-calendar-nav"><button class="btn" type="button" id="calendarPrev" aria-label="Semaine précédente">‹</button><strong id="calendarMonthLabel"></strong><button class="btn" type="button" id="calendarNext" aria-label="Semaine suivante">›</button></div></div><p class="muted tiny" id="calendarTaskCount">Les tâches avec un horaire apparaîtront ici.</p><div class="phone-calendar-export"><button class="btn primary" type="button" id="exportPhoneCalendar">Exporter vers le calendrier du téléphone</button><p class="muted tiny">Crée un fichier compatible Apple Calendrier et Google Agenda. Après chaque modification de ton planning, refais un export pour actualiser les événements.</p><p class="muted tiny" id="exportCalendarStatus" role="status" aria-live="polite"></p></div><div class="planning-calendar-scroll" tabindex="0" aria-label="Calendrier hebdomadaire, faire défiler horizontalement pour voir les jours"><div id="planningCalendar" class="planning-calendar-grid" aria-live="polite"></div></div></div></div></div></section>
 <section id="errors" class="page hidden"><div class="grid"><div class="card span6"><h2>Ajouter une erreur</h2><label>Matière</label><select id="errorSubject"><option>Anglais</option><option>Mathématiques</option><option>Management</option><option>Économie-droit</option><option>Culture générale</option><option>Espagnol</option></select><label>Notion / exercice</label><input id="errorTopic" placeholder="Notion concernée"><label>Mon erreur</label><textarea id="errorWhat" placeholder="Ce que j’ai fait de faux ou oublié"></textarea><label>Pourquoi ?</label><textarea id="errorWhy" placeholder="Cause de l’erreur"></textarea><label>La bonne méthode à retenir</label><textarea id="errorFix" placeholder="Ce que je dois faire la prochaine fois"></textarea><button class="btn primary" id="addError">Enregistrer l’erreur</button></div><div class="card span6"><h2>Erreurs à retravailler</h2><div id="errorList"></div></div></div></section>
 <section id="work" class="page hidden">
 <div class="grid"><div class="card span6"><h2>Préparer une séance</h2>
@@ -1799,6 +1801,52 @@ function renderPlanningCalendar(){
  if(prev)prev.onclick=()=>{planningCalendarWeekStart=new Date(start);planningCalendarWeekStart.setDate(start.getDate()-7);renderPlanningCalendar()};
  if(next)next.onclick=()=>{planningCalendarWeekStart=new Date(start);planningCalendarWeekStart.setDate(start.getDate()+7);renderPlanningCalendar()};
 }
+
+function icsEscape(value){
+ return String(value??"").replace(/\\/g,"\\\\").replace(/\r\n|\n|\r/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;");
+}
+function icsDate(date){
+ return String(date||"").slice(0,10).split("-").join("");
+}
+function icsDateTime(date,time){
+ const parts=String(time||"").split(":").map(Number);
+ const hour=parts[0],minute=parts[1];
+ return icsDate(date)+"T"+String(hour).padStart(2,"0")+String(minute).padStart(2,"0")+"00";
+}
+function exportPhoneCalendar(){
+ const status=$("#exportCalendarStatus");
+ const plans=(data.plans||[]).filter(p=>/^\d{4}-\d{2}-\d{2}$/.test(String(p.date||"").slice(0,10)));
+ if(!plans.length){if(status)status.textContent="Aucune tâche avec une date à exporter.";return}
+ const now=new Date(),stamp=now.getUTCFullYear()+String(now.getUTCMonth()+1).padStart(2,"0")+String(now.getUTCDate()).padStart(2,"0")+"T"+String(now.getUTCHours()).padStart(2,"0")+String(now.getUTCMinutes()).padStart(2,"0")+String(now.getUTCSeconds()).padStart(2,"0")+"Z";
+ const events=plans.map(p=>{
+  const date=String(p.date).slice(0,10),title=(p.subject||"Autres")+" · "+(p.title||"Tâche");
+  const description=["Matière : "+(p.subject||"Autres"),"Durée estimée : "+(Number(p.duration)||45)+" min","Priorité : "+(({1:"Normale",2:"Importante",3:"Urgente"})[Number(p.priority)]||"Normale"),"Statut : "+(p.done?"Terminée":"À faire")].join("\n");
+  const uid=icsEscape(String(p.id||("task-"+date+"-"+title))+"@cpge-performance.fr");
+  let timing="";
+  if(p.time&&/^([01]\d|2[0-3]):[0-5]\d$/.test(String(p.time))){
+   const start=new Date(date+"T"+p.time+":00");
+   const end=new Date(start.getTime()+(Math.max(5,Number(p.duration)||45)*60000));
+   const local=x=>String(x.getFullYear())+String(x.getMonth()+1).padStart(2,"0")+String(x.getDate()).padStart(2,"0")+"T"+String(x.getHours()).padStart(2,"0")+String(x.getMinutes()).padStart(2,"0")+String(x.getSeconds()).padStart(2,"0");
+   timing="DTSTART:"+local(start)+"\r\nDTEND:"+local(end);
+  }else{
+   const next=new Date(date+"T12:00:00");next.setDate(next.getDate()+1);
+   timing="DTSTART;VALUE=DATE:"+icsDate(date)+"\r\nDTEND;VALUE=DATE:"+icsDate(next.getFullYear()+"-"+String(next.getMonth()+1).padStart(2,"0")+"-"+String(next.getDate()).padStart(2,"0"));
+  }
+  return ["BEGIN:VEVENT","UID:"+uid,"DTSTAMP:"+stamp,timing,"SUMMARY:"+icsEscape((p.done?"✓ ":"")+title),"DESCRIPTION:"+icsEscape(description),"STATUS:CONFIRMED","END:VEVENT"].join("\r\n");
+ }).join("\r\n");
+ const calendar=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//CPGE Performance//Planning//FR","CALSCALE:GREGORIAN","METHOD:PUBLISH",events,"END:VCALENDAR"].join("\r\n")+"\r\n";
+ const file=new File(["\uFEFF"+calendar],"cpge-perf-planning.ics",{type:"text/calendar;charset=utf-8"});
+ if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+  navigator.share({files:[file],title:"Planning CPGE Performance",text:"Ajoute ces tâches à ton calendrier."}).then(()=>{if(status)status.textContent="Fichier transmis au menu de partage. Choisis ton application Calendrier pour l’importer."}).catch(error=>{if(error?.name!=="AbortError"&&status)status.textContent="Partage indisponible. Essaie le téléchargement du fichier.";});
+ }else{
+  const url=URL.createObjectURL(file),link=document.createElement("a");
+  link.href=url;link.download=file.name;document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  if(status)status.textContent="Fichier .ics téléchargé. Ouvre-le puis choisis Calendrier ou Google Agenda pour importer les événements.";
+ }
+}
+$("#exportPhoneCalendar").addEventListener("click",exportPhoneCalendar);
+
 function renderErrors(){let es=(data.errors||[]).slice().reverse();$("#errorList").innerHTML=es.length?es.map(e=>`<div class="task"><span><strong>${escapeHtml(e.subject)} · ${escapeHtml(e.topic)}</strong><small>Erreur : ${escapeHtml(e.what)}<br>Cause : ${escapeHtml(e.why)}<br>À retenir : ${escapeHtml(e.fix)}</small></span><button class="btn" data-error-del="${e.id}">×</button></div>`).join(""):"<p class=muted>Aucune erreur enregistrée.</p>";document.querySelectorAll("[data-error-del]").forEach(b=>b.onclick=()=>{data.errors=data.errors.filter(e=>e.id!==+b.dataset.errorDel);save();renderErrors()})}
 $("#addPlan").onclick=()=>{let title=$("#planTitle").value.trim();if(!title){alert("Décris la tâche.");return}const newPlanId=Date.now();data.deletedPlanIds=(data.deletedPlanIds||[]).filter(id=>+id!==newPlanId);data.plans.push({id:newPlanId,subject:$("#planSubject").value,title,date:$("#planDate").value||today(),time:$("#planTime").value||"",duration:Number($("#planDuration").value)||45,priority:Number($("#planPriority").value),done:false});save();$("#planTitle").value="";$("#planTime").value="";renderPlans()};
 $("#addError").onclick=()=>{let topic=$("#errorTopic").value.trim(),what=$("#errorWhat").value.trim(),fix=$("#errorFix").value.trim();if(!topic||!what||!fix){alert("Renseigne la notion, ton erreur et la bonne méthode.");return}data.errors.push({id:Date.now(),subject:$("#errorSubject").value,topic,what,why:$("#errorWhy").value.trim(),fix,date:today()});save();$("#errorTopic").value=$("#errorWhat").value=$("#errorWhy").value=$("#errorFix").value="";renderErrors()};
