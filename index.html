@@ -475,6 +475,37 @@ a.btn.primary,a.btn.primary :is(span,strong,small,b,i) {
   }
 }
 
+
+
+/* Contraste ciblé des surfaces bleues : blanc franc sur bleu, en toutes circonstances */
+header, header * { color:#ffffff !important; -webkit-text-fill-color:#ffffff !important; }
+header .tag, header .app-version span, header .app-version small { color:#e4edff !important; -webkit-text-fill-color:#e4edff !important; }
+nav button.active, nav button.active *,
+body .btn.primary, body .btn.primary *,
+body button.primary, body button.primary *,
+body a.btn.primary, body a.btn.primary * {
+  color:#ffffff !important;
+  -webkit-text-fill-color:#ffffff !important;
+  text-shadow:0 1px 1px rgba(0,20,55,.18);
+}
+nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
+  background:linear-gradient(135deg,#174a9e 0%,#123b82 100%) !important;
+  border-color:#123b82 !important;
+}
+/* Le panneau actualités devient bleu nuit en thème sombre : son texte doit rester clair. */
+@media(prefers-color-scheme:dark){
+  #homeNewsCard, #homeNewsCard *,
+  .coach-hero, .coach-hero * {
+    color:#f4f7ff !important;
+    -webkit-text-fill-color:#f4f7ff !important;
+  }
+  #homeNewsCard .muted, #homeNewsCard small,
+  .coach-hero .muted, .coach-hero small {
+    color:#d5e2f5 !important;
+    -webkit-text-fill-color:#d5e2f5 !important;
+  }
+}
+
 </style>
 </head>
 <body>
