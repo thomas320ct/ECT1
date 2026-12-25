@@ -1279,6 +1279,47 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
   background:#fff!important;
 }
 
+
+/* Surfaces colorées dédiées aux titres et au sélecteur d'apparence */
+:root[data-theme] #home #goalQuizCard{
+  background:linear-gradient(135deg,var(--theme-dark),var(--theme-deep))!important;
+  border:1px solid var(--theme-mid)!important;
+  color:#fff!important;
+}
+:root[data-theme] #home #goalQuizCard>h2{
+  display:block;
+  width:fit-content;
+  max-width:100%;
+  padding:9px 13px;
+  margin:0 0 12px;
+  border-radius:11px;
+  background:var(--theme-mid)!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+:root[data-theme] #home #goalQuizCard>p{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+:root[data-theme] #settingsPanel-account #appearanceSettingsCard{
+  background:linear-gradient(135deg,var(--theme-dark),var(--theme-deep))!important;
+  border:1px solid var(--theme-mid)!important;
+}
+:root[data-theme] #settingsPanel-account #appearanceSettingsCard>p,
+:root[data-theme] #settingsPanel-account #appearanceSettingsCard>label{
+  display:block;
+  padding:9px 11px;
+  border-radius:10px;
+  background:color-mix(in srgb,var(--theme-mid) 42%,var(--theme-deep))!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+:root[data-theme] #settingsPanel-account #appearanceSettingsCard>select{
+  background:linear-gradient(135deg,var(--theme-light),var(--theme-soft))!important;
+  border:1px solid var(--theme-mid)!important;
+  color:var(--ink,#14243d)!important;
+}
+
 </style>
 </head>
 <body>
