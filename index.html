@@ -1346,11 +1346,25 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
   background:linear-gradient(135deg,var(--theme-mid),var(--theme-dark))!important;
 }
 :root[data-theme] #settingsPanel-account #appearanceSettingsCard>.theme-swatches .theme-swatch{
+  appearance:none;
+  -webkit-appearance:none;
+  display:block;
   flex:0 0 27px;
   width:27px;
   height:27px;
+  min-width:27px;
+  padding:0!important;
+  margin:0;
   border:2px solid #fff!important;
+  border-radius:50%;
+  cursor:pointer;
   box-shadow:0 0 0 2px rgba(255,255,255,.72),0 2px 6px rgba(0,0,0,.18)!important;
+}
+:root[data-theme] #settingsPanel-account #appearanceSettingsCard>.theme-swatches .theme-swatch.selected,
+:root[data-theme] #settingsPanel-account #appearanceSettingsCard>.theme-swatches .theme-swatch:focus-visible{
+  outline:3px solid var(--theme-light)!important;
+  outline-offset:3px;
+  transform:scale(1.12);
 }
 :root[data-theme] #settingsPanel-account #appearanceSettingsCard>.theme-swatches .theme-swatch.blue{background:#356fe0!important}
 :root[data-theme] #settingsPanel-account #appearanceSettingsCard>.theme-swatches .theme-swatch.violet{background:#7954c8!important}
@@ -1501,7 +1515,7 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 </div>
 </details>
 <div class="settings-panel hidden" id="settingsPanel-account">
-<div class="card" id="appearanceSettingsCard"><h2>🎨 Apparence de l’application</h2><p class="muted tiny">Choisis la couleur principale de CPGE Performance. Ton choix est conservé sur cet appareil et synchronisé avec ton compte si tu es connecté.</p><label for="colorThemeSelect">Palette de couleurs</label><select id="colorThemeSelect"><option value="blue">Bleu classique</option><option value="violet">Violet</option><option value="green">Vert</option><option value="burgundy">Bordeaux</option><option value="orange">Orange</option></select><div class="theme-swatches" aria-hidden="true"><span class="theme-swatch blue"></span><span class="theme-swatch violet"></span><span class="theme-swatch green"></span><span class="theme-swatch burgundy"></span><span class="theme-swatch orange"></span></div><p class="muted tiny" id="colorThemeStatus" role="status">La couleur est appliquée immédiatement.</p></div>
+<div class="card" id="appearanceSettingsCard"><h2>🎨 Apparence de l’application</h2><p class="muted tiny">Choisis la couleur principale de CPGE Performance. Ton choix est conservé sur cet appareil et synchronisé avec ton compte si tu es connecté.</p><label for="colorThemeSelect">Palette de couleurs</label><select id="colorThemeSelect"><option value="blue">Bleu classique</option><option value="violet">Violet</option><option value="green">Vert</option><option value="burgundy">Bordeaux</option><option value="orange">Orange</option></select><div class="theme-swatches" aria-label="Choisir une couleur"><button type="button" class="theme-swatch blue" data-theme-choice="blue" aria-label="Bleu classique" title="Bleu classique"></button><button type="button" class="theme-swatch violet" data-theme-choice="violet" aria-label="Violet" title="Violet"></button><button type="button" class="theme-swatch green" data-theme-choice="green" aria-label="Vert" title="Vert"></button><button type="button" class="theme-swatch burgundy" data-theme-choice="burgundy" aria-label="Bordeaux" title="Bordeaux"></button><button type="button" class="theme-swatch orange" data-theme-choice="orange" aria-label="Orange" title="Orange"></button></div><p class="muted tiny" id="colorThemeStatus" role="status">La couleur est appliquée immédiatement.</p></div>
 <div class="card"><h2>👤 Compte et synchronisation</h2><p class="muted tiny">Tes modifications sont synchronisées automatiquement entre tes appareils lorsque tu es connecté et que tu disposes d’une connexion Internet.</p><div id="accountSyncHome"></div><div id="accountSyncSettings"><div id="cloudSignedOut"><label>Adresse e-mail</label><input id="cloudEmail" type="email" autocomplete="email" placeholder="toi@exemple.fr"><label for="cloudPassword">Mot de passe</label><div class="password-field"><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Au moins 8 caractères"><button type="button" class="password-toggle" data-toggle-password="cloudPassword" aria-label="Afficher le mot de passe" aria-pressed="false">Afficher</button></div><label>Classe (obligatoire pour créer un compte)</label><select id="cloudTrack"><option value="">Choisir ma classe</option><option value="ECT1">ECT1</option><option value="ECT2">ECT2</option><option value="ECG1">ECG1</option><option value="ECG2">ECG2</option></select><label>Langue vivante B (obligatoire)</label><select id="cloudLvb"><option value="">Choisir ma LVB</option><option value="es">Espagnol</option><option value="de">Allemand</option><option value="ar">Arabe</option><option value="zh">Chinois</option></select><div class="row" style="margin-top:10px"><button class="btn primary" id="cloudLogin" type="button">Se connecter</button><button class="btn" id="cloudSignup" type="button">Créer un compte</button></div><button type="button" class="auth-forgot-link" id="cloudForgotPassword">Mot de passe oublié ?</button></div><div id="cloudSignedIn" class="hidden"><p id="cloudAccountEmail" class="tiny"></p><button class="btn" id="cloudLogout" type="button">Se déconnecter</button></div><p id="cloudStatus" class="muted tiny" role="status" aria-live="polite">Non connecté. La sauvegarde locale continue de fonctionner.</p></div></div>
 <div class="card"><h2>💾 Sauvegarde et données</h2><p class="muted tiny">Tu peux exporter une copie de tes données ou restaurer une sauvegarde précédente.</p><button class="btn" id="exportData">Exporter mes données</button><label for="importData">Importer une sauvegarde JSON</label><input type="file" id="importData" accept=".json,application/json"><button class="btn" id="clearData">Effacer toutes mes données</button></div>
 </div>
@@ -1569,6 +1583,7 @@ function applyColorTheme(theme, persist=false){
  const selected=availableColorThemes.includes(theme)?theme:"blue";
  document.documentElement.dataset.theme=selected;
  const picker=$("#colorThemeSelect");if(picker&&picker.value!==selected)picker.value=selected;
+ document.querySelectorAll("[data-theme-choice]").forEach(button=>{const active=button.dataset.themeChoice===selected;button.setAttribute("aria-pressed",String(active));button.classList.toggle("selected",active)});
  if(persist){data.colorTheme=selected;save();const status=$("#colorThemeStatus");if(status)status.textContent="Palette enregistrée et appliquée."}
 }
 function localToday(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -1668,7 +1683,7 @@ $("#saveSettings").onclick=()=>{data.settings={...(data.settings||{}),priority:$
 function activateSettingsTab(name){const valid=["goals","reminders","school","account","updates"];if(!valid.includes(name))name="goals";document.querySelectorAll(".settings-tab").forEach(b=>b.classList.toggle("active",b.dataset.settingsTab===name));document.querySelectorAll(".settings-panel").forEach(p=>p.classList.toggle("hidden",p.id!=="settingsPanel-"+name));}
 document.querySelectorAll(".settings-tab").forEach(b=>b.addEventListener("click",()=>activateSettingsTab(b.dataset.settingsTab)));
 activateSettingsTab("school");
-const colorThemePicker=$("#colorThemeSelect");if(colorThemePicker){colorThemePicker.value=availableColorThemes.includes(data.colorTheme)?data.colorTheme:"blue";colorThemePicker.addEventListener("change",()=>applyColorTheme(colorThemePicker.value,true))}
+const colorThemePicker=$("#colorThemeSelect");if(colorThemePicker){colorThemePicker.value=availableColorThemes.includes(data.colorTheme)?data.colorTheme:"blue";colorThemePicker.addEventListener("change",()=>applyColorTheme(colorThemePicker.value,true))}document.querySelectorAll("[data-theme-choice]").forEach(button=>button.addEventListener("click",()=>applyColorTheme(button.dataset.themeChoice,true)));
 
 
 const schoolNames=["HEC Paris","ESSEC","ESCP","EDHEC","emlyon","SKEMA","Audencia","Grenoble EM (GEM)","NEOMA","KEDGE"];
