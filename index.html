@@ -862,28 +862,28 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 <div class="settings-panel hidden" id="settingsPanel-school">
 <div class="card"><h2>🎓 Mon parcours scolaire</h2><p class="muted tiny">Ces informations adaptent les matières proposées, les exercices et la langue de la 5e actualité quotidienne.</p><label for="profileTrack">Ma classe</label><select id="profileTrack"><option value="">Choisir ma classe</option><option value="ECT1">ECT1</option><option value="ECT2">ECT2</option><option value="ECG1">ECG1</option><option value="ECG2">ECG2</option></select><label for="profileLvb">Ma langue vivante B (LVB)</label><select id="profileLvb"><option value="">Choisir ma LVB</option><option value="es">Espagnol</option><option value="de">Allemand</option><option value="ar">Arabe</option><option value="zh">Chinois</option></select><div id="ecgOptionWrap" class="hidden"><label for="profileEcgOption">Mon option en ECG</label><select id="profileEcgOption"><option value="ESH">ESH (Économie, sociologie et histoire)</option><option value="HGG">HGG (Histoire, géographie et géopolitique)</option></select><p class="muted tiny">Cette option adapte les matières, les objectifs quotidiens et les contenus d’entraînement.</p></div><button class="btn primary" id="saveAcademicTrack" type="button">Enregistrer mon profil</button><p id="profileTrackStatus" class="muted tiny" role="status"></p><div id="programSummary" class="feedback"></div></div>
 <div class="card" id="schoolPlannerCard">
-<h2>🎯 Estimation des écoles et critères de choix</h2>
-<p class="muted tiny">Deux outils complémentaires : estime ton niveau d’admissibilité à partir de tes résultats et compare les écoles selon tes propres priorités. Les estimations restent indicatives : elles ne remplacent ni les barres BCE/SIGEM officielles ni les résultats réels des concours.</p>
+<h2>🎯 Mon profil et mes écoles</h2>
+<p class="muted tiny">Renseigne tes résultats dans les matières de ta filière, puis classe les écoles selon tes préférences. Tes choix sont sauvegardés automatiquement.</p>
 <div class="feedback" style="margin:12px 0">
-<strong>1. Mon niveau actuel</strong>
-<div class="row"><div><label for="schoolAvg">Moyenne générale (/20)</label><input id="schoolAvg" type="number" min="0" max="20" step="0.01" placeholder="Ex. 11,3"></div><div><label for="schoolMath">Mathématiques (/20)</label><input id="schoolMath" type="number" min="0" max="20" step="0.01" placeholder="Facultatif"></div></div>
-<div class="row"><div><label for="schoolManagement">Management (/20)</label><input id="schoolManagement" type="number" min="0" max="20" step="0.01" placeholder="Facultatif"></div><div><label for="schoolEco">Économie-droit (/20)</label><input id="schoolEco" type="number" min="0" max="20" step="0.01" placeholder="Facultatif"></div></div>
-<div class="row"><div><label for="schoolEnglish">Anglais (/20)</label><input id="schoolEnglish" type="number" min="0" max="20" step="0.01" placeholder="Facultatif"></div><div><label for="schoolLvb">LVB (/20)</label><input id="schoolLvb" type="number" min="0" max="20" step="0.01" placeholder="Facultatif"></div></div>
-<div class="row"><div><label for="schoolRank">Rang actuel dans la classe</label><input id="schoolRank" type="number" min="1" step="1" placeholder="Ex. 12"></div><div><label for="schoolClassSize">Effectif de la classe</label><input id="schoolClassSize" type="number" min="1" step="1" placeholder="Ex. 40"></div></div>
-<div class="row"><div><label for="schoolMock">Dernier concours blanc (/20, facultatif)</label><input id="schoolMock" type="number" min="0" max="20" step="0.01" placeholder="Ex. 12,5"></div><div><label for="schoolTrend">Évolution récente</label><select id="schoolTrend"><option value="stable">Stable</option><option value="up">En progression</option><option value="down">En baisse</option></select></div></div>
-<button class="btn primary" id="saveSchoolProfile" type="button">Enregistrer mes résultats</button>
+<strong>1. Mon profil académique</strong>
+<p class="tiny muted">Les matières affichées s’adaptent automatiquement à la classe et à l’option choisies dans ton parcours.</p>
+<div class="row"><div><label for="schoolAvg">Moyenne générale (/20)</label><input id="schoolAvg" type="number" min="0" max="20" step="0.01" placeholder="Facultatif"></div><div><label for="schoolMock">Dernier concours blanc (/20)</label><input id="schoolMock" type="number" min="0" max="20" step="0.01" placeholder="Facultatif"></div></div>
+<div id="schoolSubjectInputs" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:8px"></div>
+<div class="row"><div><label for="schoolRank">Rang actuel dans la classe</label><input id="schoolRank" type="number" min="1" step="1" placeholder="Facultatif"></div><div><label for="schoolClassSize">Effectif de la classe</label><input id="schoolClassSize" type="number" min="1" step="1" placeholder="Facultatif"></div></div>
+<label for="schoolTrend">Évolution récente</label><select id="schoolTrend"><option value="stable">Stable</option><option value="up">En progression</option><option value="down">En baisse</option></select>
+<button class="btn primary" id="saveSchoolProfile" type="button" style="margin-top:12px">Enregistrer mes résultats</button>
 <p class="muted tiny" id="schoolProfileStatus" role="status"></p>
+<p class="tiny muted">Ces résultats permettent de garder une vue d’ensemble de ton niveau. Ils ne produisent pas de fausses probabilités d’admission : celles-ci nécessiteraient des données officielles de concours et des barres d’admission comparables.</p>
 </div>
-<div style="margin-top:16px">
-<strong>2. Estimation par école</strong>
-<p class="muted tiny">Pour éviter de t’annoncer de fausses probabilités, indique pour chaque école le rang BCE/SIGEM que tu considères comme un objectif d’admission. L’application compare ensuite ton rang actuel à ce repère et affiche une appréciation qualitative. Tu peux modifier ces repères quand tu disposes de données plus récentes.</p>
-<div id="schoolAdmissionResults"></div>
+<div style="margin-top:17px">
+<strong>2. Les critères qui comptent pour moi</strong>
+<p class="tiny muted">Les critères ont été regroupés pour rendre la comparaison plus simple.</p>
+<div id="schoolCriteriaSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:10px"></div>
 </div>
 <div style="margin-top:20px;border-top:1px solid var(--line);padding-top:17px">
-<strong>3. Classement selon mes critères</strong>
-<p class="muted tiny">Les coefficients reprennent tes priorités définies ensemble. Modifie-les si tes attentes évoluent. Note chaque école de 1 à 10 pour chaque critère : le classement se recalcule automatiquement.</p>
-<div id="schoolCriteriaWeights"></div>
-<div id="schoolFitResults"></div>
+<strong>3. Mon classement des écoles</strong>
+<p class="tiny muted">Place les écoles dans ton ordre de préférence. Utilise les flèches pour faire monter ou descendre une école. Le classement est personnel : il ne représente pas un classement officiel.</p>
+<div id="schoolPreferenceList"></div>
 </div>
 </div>
 </div>
@@ -1017,57 +1017,71 @@ activateSettingsTab("school");
 
 const schoolNames=["HEC Paris","ESSEC","ESCP","EDHEC","emlyon","SKEMA","Audencia","Grenoble EM (GEM)","NEOMA","KEDGE"];
 const schoolCriteria=[
-["Prestige et classements",7],["Réseau des anciens",5],["Salaire et insertion professionnelle",8],["Ouverture internationale",6],["Coût des études",1],["Accessibilité au concours ECT",3],["Qualité de vie et campus",0],["Vie associative",8],["Entrepreneuriat",6],["Doubles diplômes et spécialisations",6],["Possibilité d’alternance",9],["Attractivité de la ville",0],["Accompagnement pédagogique et ambiance étudiante",6]
+["Réputation et excellence académique","Prestige, classements et reconnaissance du diplôme."],
+["Débouchés, salaires et réseau","Insertion professionnelle, rémunération et force du réseau des diplômés."],
+["Alternance et coût des études","Possibilité de suivre le cursus en alternance et coût restant à financer."],
+["Ouverture et parcours académiques","International, échanges, doubles diplômes et spécialisations."],
+["Vie étudiante et environnement","Vie associative, campus, ville, accompagnement et ambiance."]
 ];
+const schoolSubjectSets={
+ ECT:["Mathématiques","Management","Économie","Droit","Anglais","LVB","Culture générale","Philosophie"],
+ ECG:["Mathématiques","ESH / HGG","Anglais","LVB","Culture générale"]
+};
 function schoolDataInit(){
  data.schoolProfile=data.schoolProfile||{};
- data.schoolWeights=data.schoolWeights||Object.fromEntries(schoolCriteria.map(([n,w])=>[n,w]));
- data.schoolRatings=data.schoolRatings||{};
- data.schoolTargets=data.schoolTargets||{};
+ data.schoolProfile.grades=data.schoolProfile.grades||{};
+ const track=String(data.academicTrack||"ECT1");
+ data.schoolPreferences=Array.isArray(data.schoolPreferences)?data.schoolPreferences.filter(n=>schoolNames.includes(n)):[];
+ schoolNames.forEach(n=>{if(!data.schoolPreferences.includes(n))data.schoolPreferences.push(n)});
 }
-function schoolVal(id){const el=$("#"+id);return el&&el.value!==""?Number(el.value):null}
+function schoolSubjectsForTrack(){
+ const track=String(data.academicTrack||"ECT1");
+ const isEcg=track.startsWith("ECG");
+ return (isEcg?schoolSubjectSets.ECG:schoolSubjectSets.ECT).map(s=>s==="ESH / HGG"?(data.ecgOption==="HGG"?"HGG":"ESH"):s);
+}
 function renderSchoolTools(){
  schoolDataInit();
  const p=data.schoolProfile;
- ["Avg","Math","Management","Eco","English","Lvb","Rank","ClassSize","Mock"].forEach(k=>{const el=$("#school"+k);if(el)el.value=p[k.toLowerCase()]??""});
- if($("#schoolTrend"))$("#schoolTrend").value=p.trend||"stable";
- const weights=$("#schoolCriteriaWeights");
- if(weights)weights.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px">'+schoolCriteria.map(([name,defaultWeight])=>'<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border:1px solid var(--line);border-radius:10px;margin:0"><span>'+escapeHtml(name)+'</span><input aria-label="Coefficient '+escapeHtml(name)+'" data-school-weight="'+escapeHtml(name)+'" type="number" min="0" max="10" step="1" value="'+Number(data.schoolWeights[name]??defaultWeight)+'" style="width:58px;padding:7px"></label>').join("")+'</div>';
- const admission=$("#schoolAdmissionResults");
- if(admission){
-  const rank=Number(p.rank),hasRank=Number.isFinite(rank)&&rank>0;
-  admission.innerHTML=schoolNames.map(name=>{
-   const target=Number(data.schoolTargets[name])||0;
-   let verdict="Renseigne ton rang et un rang cible pour cette école.";
-   if(hasRank&&target>0){
-    const ratio=rank/target;
-    verdict=ratio<=.7?"Très probable (selon ce repère)":ratio<=1?"Probable (selon ce repère)":ratio<=1.25?"Incertain":ratio<=1.6?"Peu probable":"Très peu probable";
-   }
-   return '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,125px);gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)"><div><strong>'+escapeHtml(name)+'</strong><div class="tiny muted">'+verdict+'</div></div><div><label style="margin:0 0 4px">Rang cible</label><input data-school-target="'+escapeHtml(name)+'" type="number" min="1" step="1" placeholder="Ex. 80" value="'+(target||"")+'" style="padding:8px"></div></div>';
+ $("#schoolAvg").value=p.avg??"";
+ $("#schoolMock").value=p.mock??"";
+ $("#schoolRank").value=p.rank??"";
+ $("#schoolClassSize").value=p.classsize??"";
+ $("#schoolTrend").value=p.trend||"stable";
+ const subjectBox=$("#schoolSubjectInputs");
+ if(subjectBox){
+  const subjectsForTrack=schoolSubjectsForTrack();
+  subjectBox.innerHTML=subjectsForTrack.map((subject,i)=>{
+   const key=subject==="LVB"?"LVB":subject;
+   const val=p.grades[key]??"";
+   return '<div><label for="schoolGrade'+i+'">'+escapeHtml(subject)+' (/20)</label><input id="schoolGrade'+i+'" data-school-grade="'+escapeHtml(key)+'" type="number" min="0" max="20" step="0.01" placeholder="Facultatif" value="'+val+'"></div>';
   }).join("");
  }
- const results=$("#schoolFitResults");
- if(results){
-  const totalWeight=schoolCriteria.reduce((a,[n])=>a+Math.max(0,Number(data.schoolWeights[n]??0)),0);
-  const ranked=schoolNames.map(name=>{
-   const ratings=data.schoolRatings[name]||{};
-   let sum=0,used=0;
-   schoolCriteria.forEach(([criterion])=>{const w=Math.max(0,Number(data.schoolWeights[criterion]??0)),v=Number(ratings[criterion]);if(w>0&&Number.isFinite(v)&&v>=1&&v<=10){sum+=v*w;used+=w}});
-   return {name,score:used?sum/used:null,coverage:totalWeight?used/totalWeight:0};
-  }).sort((a,b)=>(b.score??-1)-(a.score??-1));
-  results.innerHTML='<h3 style="margin:15px 0 8px">Classement personnalisé</h3>'+ranked.map((r,i)=>'<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><strong>'+(i+1)+'. '+escapeHtml(r.name)+'</strong><strong>'+(r.score===null?"À noter":r.score.toFixed(2)+"/10")+'</strong></div><div class="tiny muted">'+Math.round(r.coverage*100)+' % des coefficients renseignés</div><details style="margin-top:6px"><summary class="tiny" style="cursor:pointer">Évaluer cette école</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px;margin-top:8px">'+schoolCriteria.map(([criterion])=>'<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:6px;border:1px solid var(--line);border-radius:8px"><span class="tiny">'+escapeHtml(criterion)+'</span><input data-school-rating="'+escapeHtml(r.name)+'" data-school-criterion="'+escapeHtml(criterion)+'" type="number" min="1" max="10" step="1" placeholder="1–10" value="'+(ratings[criterion]??"")+'" style="width:58px;padding:6px"></label>').join("")+'</div></details></div>').join("");
- }
+ const criteria=$("#schoolCriteriaSummary");
+ if(criteria)criteria.innerHTML=schoolCriteria.map(([name,desc],i)=>'<div style="padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--panel)"><strong>'+ (i+1)+'. '+escapeHtml(name)+'</strong><p class="tiny muted" style="margin:5px 0 0">'+escapeHtml(desc)+'</p></div>').join("");
+ const list=$("#schoolPreferenceList");
+ if(list)list.innerHTML=data.schoolPreferences.map((name,i)=>'<div style="display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--line)"><strong style="width:25px;color:var(--muted)">'+(i+1)+'.</strong><span style="flex:1;font-weight:700">'+escapeHtml(name)+'</span><button type="button" class="btn" data-school-move="'+i+'" data-direction="-1" aria-label="Monter '+escapeHtml(name)+'" '+(i===0?"disabled":"")+' style="padding:7px 11px">↑</button><button type="button" class="btn" data-school-move="'+i+'" data-direction="1" aria-label="Descendre '+escapeHtml(name)+'" '+(i===data.schoolPreferences.length-1?"disabled":"")+' style="padding:7px 11px">↓</button></div>').join("");
 }
 $("#saveSchoolProfile").onclick=()=>{
  schoolDataInit();
- const fields={avg:"Avg",math:"Math",management:"Management",eco:"Eco",english:"English",lvb:"Lvb",rank:"Rank",classsize:"ClassSize",mock:"Mock"};
- for(const [key,id] of Object.entries(fields)){const v=schoolVal("school"+id);if(v!==null&&((key==="rank"||key==="classsize")?v<1:v<0||v>20)){$("#schoolProfileStatus").textContent="Vérifie les valeurs saisies.";return}data.schoolProfile[key]=v}
- if(data.schoolProfile.rank&&data.schoolProfile.classsize&&data.schoolProfile.rank>data.schoolProfile.classsize){$("#schoolProfileStatus").textContent="Le rang ne peut pas dépasser l’effectif de la classe.";return}
- data.schoolProfile.trend=$("#schoolTrend").value;save();renderSchoolTools();$("#schoolProfileStatus").textContent="Résultats enregistrés.";
+ const avg=$("#schoolAvg").value===""?null:Number($("#schoolAvg").value);
+ const mock=$("#schoolMock").value===""?null:Number($("#schoolMock").value);
+ const rank=$("#schoolRank").value===""?null:Number($("#schoolRank").value);
+ const classsize=$("#schoolClassSize").value===""?null:Number($("#schoolClassSize").value);
+ if([avg,mock].some(v=>v!==null&&(!Number.isFinite(v)||v<0||v>20))||[rank,classsize].some(v=>v!==null&&(!Number.isInteger(v)||v<1))){$("#schoolProfileStatus").textContent="Vérifie les notes (0 à 20) et les rangs saisis.";return}
+ if(rank!==null&&classsize!==null&&rank>classsize){$("#schoolProfileStatus").textContent="Le rang ne peut pas dépasser l’effectif de la classe.";return}
+ data.schoolProfile.avg=avg;data.schoolProfile.mock=mock;data.schoolProfile.rank=rank;data.schoolProfile.classsize=classsize;data.schoolProfile.trend=$("#schoolTrend").value;
+ data.schoolProfile.grades={};
+ document.querySelectorAll("[data-school-grade]").forEach(el=>{if(el.value!=="")data.schoolProfile.grades[el.dataset.schoolGrade]=Number(el.value)});
+ save();$("#schoolProfileStatus").textContent="Profil académique enregistré.";renderSchoolTools();
 };
-$("#schoolCriteriaWeights").addEventListener("change",e=>{const el=e.target.closest("[data-school-weight]");if(!el)return;schoolDataInit();data.schoolWeights[el.dataset.schoolWeight]=Math.max(0,Math.min(10,Number(el.value)||0));save();renderSchoolTools()});
-$("#schoolAdmissionResults").addEventListener("change",e=>{const el=e.target.closest("[data-school-target]");if(!el)return;schoolDataInit();const v=Number(el.value);if(v>0)data.schoolTargets[el.dataset.schoolTarget]=v;else delete data.schoolTargets[el.dataset.schoolTarget];save();renderSchoolTools()});
-$("#schoolFitResults").addEventListener("change",e=>{const el=e.target.closest("[data-school-rating]");if(!el)return;schoolDataInit();const school=el.dataset.schoolRating,criterion=el.dataset.schoolCriterion,v=Number(el.value);data.schoolRatings[school]=data.schoolRatings[school]||{};if(v>=1&&v<=10)data.schoolRatings[school][criterion]=v;else delete data.schoolRatings[school][criterion];save();renderSchoolTools()});
+$("#schoolPreferenceList").addEventListener("click",e=>{
+ const button=e.target.closest("[data-school-move]");if(!button)return;
+ schoolDataInit();
+ const i=Number(button.dataset.schoolMove),j=i+Number(button.dataset.direction);
+ if(j<0||j>=data.schoolPreferences.length)return;
+ [data.schoolPreferences[i],data.schoolPreferences[j]]=[data.schoolPreferences[j],data.schoolPreferences[i]];
+ save();renderSchoolTools();
+});
 renderSchoolTools();
 $("#exportData").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ect-performance-sauvegarde.json";a.click();URL.revokeObjectURL(a.href)};
 $("#importData").onchange=async e=>{try{data=JSON.parse(await e.target.files[0].text());save();location.reload()}catch{alert("Fichier de sauvegarde invalide.")}};
