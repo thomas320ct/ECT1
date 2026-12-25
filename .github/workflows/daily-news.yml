@@ -26,7 +26,7 @@ jobs:
         run: node scripts/update-news.mjs
       - name: Commit daily selection
         run: |
-          if git diff --quiet -- news/daily.json; then
+          if [ -z "$(git status --porcelain -- news/daily.json)" ]; then
             echo "No news changes to publish."
             exit 0
           fi
