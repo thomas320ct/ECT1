@@ -1,0 +1,37 @@
+name: Refresh daily news
+
+on:
+  schedule:
+    - cron: "17 */4 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/daily-news.yml"
+      - "scripts/update-news.mjs"
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Fetch and rank recent RSS articles
+        run: node scripts/update-news.mjs
+      - name: Commit daily selection
+        run: |
+          if git diff --quiet -- news/daily.json; then
+            echo "No news changes to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add news/daily.json
+          git commit -m "Refresh daily news"
+          git push
