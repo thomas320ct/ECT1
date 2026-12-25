@@ -506,6 +506,39 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
   }
 }
 
+
+/* Accueil : textes blancs sur les éléments bleus demandés */
+#home #resetDay,
+#home .quick-actions button[data-go="work"],
+#home .quick-actions button[data-go="review"],
+#home .quick-actions button[data-go="planning"]{
+ background:linear-gradient(135deg,#174a9e,#123b82)!important;
+ border:1px solid #123b82!important;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+#home .quick-actions button[data-go="work"] *,
+#home .quick-actions button[data-go="review"] *,
+#home .quick-actions button[data-go="planning"] *{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+#home #subjectCards .subject{
+ background:linear-gradient(135deg,#174a9e,#123b82)!important;
+ border-color:#123b82!important;
+}
+#home #subjectCards .subject strong,
+#home #subjectCards .subject small{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+#home .card:has(>h2):has(>p.muted){
+ background:#123b82!important;
+}
+#home .card:has(>h2):has(>p.muted) h2,
+#home .card:has(>h2):has(>p.muted) p,
+#home .card:has(>h2):has(>p.muted) strong,
+#home .card:has(>h2):has(>p.muted) span{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+
 </style>
 </head>
 <body>
