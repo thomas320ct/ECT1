@@ -66,3 +66,14 @@ Le SDK Supabase est chargé depuis jsDelivr ; la première connexion nécessite 
 ## Version 3.0 — retrait des modules non aboutis
 
 Les sections « Mes cours » et « Professeur » ont été retirées de l'interface. Leur niveau actuel ne répondait pas encore à l'objectif d'un véritable professeur IA fiable et de supports de cours de qualité concours. Aucun service d'IA payant n'est utilisé ou activé. Ces fonctionnalités pourront être réintroduites ultérieurement si une solution réellement gratuite et suffisamment performante est disponible.
+
+
+## Fil d’actualité quotidien (version 3.1)
+
+- Sélection d’articles récents en français (économie, politique et actualité générale), en espagnol et en allemand facile.
+- Agrégation automatique de flux RSS publics, sans clé API ni abonnement payant.
+- Le fichier quotidien est actualisé automatiquement plusieurs fois par jour par GitHub Actions ; l’application charge la sélection lors de la première ouverture de chaque date locale.
+- Les articles affichent leur média, leur date, un résumé court et un lien vers la source originale.
+- Les favoris sont enregistrés dans les données de l’utilisateur et suivent la synchronisation Supabase déjà activée.
+- Sources utilisées : Le Monde, franceinfo, Nachrichtenleicht (Deutschlandfunk) et Deutsche Welle.
+- Les actualités restent accessibles hors ligne si elles ont déjà été chargées ; les nouvelles actualités nécessitent une connexion Internet.
