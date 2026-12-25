@@ -924,6 +924,52 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
   background:#fff!important;
 }
 
+
+/* Thèmes complets : les surfaces bleu clair suivent la couleur choisie,
+   les surfaces bleu foncé utilisent une déclinaison plus profonde. */
+:root[data-theme="blue"]{
+ --theme-light:#e8f0ff;--theme-soft:#f2f6ff;--theme-mid:#356fe0;--theme-dark:#17365f;--theme-deep:#0b1c36;
+}
+:root[data-theme="violet"]{
+ --theme-light:#eee8fb;--theme-soft:#f7f3fd;--theme-mid:#7954c8;--theme-dark:#49316f;--theme-deep:#24183d;
+}
+:root[data-theme="green"]{
+ --theme-light:#e4f3ed;--theme-soft:#f1f8f4;--theme-mid:#19815f;--theme-dark:#185343;--theme-deep:#0d2925;
+}
+:root[data-theme="burgundy"]{
+ --theme-light:#f6e8ed;--theme-soft:#fbf3f6;--theme-mid:#a04460;--theme-dark:#63283e;--theme-deep:#301725;
+}
+:root[data-theme="orange"]{
+ --theme-light:#faeee3;--theme-soft:#fdf6ef;--theme-mid:#d97732;--theme-dark:#70401f;--theme-deep:#352216;
+}
+/* Fonds clairs, bordures et états de sélection */
+:root[data-theme] nav{background:color-mix(in srgb,var(--theme-soft) 88%,white);border-color:color-mix(in srgb,var(--theme-mid) 16%,white)}
+:root[data-theme] nav button:hover{background:var(--theme-light)}
+:root[data-theme] nav button.active{background:linear-gradient(135deg,var(--theme-mid),var(--theme-dark));color:#fff}
+:root[data-theme] .statbox,
+:root[data-theme] .coach-metric{background:linear-gradient(145deg,var(--theme-light),var(--theme-soft));border-color:color-mix(in srgb,var(--theme-mid) 14%,white)}
+:root[data-theme] .feedback,
+:root[data-theme] .coach-feedback,
+:root[data-theme] .coach-message{background:var(--theme-light);border-color:color-mix(in srgb,var(--theme-mid) 18%,white)}
+:root[data-theme] .coach-message.user{background:color-mix(in srgb,var(--theme-light) 75%,white)}
+:root[data-theme] .choice:has(input:checked),
+:root[data-theme] .coach-option:has(input:checked){background:var(--theme-light);border-color:var(--theme-mid)}
+:root[data-theme] input:checked{accent-color:var(--theme-mid)}
+:root[data-theme] .podcast-chip{background:var(--theme-light)}
+:root[data-theme] .subject:hover{border-color:color-mix(in srgb,var(--theme-mid) 38%,white)}
+/* Fonds foncés : même teinte, assombrie, avec texte contrasté */
+:root[data-theme] header{background:linear-gradient(115deg,var(--theme-deep),var(--theme-dark) 58%,var(--theme-mid))}
+:root[data-theme] .coach-hero{background:linear-gradient(130deg,var(--theme-deep),var(--theme-dark));color:#fff}
+:root[data-theme] nav button.active,
+:root[data-theme] .btn.primary,
+:root[data-theme] .settings-tab.active{background:linear-gradient(135deg,var(--theme-mid),var(--theme-dark));color:#fff}
+:root[data-theme] .header-mark span{color:color-mix(in srgb,var(--theme-light) 75%,white)}
+:root[data-theme] .progress>i{background:linear-gradient(90deg,var(--theme-mid),color-mix(in srgb,var(--theme-mid) 55%,white))}
+:root[data-theme] .btn:not(.primary):hover{background:var(--theme-light)}
+:root[data-theme] input:focus,
+:root[data-theme] select:focus,
+:root[data-theme] textarea:focus{border-color:var(--theme-mid);box-shadow:0 0 0 3px color-mix(in srgb,var(--theme-mid) 17%,transparent)}
+
 </style>
 </head>
 <body>
