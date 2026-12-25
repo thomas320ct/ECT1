@@ -1511,6 +1511,10 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 .review-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.review-stats>div{background:#f0f4fb;border:1px solid #e3eaf5;border-radius:13px;padding:10px;min-width:0}.review-stats strong{display:block;font-size:25px}.review-stats span{font-size:11px;color:var(--muted)}
 .review-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.review-list-head h2{margin:0}.review-list-head select{max-width:210px}.review-card-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.review-card-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.review-card-copy span{overflow-wrap:anywhere}.review-card-copy small{color:var(--muted);font-size:11px}.review-session-top{display:flex;justify-content:space-between;gap:8px;margin:14px 0 8px;color:var(--muted);font-size:12px;font-weight:700}.review-question{font-size:19px;font-weight:750;line-height:1.4;padding:18px 0}.review-answer{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#f7f9fd}.review-answer p{white-space:pre-wrap;overflow-wrap:anywhere}.review-ratings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.review-ratings button{white-space:normal}.review-finished{margin-top:14px;padding:15px;border-radius:14px;background:#edf7f1}.review-finished p{font-size:13px}.review-finished strong{color:#176345}
 @media(max-width:480px){.review-stats{gap:6px}.review-stats>div{padding:8px}.review-stats strong{font-size:22px}.review-stats span{font-size:10px}.review-list-head{align-items:flex-start;flex-direction:column}.review-list-head select{max-width:none}.review-card-row{align-items:flex-start}.review-card-row .btn{flex:0 0 auto;padding:8px 10px}.review-ratings{grid-template-columns:1fr 1fr}}
+
+/* Texte noir dans les indicateurs de progression des révisions */
+#review .review-stats strong,
+#review .review-stats span{color:#000!important;-webkit-text-fill-color:#000!important}
 </style>
 </head>
 <body>
