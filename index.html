@@ -1949,7 +1949,7 @@ function parseQuizletEmbed(code){
  }catch(error){return null}
 }
 const commonQuizletSets=[
- {id:"common-droit-1250440443",title:"Série de droit — Quizlet",subject:"Droit",embedUrl:"https://quizlet.com/1250440443/match/embed?i=7fzkh0&x=1jj1",createdAt:"2026-12-25"}
+ {id:"common-droit-1250440443",title:"Série de droit — Quizlet",subject:"Droit",embedUrl:"https://quizlet.com/1250440443/flashcards/embed?i=7fzkh0&x=1jj1",createdAt:"2026-12-25"}
 ];
 function renderQuizletLibrary(){
  const sets=data.quizletSets||[],filter=$("#quizletFilter"),list=$("#quizletSetList"),commonFilter=$("#quizletCommonFilter"),commonList=$("#quizletCommonSetList"),subjectSelect=$("#quizletSetSubject");
@@ -1970,7 +1970,8 @@ function showQuizletSet(id){
  activateTab("review");
  $("#quizletPlayerTitle").textContent=set.title;$("#quizletPlayerSubject").textContent=set.subject||"";
  player.replaceChildren();
- const frame=document.createElement("iframe");frame.src=set.embedUrl;frame.title="Série Quizlet : "+set.title;frame.loading="eager";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";frame.setAttribute("allow","fullscreen");player.appendChild(frame);wrap.hidden=false;
+ const flashcardsUrl=new URL(set.embedUrl);const embedParts=flashcardsUrl.pathname.split("/");if(embedParts.length===4&&embedParts[3]==="embed"&&["flashcards","learn","test","match","spell"].includes(embedParts[2]))embedParts[2]="flashcards";flashcardsUrl.pathname=embedParts.join("/");
+ const frame=document.createElement("iframe");frame.src=flashcardsUrl.href;frame.title="Série Quizlet : "+set.title;frame.loading="eager";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";frame.setAttribute("allow","fullscreen");player.appendChild(frame);wrap.hidden=false;
  requestAnimationFrame(()=>wrap.scrollIntoView({behavior:"smooth",block:"start"}));
 }
 function renderCards(){renderQuizletLibrary()}
