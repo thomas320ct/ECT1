@@ -1119,6 +1119,28 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 :root[data-theme] #news>.grid>.card a{color:color-mix(in srgb,var(--theme-light) 70%,white)}
 :root[data-theme] #home #subjectCards .subject strong{color:#fff!important}
 
+
+/* Fonds de chaque page : toute la toile de fond suit la palette sélectionnée. */
+:root[data-theme="blue"]{--theme-page:#eaf1fc;--theme-page-soft:#f3f6fc}
+:root[data-theme="violet"]{--theme-page:#eee8f8;--theme-page-soft:#f6f2fb}
+:root[data-theme="green"]{--theme-page:#e6f2ed;--theme-page-soft:#f2f8f5}
+:root[data-theme="burgundy"]{--theme-page:#f4e8ec;--theme-page-soft:#faf3f5}
+:root[data-theme="orange"]{--theme-page:#f8ede3;--theme-page-soft:#fcf6f0}
+:root[data-theme] body{
+  background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--theme-mid) 15%,transparent),transparent 34%),
+             linear-gradient(180deg,var(--theme-page-soft),var(--theme-page))!important;
+}
+:root[data-theme] main .page{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--theme-page-soft) 92%,white),var(--theme-page))!important;
+  border:1px solid color-mix(in srgb,var(--theme-mid) 18%,white)!important;
+  border-radius:24px!important;
+  padding:16px!important;
+  margin:0 0 18px!important;
+}
+@media(max-width:700px){
+  :root[data-theme] main .page{padding:10px!important;border-radius:19px!important}
+}
+
 </style>
 </head>
 <body>
