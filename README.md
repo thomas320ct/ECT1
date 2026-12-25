@@ -52,3 +52,12 @@ Le SDK Supabase est chargé depuis jsDelivr ; la première connexion nécessite 
 - Les matières, les objectifs quotidiens, les repères de programme et une première banque de QCM s'adaptent au parcours déclaré.
 - Les anciens comptes peuvent renseigner ou modifier leur classe dans Réglages.
 - Pour ECG, le contenu ESH ou HGG reste à préciser selon l'option choisie dans l'établissement ; les repères affichés ne constituent pas encore un programme exhaustif.
+
+## Version 2.9 — fiches de cours à partir de photos
+
+- Nouvel espace « Mes cours » : import de plusieurs photos par chapitre, OCR multilingue (français, anglais, espagnol) et édition du texte reconnu avant génération.
+- Les photos sont stockées dans un bucket Supabase privé, avec des règles Storage limitant lecture, ajout et suppression au dossier de l'utilisateur connecté. Les textes, fiches et cartes sont synchronisés avec les données de son compte.
+- Génération locale d'un résumé, d'une liste de notions, d'une carte mentale structurée, de flashcards, d'un QCM et de pistes de khôlles à partir du texte corrigé.
+- Liens vers les annales officielles BCE et la présentation des épreuves ECT.
+- Limite importante : les supports générés reposent actuellement sur des règles d'extraction et de reformulation, pas sur un grand modèle d'IA. Les QCM et khôlles sont des entraînements de départ à vérifier avec le cours et l'enseignant ; ils ne prétendent pas prédire les sujets. Les annales BCE sont accessibles par lien, mais leur contenu n'est pas encore automatiquement ingéré pour produire des sujets.
+- L'OCR et l'envoi des photos nécessitent Internet et un compte connecté. Les photos sont privées. L'espace de stockage Supabase Free reste soumis aux quotas du plan.
