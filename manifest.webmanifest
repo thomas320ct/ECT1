@@ -1,6 +1,6 @@
 {
-  "name": "ECT Performance",
-  "short_name": "ECT",
+  "name": "CPGE Perf",
+  "short_name": "CPGE Perf",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#071b43",
