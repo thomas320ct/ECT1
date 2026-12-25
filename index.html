@@ -1010,6 +1010,115 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
   border-color:var(--theme-mid)!important;
 }
 
+
+/* Thématisation exhaustive des surfaces colorées — les zones blanches restent blanches */
+:root[data-theme]{
+  --theme-card:color-mix(in srgb,var(--theme-deep) 88%,var(--theme-dark));
+  --theme-card-soft:color-mix(in srgb,var(--theme-dark) 78%,var(--theme-mid));
+  --theme-card-line:color-mix(in srgb,var(--theme-mid) 48%,var(--theme-deep));
+  --theme-bubble:color-mix(in srgb,var(--theme-mid) 24%,var(--theme-deep));
+  --theme-bubble-line:color-mix(in srgb,var(--theme-mid) 42%,var(--theme-deep));
+}
+/* Les grandes cartes déjà colorées en bleu foncé changent vers le foncé de la palette. */
+:root[data-theme] #home .grid>.card.span4,
+:root[data-theme] #home .grid>.card:has(>h2):has(>p.muted),
+:root[data-theme] #home .grid>.card:has(#subjectCards),
+:root[data-theme] #news>.grid>.card,
+:root[data-theme] #planning .card,
+:root[data-theme] #errors .card,
+:root[data-theme] #work .card,
+:root[data-theme] #review .card,
+:root[data-theme] #settings .settings-panel>.card,
+:root[data-theme] #settings .settings-panel>.settings-goals{
+  background:linear-gradient(145deg,var(--theme-card-soft),var(--theme-card))!important;
+  border-color:var(--theme-card-line)!important;
+  color:#fff!important;
+}
+/* Tous les éléments internes colorés de ces cartes suivent la même palette. */
+:root[data-theme] #home #subjectCards .subject,
+:root[data-theme] #news #newsList article,
+:root[data-theme] #news #newsStatus,
+:root[data-theme] #news #newsLvbNotice,
+:root[data-theme] #planning .plan-item,
+:root[data-theme] #planning #weekLoad .task,
+:root[data-theme] #errors .card :where(.feedback,.coach-feedback,.coach-question,.coach-message,.coach-option),
+:root[data-theme] #work .card :where(.feedback,.coach-feedback,.coach-question,.coach-message,.coach-option),
+:root[data-theme] #review .card :where(.feedback,.coach-feedback,.coach-question,.coach-message,.coach-option),
+:root[data-theme] #settings .settings-panel>.card :where(.feedback,.coach-feedback,.coach-question,.coach-message,.coach-option),
+:root[data-theme] #settings .settings-panel>.card :where(.settings-intro,.settings-tabs){
+  background:linear-gradient(145deg,var(--theme-bubble),color-mix(in srgb,var(--theme-dark) 82%,var(--theme-deep)))!important;
+  border-color:var(--theme-bubble-line)!important;
+  color:#fff!important;
+}
+/* Bulles, encarts, sélections et petites cartes claires dans les autres zones. */
+:root[data-theme] :where(.feedback,.coach-feedback,.coach-message,.coach-question,.coach-option,.choice,.coach-metric,.statbox,.subject,.settings-tab,.settings-intro,.settings-tabs,.install-guide,.timer-box,#timer,.podcast-empty){
+  background:linear-gradient(145deg,var(--theme-light),var(--theme-soft))!important;
+  border-color:color-mix(in srgb,var(--theme-mid) 28%,white)!important;
+}
+/* Les boutons secondaires et contrôles colorés adoptent aussi la palette. */
+:root[data-theme] .btn:not(.primary),
+:root[data-theme] button:not(.password-toggle):not(.auth-portal-visitor):not(.auth-portal-back):not(.auth-forgot-link):not(.podcast-link):not(.settings-tab):not(.active){
+  border-color:color-mix(in srgb,var(--theme-mid) 24%,white);
+}
+:root[data-theme] #news #refreshNews,
+:root[data-theme] #news #newsFavoritesTab,
+:root[data-theme] #news #newsList button,
+:root[data-theme] #errors .card button:not(.password-toggle),
+:root[data-theme] #work .card button:not(.password-toggle),
+:root[data-theme] #review .card button:not(.password-toggle),
+:root[data-theme] #settings .settings-panel>.card button:not(.password-toggle),
+:root[data-theme] #home #resetDay,
+:root[data-theme] #home .quick-actions button[data-go="work"]{
+  background:linear-gradient(135deg,var(--theme-mid),var(--theme-dark))!important;
+  border-color:var(--theme-mid)!important;
+  color:#fff!important;
+}
+/* Préserver explicitement les véritables surfaces blanches : formulaires, cartes de connexion,
+   liens de podcasts et carte des réglages de l'apparence. */
+:root[data-theme] #appearanceSettingsCard,
+:root[data-theme] #appearanceSettingsCard *,
+:root[data-theme] .auth-portal-card,
+:root[data-theme] .auth-portal-card input,
+:root[data-theme] .auth-portal-card select,
+:root[data-theme] .password-field input,
+:root[data-theme] #planning input:not([type="checkbox"]),
+:root[data-theme] #planning select,
+:root[data-theme] #planning textarea,
+:root[data-theme] #errors input:not([type="checkbox"]),
+:root[data-theme] #errors select,
+:root[data-theme] #errors textarea,
+:root[data-theme] #work input:not([type="checkbox"]),
+:root[data-theme] #work select,
+:root[data-theme] #work textarea,
+:root[data-theme] #review input:not([type="checkbox"]),
+:root[data-theme] #review select,
+:root[data-theme] #review textarea,
+:root[data-theme] #settings input:not([type="checkbox"]),
+:root[data-theme] #settings select,
+:root[data-theme] #settings textarea,
+:root[data-theme] #homePodcastCard .podcast-link,
+:root[data-theme] #homePodcastCard .podcast-empty{
+  background:#fff!important;
+  color:#17243a!important;
+}
+:root[data-theme] #homePodcastCard .podcast-chip,
+:root[data-theme] #homePodcastCard .podcast-details-content>.podcast-chip,
+:root[data-theme] #homePodcastCard .podcast-details-content span.podcast-chip{
+  background:#fff!important;color:#e32636!important;
+}
+:root[data-theme] #home .grid>.card.span4 :where(p,strong,small,.muted),
+:root[data-theme] #home .grid>.card:has(#subjectCards) :where(p,strong,small,.muted),
+:root[data-theme] #news>.grid>.card :where(p,strong,small,h2,h3,a),
+:root[data-theme] #planning .card :where(p,strong,small,h2,h3,label),
+:root[data-theme] #errors .card :where(p,strong,small,h2,h3,label),
+:root[data-theme] #work .card :where(p,strong,small,h2,h3,label),
+:root[data-theme] #review .card :where(p,strong,small,h2,h3,label),
+:root[data-theme] #settings .settings-panel>.card :where(p,strong,small,h2,h3,label){
+  color:#fff;
+}
+:root[data-theme] #news>.grid>.card a{color:color-mix(in srgb,var(--theme-light) 70%,white)}
+:root[data-theme] #home #subjectCards .subject strong{color:#fff!important}
+
 </style>
 </head>
 <body>
