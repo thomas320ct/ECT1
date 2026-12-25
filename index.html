@@ -1148,14 +1148,31 @@ function renderSchoolAdmissionEstimate(){
   s.c.forEach((c,i)=>{if(c&&exam[i]!==null&&Number.isFinite(exam[i])){pts+=exam[i]*c;coef+=c;used.push(names[i])}});
   return {...s,score:coef?pts/coef:null,coverage:coef/30,used};
  });
- const available=results.filter(x=>x.score!==null);
- const rows=results.map(x=>{
-  const grade=x.score===null?"—":x.score.toFixed(2).replace(".",",")+"/20";
-  const fill=Math.round(x.coverage*100);
-  return '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><strong>'+escapeHtml(x.name)+'</strong><strong>'+grade+'</strong></div><div class="tiny muted" style="display:flex;justify-content:space-between;gap:8px;margin-top:3px"><span>'+x.route+' · moyenne pondérée des écrits</span><span>'+fill+'% des coefficients couverts</span></div></div>';
+ const schoolFit={
+  "HEC Paris":[10,10,5,10,9],
+  "ESSEC":[9,10,9,10,9],
+  "ESCP":[10,10,7,10,9],
+  "EDHEC":[9,10,8,9,9],
+  "emlyon":[9,9,8,9,9],
+  "SKEMA":[8,8,10,10,8],
+  "Audencia":[8,9,9,9,9],
+  "Grenoble EM (GEM)":[8,8,9,9,9],
+  "NEOMA":[8,9,9,9,9],
+  "KEDGE":[7,8,9,8,9]
+ };
+ const importance=schoolCriteria.map(([name])=>Math.max(1,Math.min(10,Number(p.criteriaImportance?.[name])||5)));
+ const importanceTotal=importance.reduce((a,b)=>a+b,0);
+ const ranked=results.map(x=>{
+  const profile=schoolFit[x.name]||[5,5,5,5,5];
+  const compatibility=Math.round(profile.reduce((sum,rating,i)=>sum+rating*importance[i],0)/(importanceTotal*10)*100);
+  return {...x,compatibility};
+ }).sort((a,b)=>b.compatibility-a.compatibility||a.name.localeCompare(b.name,"fr"));
+ const rows=ranked.map((x,i)=>{
+  const grade=x.score===null?"Moyenne écrits non calculable":x.score.toFixed(2).replace(".",",")+"/20 de moyenne pondérée";
+  return '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>'+String(i+1)+'. '+escapeHtml(x.name)+'</strong><strong style="white-space:nowrap">'+x.compatibility+'% compatible</strong></div><div class="tiny muted" style="margin-top:3px">'+grade+' · '+x.route+'</div></div>';
  }).join("");
  const criteriaSummary=schoolCriteria.map(([name])=>'<span style="display:inline-block;margin:3px 5px 3px 0;padding:4px 7px;border:1px solid var(--line);border-radius:8px;font-size:11px">'+escapeHtml(name)+' : '+(Number(p.criteriaImportance?.[name])||5)+'/10</span>').join("");
- target.innerHTML='<strong>Estimation personnalisée — concours 2027</strong><p class="tiny muted" style="margin:5px 0 10px">Les notes sont pondérées avec les coefficients officiels propres à chaque école. Les résultats se mettent à jour après chaque modification enregistrée.</p>'+rows+'<p class="tiny muted" style="margin-top:10px">Tes critères enregistrés : '+criteriaSummary+'</p><p class="tiny muted">Cette moyenne estime ton profil aux écrits, pas une probabilité d’admission. Pour attribuer « très probable » à « très peu probable » de façon sérieuse, il faut disposer de notes d’épreuves en conditions concours et de barres d’admissibilité propres à l’ECT. Les barres publiées sont souvent agrégées ECG/ECT ou non officielles : les appliquer à ton dossier donnerait une précision artificielle.</p>';
+ target.innerHTML='<strong>Les écoles qui correspondent le mieux à tes critères</strong><p class="tiny muted" style="margin:5px 0 10px">Classement personnalisé, de la meilleure compatibilité à la moins élevée. Chaque critère compte en fonction de la note que tu lui as attribuée.</p>'+rows+'<p class="tiny muted" style="margin-top:10px">Pondération de tes critères : '+criteriaSummary+'</p><p class="tiny muted">Le pourcentage mesure une compatibilité indicative entre tes priorités et le profil comparatif attribué à chaque école. Ce n’est ni une note officielle ni une probabilité d’admission. Les profils utilisés sont une grille comparative simplifiée et peuvent évoluer selon les programmes et les campus.</p>';
 }
 $("#schoolPreferenceList").addEventListener("click",e=>{
  const button=e.target.closest("[data-school-move]");if(!button)return;
