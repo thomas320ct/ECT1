@@ -1,6 +1,6 @@
 {
   "date": "2026-12-25",
-  "updatedAt": "2026-12-25T15:06:36.665Z",
+  "updatedAt": "2026-12-25T16:50:04.735Z",
   "articles": [
     {
       "id": "https://www.lemonde.fr/international/article/2026/12/25/etats-unis-la-chine-promet-une-riposte-apres-les-nouvelles-restrictions-sur-les-exportations-de-puces-americaines_6825275_3210.html",
@@ -25,6 +25,17 @@
       "publishedAt": "2026-12-25T14:01:20.000Z"
     },
     {
+      "id": "https://www.aljazeera.net/ebusiness/2026/12/25/680-%d9%85%d9%84%d9%8a%d8%a7%d8%b1-%d8%af%d9%88%d9%84%d8%a7%d8%b1-%d8%a5%d8%b6%d8%a7%d9%81%d9%8a%d8%a9-%d8%aa%d9%83%d8%a8%d8%af%d9%87%d8%a7-%d8%a7%d9%84%d8%b9%d8%a7%d9%84%d9%85?traffic_source=rss",
+      "title": "680 مليار دولار إضافية تكبدها العالم لاستيراد الوقود في 2026 جراء الحرب",
+      "summary": "دراسة لمركز أبحاث الطاقة توضح أن الدول المستوردة للنفط ومشتقاته والغاز الطبيعي دفعت مبالغ إضافية تصل إلى 680 مليار دولار في 2026، نتيجة ارتفاع الأسعار عقب اندلاع حرب إيران.",
+      "url": "https://www.aljazeera.net/ebusiness/2026/12/25/680-%d9%85%d9%84%d9%8a%d8%a7%d8%b1-%d8%af%d9%88%d9%84%d8%a7%d8%b1-%d8%a5%d8%b6%d8%a7%d9%81%d9%8a%d8%a9-%d8%aa%d9%83%d8%a8%d8%af%d9%87%d8%a7-%d8%a7%d9%84%d8%b9%d8%a7%d9%84%d9%85?traffic_source=rss",
+      "source": "الجزيرة نت",
+      "category": "سياسة واقتصاد",
+      "language": "ar",
+      "languageLabel": "العربية",
+      "publishedAt": "2026-12-25T11:33:31.000Z"
+    },
+    {
       "id": "https://www.dw.com/es/jap%C3%B3n-gobierno-aprueba-presupuesto-r%C3%A9cord-para-el-a%C3%B1o-fiscal-2027/a-80295452?maca=spa-rss-sp-all-1122-rdf",
       "title": "Japón: Gobierno aprueba presupuesto récord para el año fiscal 2027",
       "summary": "El borrador, que debe ser ahora revisado por el Parlamento, incluye un importante aumento en el gasto en defensa, que llegará a 13 billones de yenes.",
@@ -34,17 +45,6 @@
       "language": "es",
       "languageLabel": "Español",
       "publishedAt": "2026-12-25T11:05:00.000Z"
-    },
-    {
-      "id": "https://www.aljazeera.net/ebusiness/2026/12/25/%d9%85%d8%ae%d8%a7%d9%88%d9%81-%d9%85%d9%86-%d8%ad%d8%b1%d8%a8-%d8%aa%d8%ac%d8%a7%d8%b1%d9%8a%d8%a9-%d9%85%d8%b9-%d8%aa%d9%82%d9%8a%d9%8a%d8%af-%d8%b5%d8%a7%d8%af%d8%b1%d8%a7%d8%aa?traffic_source=rss",
-      "title": "مخاوف من حرب تجارية مع تقييد صادرات الرقائق الأمريكية للصين",
-      "summary": "تصاعد المخاوف من حرب تجارية بين الولايات المتحدة والصين بعد أن أعلن ترمب أنه سيوقع قانونا يقيد صادرات الرقائق المتطورة، فيما هددت بكين بالرد على هذا القانون.",
-      "url": "https://www.aljazeera.net/ebusiness/2026/12/25/%d9%85%d8%ae%d8%a7%d9%88%d9%81-%d9%85%d9%86-%d8%ad%d8%b1%d8%a8-%d8%aa%d8%ac%d8%a7%d8%b1%d9%8a%d8%a9-%d9%85%d8%b9-%d8%aa%d9%82%d9%8a%d9%8a%d8%af-%d8%b5%d8%a7%d8%af%d8%b1%d8%a7%d8%aa?traffic_source=rss",
-      "source": "الجزيرة نت",
-      "category": "سياسة واقتصاد",
-      "language": "ar",
-      "languageLabel": "العربية",
-      "publishedAt": "2026-12-25T09:28:28.000Z"
     },
     {
       "id": "https://www.lemonde.fr/international/article/2026/12/24/donald-trump-s-abstient-de-mettre-son-veto-a-la-loi-restreignant-les-exportations-de-puces-informatiques_6825125_3210.html",
@@ -94,8 +94,8 @@
   "sources": [
     "Le Monde",
     "BBC News",
-    "Deutsche Welle",
     "الجزيرة نت",
+    "Deutsche Welle",
     "BBC 中文",
     "Nachrichtenleicht"
   ],
