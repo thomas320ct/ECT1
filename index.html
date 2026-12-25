@@ -1437,7 +1437,7 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 .planning-calendar-nav{display:flex;align-items:center;gap:9px}
 .planning-calendar-nav strong{text-transform:capitalize;min-width:170px;text-align:center;color:#fff}
 .planning-calendar-nav .btn{min-width:38px;padding:7px 11px;color:#fff!important}
-.planning-calendar-grid{display:grid;grid-template-columns:48px repeat(7,minmax(88px,1fr));grid-template-rows:40px repeat(24,36px);gap:2px;margin-top:10px;min-width:0;width:100%}
+.planning-calendar-grid{display:grid;grid-template-columns:48px repeat(7,minmax(88px,1fr));grid-template-rows:40px repeat(8,42px);gap:2px;margin-top:10px;min-width:0;width:100%}
 .planning-calendar-scroll{display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:thin}
 .planning-calendar-scroll:focus{outline:2px solid var(--theme-mid);outline-offset:2px}
 .planning-calendar-scroll .planning-calendar-grid{min-width:680px}
@@ -1452,7 +1452,7 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 .planning-calendar-event time{font-weight:900}
 .planning-calendar-event.completed{opacity:.58;text-decoration:line-through}
 @media(max-width:600px){
- .planning-calendar-grid{grid-template-columns:38px repeat(7,88px);grid-template-rows:38px repeat(24,36px);min-width:654px;width:654px;gap:2px}
+ .planning-calendar-grid{grid-template-columns:38px repeat(7,88px);grid-template-rows:38px repeat(8,42px);min-width:654px;width:654px;gap:2px}
  .planning-calendar-weekday{font-size:11px}
  .planning-calendar-hour{font-size:10px}
  .planning-calendar-event{font-size:8px;padding:2px}.planning-calendar-event small{font-size:7px}
@@ -1717,14 +1717,18 @@ function renderPlanningCalendar(){
  label.textContent=fmt(start)+" – "+fmt(end)+" "+end.getFullYear();
  const weekdays=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
  const weekKeys=Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(d.getDate()+i);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")});
- const scheduled=(data.plans||[]).filter(p=>weekKeys.includes(String(p.date||"").slice(0,10))&&/^([01]\\d|2[0-3]):[0-5]\\d$/.test(String(p.time||"")));
+ const scheduled=(data.plans||[]).filter(p=>{
+  const date=String(p.date||"").slice(0,10),parts=String(p.time||"").trim().split(":");
+  const hour=Number(parts[0]),minute=Number(parts[1]);
+  return weekKeys.includes(date)&&parts.length===2&&Number.isInteger(hour)&&Number.isInteger(minute)&&hour>=0&&hour<24&&minute>=0&&minute<60;
+ });
  if(count)count.textContent=scheduled.length?scheduled.length+" tâche(s) programmée(s) cette semaine. Fais glisser le calendrier de gauche à droite pour voir tous les jours.":"Aucune tâche avec horaire cette semaine. Ajoute une tâche avec une date et un horaire pour la voir apparaître ici.";
  let markup='<div class="planning-calendar-corner"></div>'+weekdays.map((day,i)=>{const d=new Date(start);d.setDate(d.getDate()+i);const key=weekKeys[i];return '<div class="planning-calendar-weekday'+(key===localToday()?" today":"")+'">'+day+'<strong>'+d.getDate()+'</strong></div>'}).join("");
- for(let hour=0;hour<24;hour++){
-  markup+='<div class="planning-calendar-hour">'+String(hour).padStart(2,"0")+' h</div>';
+ for(let hourStart=0;hourStart<24;hourStart+=3){
+  markup+='<div class="planning-calendar-hour">'+String(hourStart).padStart(2,"0")+' h</div>';
   for(let day=0;day<7;day++){
    const key=weekKeys[day];
-   const items=scheduled.filter(p=>String(p.date).slice(0,10)===key&&Number(String(p.time).slice(0,2))===hour).slice().sort((x,y)=>String(x.time).localeCompare(String(y.time)));
+   const items=scheduled.filter(p=>{const parts=String(p.time).split(":");const hour=Number(parts[0]);return String(p.date).slice(0,10)===key&&hour>=hourStart&&hour<hourStart+3}).slice().sort((x,y)=>String(x.time).localeCompare(String(y.time)));
    const events=items.map(p=>'<div class="planning-calendar-event'+(p.done?" completed":"")+'" title="'+escapeHtml((p.subject||"Autres")+" · "+(p.title||"Tâche"))+'"><time>'+escapeHtml(p.time)+'</time><span>'+escapeHtml(p.title||"Tâche")+'</span><small>'+escapeHtml(p.subject||"Autres")+'</small></div>').join("");
    markup+='<div class="planning-calendar-slot'+(key===localToday()?" today":"")+'">'+events+'</div>';
   }
