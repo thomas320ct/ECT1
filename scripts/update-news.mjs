@@ -15,12 +15,12 @@ const FEEDS = [
 
 const TOPIC_TERMS = {
   fr: [
-    /économ|inflation|croissance|emploi|chômage|budget|impôt|taxe|entreprise|industrie|banque|marché|bourse|commerce|export|import|dette|déficit|taux d'intérêt|pouvoir d'achat|salaire|recrutement|investissement|industrie|énergie|prix|puces|douane|tarif/i,
-    /gouvernement|président|ministre|élection|parlement|assemblée|sénat|loi|vote|parti|diplomatie|sommet|sanction|conflit|guerre|armée|otan|union européenne|commission européenne|ue |ukraine|russie|chine|états-unis|iran|israël|palestine|négociation|accord|traité|réforme|politique|géopolit|frontière|attaque|cessez-le-feu|coalition/i
+    /économ|inflation|croissance|emploi|chômage|budget|impôt|taxe|entreprise|industrie|banque|marché|bourse|commerce|export|import|dette|déficit|taux d'intérêt|pouvoir d'achat|salaire|recrutement|investissement|énergie|prix|puces|douane|tarif/i,
+    /gouvernement|président|ministre|élection|parlement|assemblée|sénat|loi|vote|parti|diplomatie|sommet|sanction|conflit|guerre|armée|otan|union européenne|commission européenne|ukraine|russie|chine|états-unis|iran|israël|palestine|négociation|accord|traité|réforme|politique|géopolit|frontière|attaque|cessez-le-feu|coalition/i
   ],
   en: [
     /econom|inflation|growth|jobs|employment|unemployment|budget|tax|business|company|industry|bank|market|stock|trade|export|import|debt|deficit|interest rate|wage|investment|prices|chips|tariff|customs|finance/i,
-    /government|president|minister|election|parliament|congress|senate|law|vote|party|diplomac|summit|sanction|conflict|war|military|nato|european union|eu |ukraine|russia|china|united states|iran|israel|palestine|negotiat|treaty|reform|politic|geopolit|border|ceasefire|coalition|prime minister/i
+    /government|president|minister|election|parliament|congress|senate|law|vote|party|diplomac|summit|sanction|conflict|war|military|nato|european union|ukraine|russia|china|united states|iran|israel|palestine|negotiat|treaty|reform|politic|geopolit|border|ceasefire|coalition|prime minister/i
   ],
   es: [
     /econom|inflaci[oó]n|crecimiento|empleo|desempleo|presupuesto|impuesto|empresa|industria|banco|mercado|bolsa|comercio|export|import|deuda|d[eé]ficit|inter[eé]s|salario|inversi[oó]n|precios|arancel|finanzas/i,
@@ -41,29 +41,29 @@ const TOPIC_TERMS = {
 };
 
 function decode(s = "") {
-  return s.replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+  return s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&")
     .replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
     .replace(/&lt;/gi, "<").replace(/&gt;/gi, ">")
-    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([\\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/\\s+/g, " ").trim();
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/\s+/g, " ").trim();
 }
 function tag(block, name) {
   const re = new RegExp("<(?:[\\w.-]+:)?" + name + "\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?" + name + ">", "i");
   return decode(block.match(re)?.[1] || "");
 }
 function parseFeed(xml, feed) {
-  const blocks = [...xml.matchAll(/<(item|entry)\\b[\\s\\S]*?<\\/\\1>/gi)].map(m => m[0]);
+  const blocks = [...xml.matchAll(/<(item|entry)\b[\s\S]*?<\/\1>/gi)].map(m => m[0]);
   return blocks.map(block => {
     const title = tag(block, "title");
     const summary = tag(block, "description") || tag(block, "summary") || tag(block, "content");
-    const linkTag = block.match(/<link\\b([^>]*)\\/?\\s*>/i)?.[1] || "";
+    const linkTag = block.match(/<link\b([^>]*)\/?\s*>/i)?.[1] || "";
     const link = tag(block, "link") || linkTag.match(/href=["']([^"']+)["']/i)?.[1] || "";
     const published = tag(block, "pubDate") || tag(block, "published") || tag(block, "updated") || tag(block, "date");
     if (!published) return null;
     const date = new Date(published);
-    if (!title || !link || !/^https?:\\/\\//i.test(link) || Number.isNaN(date.getTime())) return null;
+    if (!title || !link || !/^https?:\/\//i.test(link) || Number.isNaN(date.getTime())) return null;
     const url = new URL(link, feed.url).href;
     const cleanSummary = summary.slice(0, 420);
     const id = url.replace(/#.*$/, "");
@@ -112,5 +112,5 @@ if (!selected.length) throw new Error("No relevant economic or political article
 const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const output = { date, updatedAt: new Date().toISOString(), articles: selected, sources: [...new Set(selected.map(a => a.source))], feedErrors: results.filter(r => r.status === "rejected").length };
 await mkdir("news", { recursive: true });
-await writeFile("news/daily.json", JSON.stringify(output, null, 2) + "\\n");
+await writeFile("news/daily.json", JSON.stringify(output, null, 2) + "\n");
 console.log("Published " + selected.length + " relevant economic and political articles for " + date + "; failed feeds: " + output.feedErrors);
