@@ -1329,7 +1329,7 @@ $("#saveAcademicTrack").onclick=async()=>{
   if(!programDetails[track]){$("#profileTrackStatus").textContent="Choisis une classe avant d'enregistrer.";return}
   if(!["es","de","ar","zh"].includes(lvb)){$("#profileTrackStatus").textContent="Choisis ta langue vivante B.";return}
   if(track.startsWith("ECG")&&!["ESH","HGG"].includes(ecgOption)){$("#profileTrackStatus").textContent="Choisis ton option ESH ou HGG.";return}
-  data.academicTrack=track;data.lvb=lvb;if(track.startsWith("ECG"))data.ecgOption=ecgOption;applyAcademicTrack();save();refreshAppViews();renderNews();
+  data.academicTrack=track;data.lvb=lvb;if(track.startsWith("ECG"))data.ecgOption=ecgOption;applyAcademicTrack();save();refreshAppViews();renderNews();if(typeof renderSchoolTools==="function")renderSchoolTools();
   if(cloudUser){
     const {error}=await cloudClient.auth.updateUser({data:{academic_track:track,academic_lvb:lvb}});
     if(error){$("#profileTrackStatus").textContent="Profil enregistré sur cet appareil, mais synchronisation du profil impossible : "+error.message;return}
