@@ -172,10 +172,10 @@ function renderNews(){
 }
 function updateHomeNewsVisibility(){
  const card=$("#homeNewsCard");if(!card)return;
- const day=localToday();
+ const day=localToday(),owner=cloudUser?.id||localStorage.getItem("ectLocalOwner")||"guest",seenKey="ectNewsHomeSeenDate:"+owner;
  if(dailyNews.date===day&&(dailyNews.articles||[]).length){
-  if(localStorage.getItem("ectNewsHomeSeenDate")===day)card.classList.add("hidden");
-  else{card.classList.remove("hidden");localStorage.setItem("ectNewsHomeSeenDate",day)}
+  if(localStorage.getItem(seenKey)===day)card.classList.add("hidden");
+  else{card.classList.remove("hidden");localStorage.setItem(seenKey,day)}
  }else card.classList.add("hidden");
 }
 function toggleNewsFavorite(id){
