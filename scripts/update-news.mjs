@@ -6,6 +6,7 @@ const FEEDS = [
   { url: "https://www.lemonde.fr/international/rss_full.xml", category: "International", language: "fr", source: "Le Monde" },
   { url: "https://www.nachrichtenleicht.de/nachrichten-leicht-startseite-100.rss", category: "Politique et économie", language: "de", source: "Nachrichtenleicht" },
   { url: "https://rss.dw.com/rdf/rss-sp-all", category: "Política y economía", language: "es", source: "Deutsche Welle" },
+  { url: "https://www.rainews.it/rss/tutti", category: "Politica ed economia", language: "it", source: "RaiNews" },
   { url: "https://feeds.bbci.co.uk/news/business/rss.xml", category: "Business and economy", language: "en", source: "BBC News" },
   { url: "https://feeds.bbci.co.uk/news/politics/rss.xml", category: "Politics", language: "en", source: "BBC News" },
   { url: "https://feeds.bbci.co.uk/news/world/rss.xml", category: "World affairs", language: "en", source: "BBC News" },
@@ -29,6 +30,10 @@ const TOPIC_TERMS = {
   de: [
     /wirtschaft|inflation|wachstum|arbeit|arbeitslos|haushalt|steuer|unternehmen|industrie|bank|markt|börse|handel|export|import|schulden|defizit|zinsen|lohn|investition|preise|zoll|finanz/i,
     /regierung|präsident|minister|wahl|parlament|gesetz|stimme|partei|diplomatie|gipfel|sanktion|konflikt|krieg|militär|nato|europäische union|ukraine|russland|china|usa|iran|israel|palästina|verhandlung|vertrag|reform|politik|geopolitik|grenze|waffenstillstand/i
+  ],
+  it: [
+    /economia|inflazione|crescita|lavoro|occupazione|disoccupazione|bilancio|tasse|imposte|impresa|aziend|industria|banca|mercato|borsa|commercio|export|import|debito|deficit|tassi|salari|investimenti|prezzi|dazi|finanza/i,
+    /governo|presidente|ministro|elezioni|parlamento|legge|voto|partito|diplomazia|vertice|sanzioni|conflitto|guerra|esercito|nato|unione europea|ucraina|russia|cina|stati uniti|iran|israele|palestina|negoziati|accordo|trattato|riforma|politica|geopolitica|confine|cessate il fuoco/i
   ],
   ar: [
     /اقتصاد|اقتصادي|تضخم|نمو|وظائف|بطالة|ميزانية|ضريبة|شركة|صناعة|بنك|سوق|تجارة|صادرات|واردات|ديون|عجز|استثمار|أسعار|مالية|رسوم جمركية/i,
@@ -67,7 +72,7 @@ function parseFeed(xml, feed) {
     const url = new URL(link, feed.url).href;
     const cleanSummary = summary.slice(0, 420);
     const id = url.replace(/#.*$/, "");
-    const languageLabel = ({fr:"Français",en:"English",es:"Español",de:"Deutsch – einfache Sprache",ar:"العربية",zh:"中文"})[feed.language] || feed.language;
+    const languageLabel = ({fr:"Français",en:"English",es:"Español",de:"Deutsch – einfache Sprache",ar:"العربية",zh:"中文",it:"Italiano"})[feed.language] || feed.language;
     return { id, title, summary: cleanSummary || title, url, source: feed.source, category: feed.category, language: feed.language, languageLabel, publishedAt: date.toISOString() };
   }).filter(Boolean);
 }
@@ -103,6 +108,7 @@ let selected = [
   ...pick("en", null, 1),
   ...pick("es", null, 1),
   ...pick("de", null, 1),
+  ...pick("it", null, 1),
   ...pick("ar", null, 1),
   ...pick("zh", null, 1),
 ];
