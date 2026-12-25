@@ -825,6 +825,15 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 .auth-portal-form .row{flex-wrap:wrap}
 .auth-portal-form .row>*{flex:1 1 130px}
 @media(max-width:480px){.auth-portal{padding:14px}.auth-portal-card{border-radius:22px;padding:26px 21px}.auth-portal-subtitle{font-size:13px}}
+
+/* Sécurité et récupération du mot de passe */
+.password-field{display:flex;align-items:stretch;gap:7px;width:100%;margin:0 0 12px}
+.password-field input{flex:1;min-width:0;margin:0}
+.password-toggle{flex:0 0 auto;padding:0 12px;border:1px solid #dce4ef;border-radius:10px;background:#f3f6fb;color:#28466f;font:700 12px inherit;cursor:pointer}
+.auth-forgot-link{display:block;margin:8px 0 2px;padding:5px 0;border:0;background:transparent;color:#3569c9;font:700 12px inherit;text-align:left;cursor:pointer}
+.auth-forgot-link:hover{text-decoration:underline}
+#authPasswordRecovery label{display:block;margin:12px 0 5px}
+#authPasswordRecovery .password-field{margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -845,6 +854,16 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
       <h2 id="authPortalFormTitle">Connexion</h2>
       <p class="muted tiny">Tes données seront synchronisées automatiquement lorsque tu seras connecté.</p>
       <div id="portalAuthMount"></div>
+    </div>
+    <div id="authPasswordRecovery" class="auth-portal-form hidden">
+      <h2>Choisir un nouveau mot de passe</h2>
+      <p class="muted tiny">Ton adresse e-mail a été vérifiée. Choisis un nouveau mot de passe d’au moins 8 caractères.</p>
+      <label for="recoveryPassword">Nouveau mot de passe</label>
+      <div class="password-field"><input id="recoveryPassword" type="password" autocomplete="new-password" placeholder="8 caractères minimum"><button type="button" class="password-toggle" data-toggle-password="recoveryPassword" aria-label="Afficher le mot de passe" aria-pressed="false">Afficher</button></div>
+      <label for="recoveryPasswordConfirm">Confirmer le mot de passe</label>
+      <div class="password-field"><input id="recoveryPasswordConfirm" type="password" autocomplete="new-password" placeholder="Répète le mot de passe"><button type="button" class="password-toggle" data-toggle-password="recoveryPasswordConfirm" aria-label="Afficher le mot de passe" aria-pressed="false">Afficher</button></div>
+      <button type="button" class="btn primary" id="saveNewPassword" style="width:100%;margin-top:14px">Enregistrer le nouveau mot de passe</button>
+      <p id="recoveryStatus" class="muted tiny" role="status" aria-live="polite"></p>
     </div>
     <p class="auth-portal-footnote">Tu pourras créer un compte plus tard depuis les réglages.</p>
   </div>
@@ -957,7 +976,7 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 </div>
 </details>
 <div class="settings-panel hidden" id="settingsPanel-account">
-<div class="card"><h2>👤 Compte et synchronisation</h2><p class="muted tiny">Tes modifications sont synchronisées automatiquement entre tes appareils lorsque tu es connecté et que tu disposes d’une connexion Internet.</p><div id="accountSyncHome"></div><div id="accountSyncSettings"><div id="cloudSignedOut"><label>Adresse e-mail</label><input id="cloudEmail" type="email" autocomplete="email" placeholder="toi@exemple.fr"><label>Mot de passe</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Au moins 8 caractères"><label>Classe (obligatoire pour créer un compte)</label><select id="cloudTrack"><option value="">Choisir ma classe</option><option value="ECT1">ECT1</option><option value="ECT2">ECT2</option><option value="ECG1">ECG1</option><option value="ECG2">ECG2</option></select><label>Langue vivante B (obligatoire)</label><select id="cloudLvb"><option value="">Choisir ma LVB</option><option value="es">Espagnol</option><option value="de">Allemand</option><option value="ar">Arabe</option><option value="zh">Chinois</option></select><div class="row" style="margin-top:10px"><button class="btn primary" id="cloudLogin" type="button">Se connecter</button><button class="btn" id="cloudSignup" type="button">Créer un compte</button></div></div><div id="cloudSignedIn" class="hidden"><p id="cloudAccountEmail" class="tiny"></p><button class="btn" id="cloudLogout" type="button">Se déconnecter</button></div><p id="cloudStatus" class="muted tiny" role="status" aria-live="polite">Non connecté. La sauvegarde locale continue de fonctionner.</p></div></div>
+<div class="card"><h2>👤 Compte et synchronisation</h2><p class="muted tiny">Tes modifications sont synchronisées automatiquement entre tes appareils lorsque tu es connecté et que tu disposes d’une connexion Internet.</p><div id="accountSyncHome"></div><div id="accountSyncSettings"><div id="cloudSignedOut"><label>Adresse e-mail</label><input id="cloudEmail" type="email" autocomplete="email" placeholder="toi@exemple.fr"><label for="cloudPassword">Mot de passe</label><div class="password-field"><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Au moins 8 caractères"><button type="button" class="password-toggle" data-toggle-password="cloudPassword" aria-label="Afficher le mot de passe" aria-pressed="false">Afficher</button></div><label>Classe (obligatoire pour créer un compte)</label><select id="cloudTrack"><option value="">Choisir ma classe</option><option value="ECT1">ECT1</option><option value="ECT2">ECT2</option><option value="ECG1">ECG1</option><option value="ECG2">ECG2</option></select><label>Langue vivante B (obligatoire)</label><select id="cloudLvb"><option value="">Choisir ma LVB</option><option value="es">Espagnol</option><option value="de">Allemand</option><option value="ar">Arabe</option><option value="zh">Chinois</option></select><div class="row" style="margin-top:10px"><button class="btn primary" id="cloudLogin" type="button">Se connecter</button><button class="btn" id="cloudSignup" type="button">Créer un compte</button></div><button type="button" class="auth-forgot-link" id="cloudForgotPassword">Mot de passe oublié ?</button></div><div id="cloudSignedIn" class="hidden"><p id="cloudAccountEmail" class="tiny"></p><button class="btn" id="cloudLogout" type="button">Se déconnecter</button></div><p id="cloudStatus" class="muted tiny" role="status" aria-live="polite">Non connecté. La sauvegarde locale continue de fonctionner.</p></div></div>
 <div class="card"><h2>💾 Sauvegarde et données</h2><p class="muted tiny">Tu peux exporter une copie de tes données ou restaurer une sauvegarde précédente.</p><button class="btn" id="exportData">Exporter mes données</button><label for="importData">Importer une sauvegarde JSON</label><input type="file" id="importData" accept=".json,application/json"><button class="btn" id="clearData">Effacer toutes mes données</button></div>
 </div>
 <div class="settings-panel hidden" id="settingsPanel-updates">
@@ -1398,9 +1417,12 @@ function cloudStatus(m){const e=$("#cloudStatus");if(!e)return;if(/Envoi automat
 function hasLocalWork(d){return ["plans","sessions","errors","grades","cards","debriefs","newsFavorites"].some(k=>Array.isArray(d[k])&&d[k].length)||!!(d.settings&&Object.keys(d.settings).length)||!!(d.checked&&d.checked.length)||!!d.academicTrack||!!d.lvb}
 function activateLocalAccount(userId){const owner=localStorage.getItem("ectLocalOwner");if(owner===userId){data.grades=[];const snapshot=JSON.stringify(data);localStorage.setItem("ectPerformance",snapshot);localStorage.setItem("ectPerformance:"+userId,snapshot);return}if(owner){const current=localStorage.getItem("ectPerformance");if(current)localStorage.setItem("ectPerformance:"+owner,current)}else if(hasLocalWork(data)){localStorage.setItem("ectPerformance:"+userId,JSON.stringify(data))}let saved=localStorage.getItem("ectPerformance:"+userId);try{data=saved?JSON.parse(saved):{}}catch(error){data={}}data.grades=[];localStorage.setItem("ectLocalOwner",userId);const snapshot=JSON.stringify(data);localStorage.setItem("ectPerformance",snapshot);localStorage.setItem("ectPerformance:"+userId,snapshot);refreshAppViews()}
 function refreshAppViews(){applyAcademicTrack();renderTasks();renderSubjects();renderCards();renderStats();renderPlans();renderErrors();renderProgramSummary();if(typeof renderNews==="function")renderNews()}
+function showPasswordRecovery(){const portal=$("#authPortal");portal.hidden=false;$("#authPortalChoices").classList.add("hidden");$("#authPortalForm").classList.add("hidden");$("#authPasswordRecovery").classList.remove("hidden");$("#recoveryPassword").value="";$("#recoveryPasswordConfirm").value="";$("#recoveryStatus").textContent="";$("#recoveryPassword").focus({preventScroll:true})}
+async function requestPasswordReset(){const email=$("#cloudEmail").value.trim();if(!email||!email.includes("@")){cloudStatus("Saisis d’abord l’adresse e-mail associée à ton compte.");$("#cloudEmail").focus();return}if(!cloudClient){cloudStatus("Le service de connexion n’est pas encore prêt. Réessaie dans un instant.");return}cloudStatus("Envoi du lien de réinitialisation…");const result=await cloudClient.auth.resetPasswordForEmail(email,{redirectTo:"https://thomas320ct.github.io/ECT1/"});if(result.error){cloudStatus("Impossible d’envoyer le lien : "+result.error.message);return}cloudStatus("Si cette adresse correspond à un compte, un e-mail de réinitialisation vient d’être envoyé. Vérifie aussi tes courriers indésirables.")}
+async function saveRecoveredPassword(){const password=$("#recoveryPassword").value,confirm=$("#recoveryPasswordConfirm").value,status=$("#recoveryStatus");if(password.length<8){status.textContent="Le mot de passe doit contenir au moins 8 caractères.";return}if(password!==confirm){status.textContent="Les deux mots de passe ne correspondent pas.";return}if(!cloudClient){status.textContent="Le service de connexion n’est pas disponible. Recharge la page.";return}const button=$("#saveNewPassword");button.disabled=true;status.textContent="Mise à jour du mot de passe…";const result=await cloudClient.auth.updateUser({password});button.disabled=false;if(result.error){status.textContent="Impossible de modifier le mot de passe : "+result.error.message;return}cloudUser=result.data.user||cloudUser;localStorage.setItem("cpgeVisitorMode","1");$("#authPasswordRecovery").classList.add("hidden");restorePortalAuthForm();$("#authPortal").hidden=true;showCloudAccount();status.textContent="";cloudStatus("Ton mot de passe a été modifié avec succès.");if(cloudUser){await pullCloudData();await syncAcademicTrackFromAuth();startRealtimeSync()}}
 function restorePortalAuthForm(){const mount=$("#accountSyncHome"),form=$("#accountSyncSettings");if(mount&&form&&form.parentElement!==mount)mount.appendChild(form);$("#cloudLogin").classList.remove("hidden");$("#cloudSignup").classList.remove("hidden")}
 function closeAuthPortal(){restorePortalAuthForm();$("#authPortal").hidden=true;localStorage.setItem("cpgeVisitorMode","1")}
-function openAuthPortal(mode){const portal=$("#authPortal"),mount=$("#portalAuthMount"),form=$("#accountSyncSettings");portal.hidden=false;$("#authPortalChoices").classList.add("hidden");$("#authPortalForm").classList.remove("hidden");$("#authPortalFormTitle").textContent=mode==="signup"?"Créer un compte":"Se connecter";$("#authPortalIntro").textContent=mode==="signup"?"Crée ton compte pour sauvegarder tes progrès et les retrouver sur tes différents appareils.":"Connecte-toi pour retrouver tes données et poursuivre ton travail.";mount.appendChild(form);$("#cloudLogin").classList.toggle("hidden",mode==="signup");$("#cloudSignup").classList.toggle("hidden",mode!=="signup");$("#cloudPassword").value="";$("#cloudStatus").textContent="";$("#cloudEmail").focus({preventScroll:true})}
+function openAuthPortal(mode){const portal=$("#authPortal"),mount=$("#portalAuthMount"),form=$("#accountSyncSettings");portal.hidden=false;$("#authPortalChoices").classList.add("hidden");$("#authPortalForm").classList.remove("hidden");$("#authPortalFormTitle").textContent=mode==="signup"?"Créer un compte":"Se connecter";$("#authPortalIntro").textContent=mode==="signup"?"Crée ton compte pour sauvegarder tes progrès et les retrouver sur tes différents appareils.":"Connecte-toi pour retrouver tes données et poursuivre ton travail.";mount.appendChild(form);$("#cloudLogin").classList.toggle("hidden",mode==="signup");$("#cloudSignup").classList.toggle("hidden",mode!=="signup");$("#cloudForgotPassword").classList.toggle("hidden",mode!=="login");$("#cloudPassword").value="";$("#cloudStatus").textContent="";$("#cloudEmail").focus({preventScroll:true})}
 function showAuthPortalIfNeeded(){if(!cloudUser&&!localStorage.getItem("cpgeVisitorMode")){$("#authPortal").hidden=false}else{$("#authPortal").hidden=true}}
 function showCloudAccount(){$("#cloudSignedOut").classList.toggle("hidden",!!cloudUser);$("#cloudSignedIn").classList.toggle("hidden",!cloudUser);if(cloudUser)$("#cloudAccountEmail").textContent="Connecté : "+cloudUser.email;if(typeof updatePlanPushStatus==="function")updatePlanPushStatus()}
 function mergeCloudData(localValue,remoteValue,prefer="local"){
@@ -1521,6 +1543,8 @@ async function syncAcademicTrackFromAuth(){const meta=cloudUser?.user_metadata||
 async function initCloud(){
   if(!window.supabase?.createClient){cloudStatus("Module de connexion indisponible. Vérifie Internet.");showAuthPortalIfNeeded();return}
   cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
+  cloudClient.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){cloudUser=session?.user||null;showPasswordRecovery()}});
+
   const {data:s}=await cloudClient.auth.getSession();
   if(s.session){cloudUser=s.session.user;localStorage.setItem("cpgeVisitorMode","1");showCloudAccount();await pullCloudData();await syncAcademicTrackFromAuth();startRealtimeSync()}else{showAuthPortalIfNeeded()}
 }
@@ -1537,6 +1561,10 @@ async function cloudAuth(mode){
 }
 $("#profileTrack").addEventListener("change",()=>{const wrap=$("#ecgOptionWrap");if(wrap)wrap.classList.toggle("hidden",!$("#profileTrack").value.startsWith("ECG"))});
 $("#cloudLogin").onclick=()=>cloudAuth("login");$("#cloudSignup").onclick=()=>cloudAuth("signup");$("#enablePlanNotifications").onclick=enablePlanNotifications;
+$("#cloudForgotPassword").onclick=requestPasswordReset;
+$("#saveNewPassword").onclick=saveRecoveredPassword;
+document.querySelectorAll("[data-toggle-password]").forEach(button=>button.addEventListener("click",()=>{const input=$("#"+button.dataset.togglePassword);if(!input)return;const visible=input.type==="password";input.type=visible?"text":"password";button.textContent=visible?"Masquer":"Afficher";button.setAttribute("aria-label",visible?"Masquer le mot de passe":"Afficher le mot de passe");button.setAttribute("aria-pressed",String(visible))}));
+
 $("#portalLogin").onclick=()=>openAuthPortal("login");
 $("#portalSignup").onclick=()=>openAuthPortal("signup");
 $("#portalVisitor").onclick=()=>{localStorage.setItem("cpgeVisitorMode","1");$("#authPortal").hidden=true};
