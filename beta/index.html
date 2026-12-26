@@ -1846,7 +1846,7 @@ button#editDailyObjectives{
 </div>
 </div>
 <div class="settings-panel hidden" id="settingsPanel-updates">
-<div class="card" id="appUpdateSettings"><h2>↻ Mise à jour de l’application</h2><p class="muted tiny">Recherche et installe les dernières améliorations sans supprimer tes données.</p><div class="update-actions"><button class="btn primary" id="checkUpdate" type="button">Vérifier les mises à jour</button><button class="btn" id="applyLatestUpdate" type="button">Mettre à jour</button></div><p id="updateStatus" class="muted tiny" role="status" aria-live="polite">Prêt à rechercher les dernières améliorations.</p><div class="app-version"><span>CPGE PERFORMANCE</span><strong>Version bêta · basée sur 1.04.03</strong><small class="app-build" id="appBuildLabel">Build bêta : chargement…</small><small>Ton espace de travail évolue avec tes besoins.</small></div></div>
+<div class="card" id="appUpdateSettings"><h2>↻ Mise à jour de l’application</h2><p class="muted tiny">Recherche et installe les dernières améliorations sans supprimer tes données.</p><div class="update-actions"><button class="btn primary" id="checkUpdate" type="button">Vérifier les mises à jour</button><button class="btn" id="applyLatestUpdate" type="button">Mettre à jour</button></div><p id="updateStatus" class="muted tiny" role="status" aria-live="polite">Prêt à rechercher les dernières améliorations.</p><div class="app-version"><span>CPGE PERFORMANCE</span><strong>Version bêta · basée sur 1.04.03.01</strong><small class="app-build" id="appBuildLabel">Build bêta : chargement…</small><small>Ton espace de travail évolue avec tes besoins.</small></div></div>
 </div>
 </section>
 <div class="footer"><span class="footer-disclaimer">CPGE Performance est un outil personnel d'organisation et d'entraînement. Il ne remplace pas tes cours, tes enseignants ni les sujets officiels des concours.</span></div>
@@ -3173,6 +3173,7 @@ async function applyPendingBetaUpdate(){
     const match=html.match(/const\s+BETA_BUILD_ID\s*=\s*["']([^"']+)["']/);
     if(!match)throw new Error("Impossible de lire la dernière version publiée.");
     const remoteBuild=match[1];
+    const versionMatch=html.match(/const\s+BETA_VERSION\s*=\s*"([^"]+)"/);const remoteVersion=versionMatch?versionMatch[1]:BETA_VERSION;
     let reg=appRegistration||await navigator.serviceWorker.getRegistration("./");
     if(!reg)reg=await navigator.serviceWorker.register("./sw.js?build="+encodeURIComponent(BETA_BUILD_ID),{updateViaCache:"none"});
     appRegistration=reg;
@@ -3207,7 +3208,7 @@ async function applyPendingBetaUpdate(){
       return;
     }
     if(remoteBuild!==BETA_BUILD_ID)throw new Error("La nouvelle version est détectée, mais son Service Worker n’est pas encore prêt. Réessaie dans quelques secondes.");
-    updateStatus("Tu utilises déjà la dernière version ("+BETA_BUILD_ID+").");
+    updateStatus("Tu utilises déjà la dernière version ("+BETA_VERSION+").");
     showUpdateToast("CPGE Performance est déjà à jour.");
   }catch(error){
     updateStatus(error?.message||"Impossible d’appliquer la mise à jour. Réessaie avec Internet.");
@@ -3219,9 +3220,10 @@ async function applyPendingBetaUpdate(){
   }
 }
 // Identifiant de build indépendant du service worker : détecte aussi les mises à jour HTML/JS seules.
-const BETA_BUILD_ID="beta-2026-12-26-23";
+const BETA_VERSION="1.04.03.01";
+const BETA_BUILD_ID="beta-2026-12-26-24";
 const appBuildLabel=document.getElementById("appBuildLabel");
-if(appBuildLabel)appBuildLabel.textContent="Build bêta : "+BETA_BUILD_ID;
+if(appBuildLabel)appBuildLabel.textContent="Version bêta : "+BETA_VERSION;
 const previousBetaBuild=localStorage.getItem("ectBetaBuildId");
 if(previousBetaBuild&&previousBetaBuild!==BETA_BUILD_ID){
   showUpdateToast("CPGE Performance – Bêta vient d’être mise à jour.");
@@ -3290,9 +3292,10 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
           new Promise(resolve=>setTimeout(resolve,15000))
         ]);
       }
-      if(reg.waiting)showPendingBetaUpdate("La version "+remoteBuild);
+      const versionMatch=html.match(/const\s+BETA_VERSION\s*=\s*"([^"]+)"/);const remoteVersion=versionMatch?versionMatch[1]:BETA_VERSION;
+       if(reg.waiting)showPendingBetaUpdate("La version "+remoteVersion);
       else if(reg.installing)updateStatus("Mise à jour détectée : installation en cours. Tu seras averti dès qu’elle sera prête.");
-      else if(remoteBuild!==BETA_BUILD_ID)updateStatus("La version "+remoteBuild+" est publiée, mais le Service Worker n’a pas encore terminé sa préparation.");
+      else if(remoteBuild!==BETA_BUILD_ID)updateStatus("La version "+remoteVersion+" est publiée, mais le Service Worker n’a pas encore terminé sa préparation.");
     }catch(error){}
   }
   checkForUpdates();
@@ -3378,6 +3381,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   if(!button)return;
   const isBeta=location.pathname.includes("/beta/");
   const currentBuild=isBeta?BETA_BUILD_ID:APP_BUILD_ID;
+  const currentVersion=isBeta?BETA_VERSION:APP_VERSION;
   const showPending=isBeta?showPendingBetaUpdate:showPendingStableUpdate;
   let checking=false;
   button.addEventListener("click",async event=>{
@@ -3396,6 +3400,9 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
       const match=html.match(new RegExp("const\\s+"+key+"\\s*=\\s*[\"']([^\"']+)[\"']"));
       if(!match)throw new Error("Impossible de lire la version publiée.");
       const remoteBuild=match[1];
+       const versionKey=isBeta?"BETA_VERSION":"APP_VERSION";
+       const versionMatch=html.match(new RegExp("const\\s+"+versionKey+"\\s*=\\s*\"([^\"]+)\""));
+       const remoteVersion=versionMatch?versionMatch[1]:currentVersion;
       const reg=await navigator.serviceWorker.register("./sw.js?build="+encodeURIComponent(remoteBuild),{updateViaCache:"none"});
       appRegistration=reg;
       await reg.update();
@@ -3410,13 +3417,13 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
         ]);
       }
       if(reg.waiting){
-        showPending("La version "+remoteBuild);
+        showPending("La version "+remoteVersion);
       }else if(reg.installing){
-        updateStatus("Mise à jour détectée ("+remoteBuild+") : installation en cours. Tu seras averti dès qu’elle sera prête.");
+        updateStatus("Mise à jour détectée ("+remoteVersion+") : installation en cours. Tu seras averti dès qu’elle sera prête.");
       }else if(remoteBuild!==currentBuild){
-        updateStatus("La version "+remoteBuild+" est publiée, mais le Service Worker n’a pas encore terminé sa préparation. Réessaie dans quelques secondes.");
+        updateStatus("La version "+remoteVersion+" est publiée, mais le Service Worker n’a pas encore terminé sa préparation. Réessaie dans quelques secondes.");
       }else{
-        updateStatus("Tu utilises déjà la dernière version ("+currentBuild+").");
+        updateStatus("Tu utilises déjà la dernière version ("+currentVersion+").");
         showUpdateToast("CPGE Performance est déjà à jour.");
       }
     }catch(error){
