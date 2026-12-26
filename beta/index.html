@@ -1886,6 +1886,7 @@ let data=load();
 data.quizletSets=Array.isArray(data.quizletSets)?data.quizletSets:[];
 data.flashcards=Array.isArray(data.flashcards)?data.flashcards:[];
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudPendingRemote=null,cloudSaveTimer=null;
+let supabaseLoadPromise=null,cloudInitPromise=null;
 data.plans=data.plans||[];data.deletedPlanIds=data.deletedPlanIds||[];data.sessions=data.sessions||[];data.errors=data.errors||[];data.grades=(data.grades||[]).map(g=>({...g,coef:Number(g.coef)||1,scale:Number(g.scale)||20}));data.grades=[];localStorage.setItem("ectPerformanceBeta",JSON.stringify(data));if(data.taskCheckFixVersion!==3){data.checked=[];data.taskCheckFixVersion=3;localStorage.setItem("ectPerformanceBeta",JSON.stringify(data));const taskOwner=localStorage.getItem("ectBetaLocalOwner");if(taskOwner)localStorage.setItem("ectPerformanceBeta:"+taskOwner,JSON.stringify(data));}const initialOwner=localStorage.getItem("ectBetaLocalOwner");if(initialOwner)localStorage.setItem("ectPerformanceBeta:"+initialOwner,JSON.stringify(data));
 function load(){try{return JSON.parse(localStorage.getItem("ectPerformanceBeta")||"{}")}catch{return {}}}
 function save(){const snapshot=JSON.stringify(data);localStorage.setItem("ectPerformanceBeta",snapshot);const owner=localStorage.getItem("ectBetaLocalOwner");if(owner)localStorage.setItem("ectPerformanceBeta:"+owner,snapshot);const modifiedAt=String(Date.now());localStorage.setItem("ectBetaLocalModifiedAt",modifiedAt);const ownerForSync=localStorage.getItem("ectBetaLocalOwner");if(ownerForSync)localStorage.setItem("ectBetaLocalModifiedAt:"+ownerForSync,modifiedAt);if(cloudUser&&cloudReady){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(pushCloudData,700)}}
@@ -2629,29 +2630,66 @@ async function activateCloudUser(user){
   cloudPullingUserId=user.id;
   try{await pullCloudData()}finally{if(cloudPullingUserId===user.id)cloudPullingUserId=null}
 }
-async function initCloud(){
-  if(!window.supabase||!window.supabase.createClient){
-    cloudStatus("Le module de connexion n’a pas pu être chargé. Vérifie ta connexion Internet puis actualise l’application.");
-    showAuthPortalIfNeeded();return;
+async function ensureSupabaseLibrary(){
+  if(window.supabase&&typeof window.supabase.createClient==="function")return window.supabase;
+  if(!supabaseLoadPromise){
+    supabaseLoadPromise=(async()=>{
+      const sources=[
+        "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js",
+        "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"
+      ];
+      let lastError=null;
+      for(const src of sources){
+        try{
+          await new Promise((resolve,reject)=>{
+            const script=document.createElement("script");
+            script.src=src;script.async=true;
+            const timeout=setTimeout(()=>{script.remove();reject(new Error("Délai de chargement dépassé."))},12000);
+            script.onload=()=>{clearTimeout(timeout);if(window.supabase&&typeof window.supabase.createClient==="function")resolve();else reject(new Error("La bibliothèque chargée est invalide."))};
+            script.onerror=()=>{clearTimeout(timeout);script.remove();reject(new Error("CDN inaccessible."))};
+            document.head.appendChild(script);
+          });
+          return window.supabase;
+        }catch(error){lastError=error}
+      }
+      throw new Error("Impossible de charger le module de connexion depuis les serveurs disponibles. Vérifie ta connexion ou les bloqueurs de contenu."+(lastError?.message?" ("+lastError.message+")":""));
+    })().finally(()=>{supabaseLoadPromise=null});
   }
-  cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
-    auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
-  });
-  if(cloudAuthSubscription)cloudAuthSubscription.unsubscribe();
-  cloudAuthSubscription=cloudClient.auth.onAuthStateChange((event,session)=>{
-    if(event==="PASSWORD_RECOVERY"){showPasswordRecovery();return}
-    const user=session?.user||null;
-    setTimeout(()=>activateCloudUser(user),0);
-  }).data.subscription;
-  const {data:sessionData,error}=await cloudClient.auth.getSession();
-  if(error){cloudStatus("Impossible de vérifier la session : "+error.message);showAuthPortalIfNeeded();return}
-  await activateCloudUser(sessionData.session?.user||null);
+  return supabaseLoadPromise;
+}
+async function initCloud(){
+  if(cloudClient)return cloudClient;
+  if(cloudInitPromise)return cloudInitPromise;
+  cloudInitPromise=(async()=>{
+    await ensureSupabaseLibrary();
+    cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+    });
+    if(cloudAuthSubscription)cloudAuthSubscription.unsubscribe();
+    cloudAuthSubscription=cloudClient.auth.onAuthStateChange((event,session)=>{
+      if(event==="PASSWORD_RECOVERY"){showPasswordRecovery();return}
+      const user=session?.user||null;
+      setTimeout(()=>activateCloudUser(user),0);
+    }).data.subscription;
+    const {data:sessionData,error}=await cloudClient.auth.getSession();
+    if(error)throw error;
+    await activateCloudUser(sessionData.session?.user||null);
+    return cloudClient;
+  })();
+  try{
+    return await cloudInitPromise;
+  }catch(error){
+    cloudClient=null;
+    cloudStatus("Connexion indisponible : "+(error?.message||"échec de l’initialisation Supabase."));
+    showAuthPortalIfNeeded();
+    return null;
+  }finally{
+    cloudInitPromise=null;
+  }
 }
 async function cloudAuth(mode,source="settings"){
-  if(!cloudClient){
-    try{await initCloud()}catch(error){cloudStatus("Initialisation de la connexion impossible : "+(error?.message||"erreur inconnue"));return}
-  }
-  if(!cloudClient){cloudStatus("Connexion indisponible : le service n’a pas pu démarrer. Actualise la page et réessaie.");return}
+  if(!cloudClient)await initCloud();
+  if(!cloudClient)return;
   const prefix=source==="portal"?"portalCloud":"cloud";
   const email=String($("#"+prefix+"Email")?.value||"").trim();
   const password=String($("#"+prefix+"Password")?.value||"");
@@ -2809,6 +2847,14 @@ function showHomeUpdateNotice(){
   const notice=$("#homeUpdateNotice");
   if(notice)notice.style.display="block";
 }
+// Identifiant de build indépendant du service worker : détecte aussi les mises à jour HTML/JS seules.
+const BETA_BUILD_ID="beta-2026-12-26-03";
+const previousBetaBuild=localStorage.getItem("ectBetaBuildId");
+if(previousBetaBuild&&previousBetaBuild!==BETA_BUILD_ID){
+  showUpdateToast("CPGE Performance – Bêta vient d’être mise à jour.");
+  showHomeUpdateNotice();
+}
+localStorage.setItem("ectBetaBuildId",BETA_BUILD_ID);
 if(sessionStorage.getItem("ectUpdateCompleted")==="1"){
   sessionStorage.removeItem("ectUpdateCompleted");
   showHomeUpdateNotice();
