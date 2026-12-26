@@ -2792,15 +2792,17 @@ async function initCloud(){
   }
 }
 async function cloudAuth(mode,source="settings"){
-  if(!cloudClient)await initCloud();
-  if(!cloudClient)return;
   const prefix=source==="portal"?"portalCloud":"cloud";
   const email=String($("#"+prefix+"Email")?.value||"").trim();
   const password=String($("#"+prefix+"Password")?.value||"");
   const status=source==="portal"?$("#portalAuthStatus"):$("#cloudStatus");
   const say=message=>{if(status)status.textContent=message;cloudStatus(message)};
+  // Ne jamais initialiser/restaurer une session en réponse à un clic de connexion vide.
+  // Les identifiants doivent être validés avant toute opération Supabase.
   if(!email||!email.includes("@")){say("Saisis une adresse e-mail valide.");return}
   if(password.length<8){say("Le mot de passe doit contenir au moins 8 caractères.");return}
+  if(!cloudClient)await initCloud();
+  if(!cloudClient){say("Connexion indisponible : le service n’est pas initialisé.");return}
   let result;
   if(mode==="signup"){
     const track=String($(source==="portal"?"#portalCloudTrack":"#cloudTrack")?.value||"");
