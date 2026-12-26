@@ -1604,6 +1604,12 @@ button#editDailyObjectives{
   -webkit-text-fill-color:#fff!important;
 }
 
+
+/* Mise à jour bêta : boutons compacts et alignés */
+.update-notice #applyBetaUpdate{float:none!important;display:inline-flex;align-items:center;justify-content:center;margin-top:10px;padding:7px 11px;font-size:12px;line-height:1.2;min-height:32px;border-radius:9px}
+.update-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.update-actions .btn{flex:0 0 auto;min-height:36px;padding:8px 12px;font-size:12px}
+@media(max-width:480px){.update-actions{gap:7px}.update-actions .btn{padding:8px 10px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -1837,7 +1843,7 @@ button#editDailyObjectives{
 </div>
 </div>
 <div class="settings-panel hidden" id="settingsPanel-updates">
-<div class="card" id="appUpdateSettings"><h2>↻ Mise à jour de l’application</h2><p class="muted tiny">Recherche et installe les dernières améliorations sans supprimer tes données.</p><button class="btn primary" id="checkUpdate" type="button">Vérifier les mises à jour</button><p id="updateStatus" class="muted tiny" role="status" aria-live="polite">Prêt à rechercher les dernières améliorations.</p><div class="app-version"><span>CPGE PERFORMANCE</span><strong>Version bêta · basée sur 1.03.04</strong><small class="app-build" id="appBuildLabel">Build bêta : chargement…</small><small>Ton espace de travail évolue avec tes besoins.</small></div></div>
+<div class="card" id="appUpdateSettings"><h2>↻ Mise à jour de l’application</h2><p class="muted tiny">Recherche et installe les dernières améliorations sans supprimer tes données.</p><div class="update-actions"><button class="btn primary" id="checkUpdate" type="button">Vérifier les mises à jour</button><button class="btn" id="applyLatestUpdate" type="button">Mettre à jour</button></div><p id="updateStatus" class="muted tiny" role="status" aria-live="polite">Prêt à rechercher les dernières améliorations.</p><div class="app-version"><span>CPGE PERFORMANCE</span><strong>Version bêta · basée sur 1.03.04</strong><small class="app-build" id="appBuildLabel">Build bêta : chargement…</small><small>Ton espace de travail évolue avec tes besoins.</small></div></div>
 </div>
 </section>
 <div class="footer"><span class="footer-disclaimer">CPGE Performance est un outil personnel d'organisation et d'entraînement. Il ne remplace pas tes cours, tes enseignants ni les sujets officiels des concours.</span></div>
@@ -1845,7 +1851,7 @@ button#editDailyObjectives{
 <script>
 /* Démarrage indépendant : build visible même si le script principal rencontre une erreur. */
 (()=>{
-  const build="beta-2026-12-26-21";
+  const build="beta-2026-12-26-22";
   const label=document.getElementById("appBuildLabel");
   if(label)label.textContent="Build bêta : "+build;
   window.betaShowStartupDiagnostic=(message)=>{
@@ -3070,12 +3076,33 @@ function showPendingBetaUpdate(label="une nouvelle version"){
 }
 window.applyPendingBetaUpdate=applyPendingBetaUpdate;
 async function applyPendingBetaUpdate(){
-  const action=$("#applyBetaUpdate");
-  if(action){action.disabled=true;action.textContent="Préparation…";}
+  const actions=[$("#applyBetaUpdate"),$("#applyLatestUpdate")].filter(Boolean);
+  actions.forEach(button=>{button.disabled=true;button.textContent="Mise à jour…";});
   try{
-    const reg=appRegistration||( "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration("./") : null);
-    appRegistration=reg||appRegistration;
-    const waiting=reg?.waiting;
+    if(!("serviceWorker" in navigator))throw new Error("Les mises à jour ne sont pas prises en charge par ce navigateur.");
+    // Vérifie d'abord la version réellement publiée, même si le contrôle automatique n'a pas encore réagi.
+    const response=await fetch("./?betaUpdateApplyCheck="+Date.now(),{cache:"no-store",headers:{"Cache-Control":"no-cache","Pragma":"no-cache"}});
+    if(!response.ok)throw new Error("Le serveur est inaccessible. Vérifie ta connexion puis réessaie.");
+    const html=await response.text();
+    const match=html.match(/const\\s+BETA_BUILD_ID\\s*=\\s*["']([^"']+)["']/);
+    if(!match)throw new Error("Impossible de lire la dernière version publiée.");
+    const remoteBuild=match[1];
+    let reg=appRegistration||await navigator.serviceWorker.getRegistration("./");
+    if(!reg)reg=await navigator.serviceWorker.register("./sw.js?build="+encodeURIComponent(BETA_BUILD_ID),{updateViaCache:"none"});
+    appRegistration=reg;
+    await reg.update();
+    // Laisse au nouveau worker le temps de terminer son installation si nécessaire.
+    if(reg.installing){
+      const installing=reg.installing;
+      await Promise.race([
+        new Promise(resolve=>{
+          if(installing.state==="installed"||installing.state==="activated"||installing.state==="redundant"){resolve();return}
+          installing.addEventListener("statechange",()=>{if(["installed","activated","redundant"].includes(installing.state))resolve()});
+        }),
+        new Promise(resolve=>setTimeout(resolve,12000))
+      ]);
+    }
+    const waiting=reg.waiting;
     if(waiting){
       waiting.postMessage({type:"SKIP_WAITING"});
       await Promise.race([
@@ -3083,18 +3110,28 @@ async function applyPendingBetaUpdate(){
           if(waiting.state==="activated"){resolve();return}
           waiting.addEventListener("statechange",()=>{if(waiting.state==="activated")resolve()});
         }),
-        new Promise(resolve=>setTimeout(resolve,5000))
+        new Promise(resolve=>setTimeout(resolve,7000))
       ]);
     }
-    sessionStorage.setItem("ectUpdateCompleted","1");
-    location.reload();
+    if(remoteBuild!==BETA_BUILD_ID||waiting||reg.waiting){
+      sessionStorage.setItem("ectUpdateCompleted","1");
+      // Le service worker est network-first : le rechargement récupère la page publiée la plus récente.
+      location.reload();
+      return;
+    }
+    updateStatus("Tu utilises déjà la dernière version ("+BETA_BUILD_ID+").");
+    showUpdateToast("CPGE Performance est déjà à jour.");
   }catch(error){
-    if(action){action.disabled=false;action.textContent="Mettre à jour maintenant";}
-    updateStatus("Impossible d’appliquer la mise à jour pour le moment. Tu peux continuer à utiliser l’application.");
+    updateStatus(error?.message||"Impossible d’appliquer la mise à jour. Réessaie avec Internet.");
+  }finally{
+    actions.forEach(button=>{
+      button.disabled=false;
+      button.textContent=button.id==="applyBetaUpdate"?"Mettre à jour maintenant":"Mettre à jour";
+    });
   }
 }
 // Identifiant de build indépendant du service worker : détecte aussi les mises à jour HTML/JS seules.
-const BETA_BUILD_ID="beta-2026-12-26-21";
+const BETA_BUILD_ID="beta-2026-12-26-22";
 const appBuildLabel=document.getElementById("appBuildLabel");
 if(appBuildLabel)appBuildLabel.textContent="Build bêta : "+BETA_BUILD_ID;
 const previousBetaBuild=localStorage.getItem("ectBetaBuildId");
