@@ -2432,25 +2432,35 @@ if(signedInPanel&&typeof MutationObserver!=="undefined"){
   new MutationObserver(syncFeedbackEmailField).observe(signedInPanel,{attributes:true,attributeFilter:["class"]});
 }
 if(feedbackForm){
-  feedbackForm.addEventListener("submit",event=>{
+  feedbackForm.addEventListener("submit",async event=>{
     event.preventDefault();
     syncFeedbackEmailField();
     const status=$("#feedbackStatus");
+    const button=$("#sendFeedback");
     const category=$("#feedbackCategory").value;
     const message=$("#feedbackMessage").value.trim();
     const email=String(cloudUser?.email||$("#feedbackEmail")?.value||"").trim();
+    const website=$("#feedbackWebsite")?.value||"";
     if(message.length<10){status.textContent="Ton message doit contenir au moins 10 caractères.";return}
-    const subject="[CPGE Performance] "+category;
-    const body=[
-      "Nouveau retour depuis CPGE Performance",
-      "",
-      "Catégorie : "+category,
-      "Adresse du compte / de réponse : "+(email||"Non renseignée"),
-      "",
-      message
-    ].join("\n");
-    status.textContent="Ton application e-mail va s’ouvrir. Vérifie le message puis appuie sur Envoyer.";
-    window.location.href="mailto:"+FEEDBACK_EMAIL+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+    button.disabled=true;
+    button.textContent="Envoi en cours…";
+    status.textContent="Transmission de ton retour…";
+    try{
+      const response=await fetch(SUPABASE_URL+"/functions/v1/send-feedback",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},
+        body:JSON.stringify({category,message,email,website})
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok||!result.ok)throw new Error(result.error||"L’envoi n’a pas abouti. Réessaie plus tard.");
+      status.textContent="Merci ! Ton retour a bien été transmis.";
+      $("#feedbackMessage").value="";
+    }catch(error){
+      status.textContent=error.message||"Impossible de transmettre ton retour. Vérifie ta connexion et réessaie.";
+    }finally{
+      button.disabled=false;
+      button.textContent="Envoyer mon retour";
+    }
   });
 }
 $("#cloudLogout").onclick=async()=>{
