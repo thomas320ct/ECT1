@@ -1798,8 +1798,8 @@ button#editDailyObjectives{
 <form id="feedbackForm">
 <label for="feedbackCategory">Type de retour</label>
 <select id="feedbackCategory" required><option value="Bug">Signaler un bug</option><option value="Suggestion">Proposer une amélioration</option><option value="Question">Poser une question</option></select>
-<label for="feedbackEmail">Ton adresse e-mail (facultatif, pour te répondre)</label>
-<input id="feedbackEmail" type="email" maxlength="254" autocomplete="email" placeholder="toi@exemple.fr">
+<div id="feedbackEmailField"><label for="feedbackEmail">Ton adresse e-mail (facultatif, pour te répondre)</label>
+<input id="feedbackEmail" type="email" maxlength="254" autocomplete="email" placeholder="toi@exemple.fr"></div>
 <label for="feedbackMessage">Ton message</label>
 <textarea id="feedbackMessage" rows="5" maxlength="3000" minlength="10" required placeholder="Décris ton problème ou ton idée (10 caractères minimum)…"></textarea>
 <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden"><label for="feedbackWebsite">Ne pas remplir</label><input id="feedbackWebsite" type="text" tabindex="-1" autocomplete="off"></div>
@@ -2419,20 +2419,33 @@ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_V_af6leK5R0SgW23BAEkQQ_p6hRZ_j_";
 const PUSH_VAPID_PUBLIC_KEY="BMsrYCSMZTWGwEBwttwUsRINUQkKiVllysvUJdCLSREQ8H1B2fWFBNS_NGimZJInjVE1ho2DH3cfQDCHaF_Z0qU";
 const FEEDBACK_EMAIL="segnigan08@gmail.com";
 const feedbackForm=$("#feedbackForm");
+function syncFeedbackEmailField(){
+  const field=$("#feedbackEmailField");
+  const input=$("#feedbackEmail");
+  const accountEmail=String(cloudUser?.email||"").trim();
+  if(field)field.hidden=!!accountEmail;
+  if(input&&accountEmail)input.value=accountEmail;
+}
+syncFeedbackEmailField();
+const signedInPanel=$("#cloudSignedIn");
+if(signedInPanel&&typeof MutationObserver!=="undefined"){
+  new MutationObserver(syncFeedbackEmailField).observe(signedInPanel,{attributes:true,attributeFilter:["class"]});
+}
 if(feedbackForm){
   feedbackForm.addEventListener("submit",event=>{
     event.preventDefault();
+    syncFeedbackEmailField();
     const status=$("#feedbackStatus");
     const category=$("#feedbackCategory").value;
     const message=$("#feedbackMessage").value.trim();
-    const email=$("#feedbackEmail").value.trim();
+    const email=String(cloudUser?.email||$("#feedbackEmail")?.value||"").trim();
     if(message.length<10){status.textContent="Ton message doit contenir au moins 10 caractères.";return}
     const subject="[CPGE Performance] "+category;
     const body=[
       "Nouveau retour depuis CPGE Performance",
       "",
       "Catégorie : "+category,
-      "Adresse de réponse : "+(email||"Non renseignée"),
+      "Adresse du compte / de réponse : "+(email||"Non renseignée"),
       "",
       message
     ].join("\n");
