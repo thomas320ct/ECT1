@@ -2990,7 +2990,7 @@ $("#checkUpdate").onclick=async()=>{
     });
     if(!response.ok)throw new Error("Le serveur ne répond pas correctement. Réessaie dans quelques instants.");
     const html=await response.text();
-    const remoteBuildMatch=html.match(/const\\s+BETA_BUILD_ID\\s*=\\s*["']([^"']+)["']/);
+    const remoteBuildMatch=html.match(/const\s+BETA_BUILD_ID\s*=\s*["']([^"']+)["']/);
     if(!remoteBuildMatch)throw new Error("Impossible de lire la version publiée. Réessaie plus tard.");
     const remoteBuild=remoteBuildMatch[1];
     const reg=appRegistration||await navigator.serviceWorker.ready;
