@@ -2648,7 +2648,10 @@ async function initCloud(){
   await activateCloudUser(sessionData.session?.user||null);
 }
 async function cloudAuth(mode,source="settings"){
-  if(!cloudClient){cloudStatus("Connexion indisponible : le service n’est pas encore initialisé.");return}
+  if(!cloudClient){
+    try{await initCloud()}catch(error){cloudStatus("Initialisation de la connexion impossible : "+(error?.message||"erreur inconnue"));return}
+  }
+  if(!cloudClient){cloudStatus("Connexion indisponible : le service n’a pas pu démarrer. Actualise la page et réessaie.");return}
   const prefix=source==="portal"?"portalCloud":"cloud";
   const email=String($("#"+prefix+"Email")?.value||"").trim();
   const password=String($("#"+prefix+"Password")?.value||"");
