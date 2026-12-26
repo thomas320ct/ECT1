@@ -1,4 +1,4 @@
-const CACHE = "ect-performance-v177";
+const CACHE = "ect-performance-beta-v1";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
@@ -13,7 +13,7 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key.startsWith("ect-performance-") && key !== CACHE)
+        keys.filter(key => key.startsWith("ect-performance-beta-") && key !== CACHE)
           .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
