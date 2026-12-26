@@ -3074,7 +3074,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
       const response=await fetch("./?betaUpdateCheck="+Date.now(),{cache:"no-store",headers:{"Cache-Control":"no-cache","Pragma":"no-cache"}});
       if(response.ok){
         const html=await response.text();
-        const match=html.match(/const\\s+BETA_BUILD_ID\\s*=\\s*["']([^"']+)["']/);
+        const match=html.match(/const\s+BETA_BUILD_ID\s*=\s*["']([^"']+)["']/);
         if(match&&match[1]!==BETA_BUILD_ID)showPendingBetaUpdate("La version "+match[1]);
       }
       await appRegistration.update();
