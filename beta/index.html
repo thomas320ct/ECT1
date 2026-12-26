@@ -3236,7 +3236,7 @@ $("#checkUpdate").onclick=async()=>{
             const action=document.getElementById("applyBetaUpdate");
             if(title)title.textContent="Une mise à jour est disponible";
             if(message)message.textContent="Une nouvelle version est installée en attente. Tu peux continuer à travailler et choisir quand l’appliquer.";
-            if(action){action.style.display="inline-flex";action.disabled=false;action.onclick=()=>{reg.waiting.postMessage({type:"SKIP_WAITING"});setTimeout(()=>location.reload(),800)};}
+            if(action){action.style.display="inline-flex";action.disabled=false;action.onclick=()=>window.applyPendingBetaUpdate?window.applyPendingBetaUpdate():location.reload();}
             if(notice)notice.style.display="block";
             if(status)status.textContent="Mise à jour prête. Elle ne sera pas appliquée automatiquement.";
           }else if(status)status.textContent="Aucune nouvelle mise à jour n’a été trouvée.";
