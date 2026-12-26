@@ -1845,7 +1845,7 @@ button#editDailyObjectives{
 <script>
 /* Démarrage indépendant : build visible même si le script principal rencontre une erreur. */
 (()=>{
-  const build="beta-2026-12-26-16";
+  const build="beta-2026-12-26-17";
   const label=document.getElementById("appBuildLabel");
   if(label)label.textContent="Build bêta : "+build;
   window.betaShowStartupDiagnostic=(message)=>{
@@ -2876,7 +2876,7 @@ $("#saveNewPassword").onclick=saveNewPassword;
 $("#portalLogin").onclick=()=>openPortalAuth("login");
 $("#portalSignup").onclick=()=>openPortalAuth("signup");
 $("#portalBack").onclick=restorePortalAuthForm;
-$("#portalVisitor").onclick=()=>{localStorage.setItem("cpgeVisitorMode","1");const portal=$("#authPortal");if(portal)portal.hidden=true};
+const portalVisitorButton=$("#portalVisitor");if(portalVisitorButton)portalVisitorButton.onclick=()=>{localStorage.setItem("cpgeVisitorMode","1");const portal=$("#authPortal");if(portal)portal.hidden=true};
 document.addEventListener("click",event=>{
   const button=event.target.closest("[data-toggle-password]");
   if(!button)return;
@@ -2974,7 +2974,7 @@ function showHomeUpdateNotice(){
   if(notice)notice.style.display="block";
 }
 // Identifiant de build indépendant du service worker : détecte aussi les mises à jour HTML/JS seules.
-const BETA_BUILD_ID="beta-2026-12-26-16";
+const BETA_BUILD_ID="beta-2026-12-26-17";
 const appBuildLabel=document.getElementById("appBuildLabel");
 if(appBuildLabel)appBuildLabel.textContent="Build bêta : "+BETA_BUILD_ID;
 const previousBetaBuild=localStorage.getItem("ectBetaBuildId");
