@@ -1,11 +1,11 @@
-const CACHE = "ect-performance-v177";
+const CACHE = "ect-performance-v178";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE)
       .then(cache => cache.addAll(FILES))
-      .then(() => self.skipWaiting())
+      .then(() => undefined)
   );
 });
 
@@ -16,7 +16,7 @@ self.addEventListener("activate", event => {
         keys.filter(key => key.startsWith("ect-performance-") && key !== CACHE)
           .map(key => caches.delete(key))
       ))
-      .then(() => self.clients.claim())
+      .then(() => undefined)
   );
 });
 
