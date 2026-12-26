@@ -1597,6 +1597,13 @@ button#editDailyObjectives{
 @keyframes splashPop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#appSplash img,#appSplash .splash-loader:after{animation:none}}
 
+
+/* Formulaire de compte : libellés blancs tant que l’utilisateur n’est pas connecté */
+#settings #accountSyncSettings #cloudSignedOut label{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+
 </style>
 </head>
 <body>
@@ -1838,7 +1845,7 @@ button#editDailyObjectives{
 <script>
 /* Démarrage indépendant : build visible même si le script principal rencontre une erreur. */
 (()=>{
-  const build="beta-2026-12-26-15";
+  const build="beta-2026-12-26-16";
   const label=document.getElementById("appBuildLabel");
   if(label)label.textContent="Build bêta : "+build;
   window.betaShowStartupDiagnostic=(message)=>{
@@ -2967,7 +2974,7 @@ function showHomeUpdateNotice(){
   if(notice)notice.style.display="block";
 }
 // Identifiant de build indépendant du service worker : détecte aussi les mises à jour HTML/JS seules.
-const BETA_BUILD_ID="beta-2026-12-26-15";
+const BETA_BUILD_ID="beta-2026-12-26-16";
 const appBuildLabel=document.getElementById("appBuildLabel");
 if(appBuildLabel)appBuildLabel.textContent="Build bêta : "+BETA_BUILD_ID;
 const previousBetaBuild=localStorage.getItem("ectBetaBuildId");
