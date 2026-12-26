@@ -755,6 +755,12 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
   -webkit-text-fill-color:#9ca3af!important;
 }
 
+/* Version de l’application : gris foncé lisible */
+#settings #appUpdateSettings .app-version strong{
+  color:#374151!important;
+  -webkit-text-fill-color:#374151!important;
+}
+
 /* Textes secondaires du compte et de la synchronisation en gris clair */
 #settings #accountSyncSettings #cloudAccountEmail,
 #settings #accountSyncSettings #cloudStatus{
@@ -2062,7 +2068,7 @@ async function loadDailyNews(force=false){
  if(!force&&cached?.date===todayKey){dailyNews=cached;renderNews();updateHomeNewsVisibility();return}
  if(status){status.classList.remove("hidden");status.textContent="Récupération de la sélection du jour…"}
  try{
-  const response=await fetch("./news/daily.json?ts="+Date.now(),{cache:"no-store"});
+  const response=await fetch("../news/daily.json?ts="+Date.now(),{cache:"no-store"});
   if(!response.ok)throw new Error("Flux quotidien indisponible");
   const payload=await response.json();
   if(payload.date!==todayKey||!Array.isArray(payload.articles)||!payload.articles.length)throw new Error("La sélection du jour n’est pas encore publiée.");
@@ -2848,7 +2854,7 @@ function showHomeUpdateNotice(){
   if(notice)notice.style.display="block";
 }
 // Identifiant de build indépendant du service worker : détecte aussi les mises à jour HTML/JS seules.
-const BETA_BUILD_ID="beta-2026-12-26-06";
+const BETA_BUILD_ID="beta-2026-12-26-07";
 const previousBetaBuild=localStorage.getItem("ectBetaBuildId");
 if(previousBetaBuild&&previousBetaBuild!==BETA_BUILD_ID){
   showUpdateToast("CPGE Performance – Bêta vient d’être mise à jour.");
