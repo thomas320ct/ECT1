@@ -1657,7 +1657,7 @@ button#editDailyObjectives{
 <button class="active" data-tab="home">Accueil</button><button data-tab="news">Actualités</button><button data-tab="planning">Planning</button><button data-tab="work">Séances</button><button data-tab="review">Révisions</button><button data-tab="errors">Carnet d’erreurs</button><button data-tab="settings">Réglages</button>
 </nav>
 <section id="home" class="page">
-<div id="homeUpdateNotice" class="update-notice" role="status" aria-live="polite"><button type="button" id="dismissUpdateNotice" aria-label="Fermer la notification">×</button><strong>CPGE Performance a été mise à jour !</strong><p>La dernière version est maintenant installée. Tes données personnelles ont été conservées.</p></div>
+<div id="homeUpdateNotice" class="update-notice" role="status" aria-live="polite"><button type="button" id="dismissUpdateNotice" aria-label="Fermer la notification">×</button><strong id="homeUpdateNoticeTitle">CPGE Performance a été mise à jour !</strong><p id="homeUpdateNoticeText">La dernière version est maintenant installée. Tes données personnelles ont été conservées.</p><button type="button" id="applyBetaUpdate" class="btn primary" style="display:none;margin-top:10px">Mettre à jour maintenant</button></div>
 
 <div class="card span12" id="homeNewsCard"><div class="row" style="justify-content:space-between"><h2>À la une aujourd’hui</h2><button class="btn" type="button" data-go="news">Toutes les actualités</button></div><div id="homeNewsPreview"><p class="muted tiny">Chargement des actualités du jour…</p></div></div>
 <div class="card span12" id="homePodcastCard"><details class="podcast-details"><summary>Podcasts pour progresser en langues</summary><div class="podcast-details-content"><p class="tiny">Des conversations et podcasts à écouter régulièrement pour entraîner ta compréhension orale.</p><span class="podcast-chip">YouTube</span><div id="homePodcastRecommendations"></div></div></details></div><div class="grid">
@@ -1845,7 +1845,7 @@ button#editDailyObjectives{
 <script>
 /* Démarrage indépendant : build visible même si le script principal rencontre une erreur. */
 (()=>{
-  const build="beta-2026-12-26-17";
+  const build="beta-2026-12-26-18";
   const label=document.getElementById("appBuildLabel");
   if(label)label.textContent="Build bêta : "+build;
   window.betaShowStartupDiagnostic=(message)=>{
@@ -2973,8 +2973,50 @@ function showHomeUpdateNotice(){
   const notice=$("#homeUpdateNotice");
   if(notice)notice.style.display="block";
 }
+let pendingBetaUpdateLabel="";
+function showPendingBetaUpdate(label="une nouvelle version"){
+  pendingBetaUpdateLabel=label;
+  const notice=$("#homeUpdateNotice");
+  const title=$("#homeUpdateNoticeTitle");
+  const message=$("#homeUpdateNoticeText");
+  const action=$("#applyBetaUpdate");
+  if(title)title.textContent="Une mise à jour est disponible";
+  if(message)message.textContent=""+label+" est prête. Tu peux continuer à travailler : rien ne sera rechargé sans ton accord. Installe-la quand tu as terminé.";
+  if(action){
+    action.style.display="inline-flex";
+    action.disabled=false;
+    action.onclick=applyPendingBetaUpdate;
+  }
+  if(notice)notice.style.display="block";
+  updateStatus("Mise à jour disponible. Elle ne sera appliquée que lorsque tu choisiras « Mettre à jour maintenant ».");
+}
+window.applyPendingBetaUpdate=applyPendingBetaUpdate;
+async function applyPendingBetaUpdate(){
+  const action=$("#applyBetaUpdate");
+  if(action){action.disabled=true;action.textContent="Préparation…";}
+  try{
+    const reg=appRegistration||( "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration("./") : null);
+    appRegistration=reg||appRegistration;
+    const waiting=reg?.waiting;
+    if(waiting){
+      waiting.postMessage({type:"SKIP_WAITING"});
+      await Promise.race([
+        new Promise(resolve=>{
+          if(waiting.state==="activated"){resolve();return}
+          waiting.addEventListener("statechange",()=>{if(waiting.state==="activated")resolve()});
+        }),
+        new Promise(resolve=>setTimeout(resolve,5000))
+      ]);
+    }
+    sessionStorage.setItem("ectUpdateCompleted","1");
+    location.reload();
+  }catch(error){
+    if(action){action.disabled=false;action.textContent="Mettre à jour maintenant";}
+    updateStatus("Impossible d’appliquer la mise à jour pour le moment. Tu peux continuer à utiliser l’application.");
+  }
+}
 // Identifiant de build indépendant du service worker : détecte aussi les mises à jour HTML/JS seules.
-const BETA_BUILD_ID="beta-2026-12-26-17";
+const BETA_BUILD_ID="beta-2026-12-26-18";
 const appBuildLabel=document.getElementById("appBuildLabel");
 if(appBuildLabel)appBuildLabel.textContent="Build bêta : "+BETA_BUILD_ID;
 const previousBetaBuild=localStorage.getItem("ectBetaBuildId");
@@ -2990,16 +3032,12 @@ if(sessionStorage.getItem("ectUpdateCompleted")==="1"){
 $("#dismissUpdateNotice").onclick=()=>{$("#homeUpdateNotice").style.display="none"};
 
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{
-    if(updateReloading)return;
-    updateReloading=true;
-    sessionStorage.setItem("ectUpdateCompleted","1");
-    location.reload();
-  });
+  // Aucun rechargement automatique sur controllerchange : l'utilisateur choisit quand appliquer la mise à jour.
 
   navigator.serviceWorker.register("./sw.js?build="+encodeURIComponent(BETA_BUILD_ID),{updateViaCache:"none"}).then(async reg=>{
     appRegistration=reg;
     updateStatus("Application connectée. Vérification des mises à jour…");
+    if(reg.waiting)showPendingBetaUpdate("Une mise à jour de l’application");
 
     reg.addEventListener("updatefound",()=>{
       const worker=reg.installing;
@@ -3008,7 +3046,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
       worker.addEventListener("statechange",()=>{
         if(worker.state==="installed"){
           if(navigator.serviceWorker.controller){
-            updateStatus("Nouvelle version installée. Actualisation…");
+            showPendingBetaUpdate("Une nouvelle version de l’application");
           }else{
             updateStatus("Application prête hors ligne.");
           }
@@ -3032,7 +3070,16 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
     const now=Date.now();
     if(now-lastUpdateCheck<30000)return;
     lastUpdateCheck=now;
-    try{await appRegistration.update()}catch(error){}
+    try{
+      const response=await fetch("./?betaUpdateCheck="+Date.now(),{cache:"no-store",headers:{"Cache-Control":"no-cache","Pragma":"no-cache"}});
+      if(response.ok){
+        const html=await response.text();
+        const match=html.match(/const\\s+BETA_BUILD_ID\\s*=\\s*["']([^"']+)["']/);
+        if(match&&match[1]!==BETA_BUILD_ID)showPendingBetaUpdate("La version "+match[1]);
+      }
+      await appRegistration.update();
+      if(appRegistration.waiting)showPendingBetaUpdate("Une mise à jour de l’application");
+    }catch(error){}
   }
   document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="visible")checkForUpdates();
@@ -3125,17 +3172,14 @@ $("#checkUpdate").onclick=async()=>{
     appRegistration=reg;
     await reg.update();
     if(remoteBuild!==BETA_BUILD_ID){
-      updateStatus("Une nouvelle version ("+remoteBuild+") est disponible. Actualisation…");
-      showUpdateToast("Nouvelle version disponible : actualisation de l’application.");
-      setTimeout(()=>location.reload(),900);
+      showPendingBetaUpdate("La version "+remoteBuild);
       return;
     }
     await new Promise(resolve=>setTimeout(resolve,900));
     if(reg.installing){
-      updateStatus("Une nouvelle version est détectée et son installation est en cours.");
+      updateStatus("Une nouvelle version est détectée et son installation est en cours. Tu seras averti lorsqu’elle sera prête.");
     }else if(reg.waiting){
-      updateStatus("Une mise à jour est prête. Elle sera appliquée au redémarrage de l’application.");
-      reg.waiting.postMessage({type:"SKIP_WAITING"});
+      showPendingBetaUpdate("Une mise à jour de l’application");
     }else{
       updateStatus("Tu utilises déjà la dernière version ("+BETA_BUILD_ID+").");
       showUpdateToast("CPGE Performance est déjà à jour.");
@@ -3172,14 +3216,31 @@ $("#checkUpdate").onclick=async()=>{
       if(!match)throw new Error("Impossible de lire la version publiée.");
       const current=document.documentElement.innerHTML.match(/const\s+BETA_BUILD_ID\s*=\s*["']([^"']+)["']/);
       if(current&&match[1]!==current[1]){
-        if(status)status.textContent="Nouvelle version trouvée : "+match[1]+". Actualisation…";
-        setTimeout(()=>location.reload(),900);
+        const title=document.getElementById("homeUpdateNoticeTitle");
+        const message=document.getElementById("homeUpdateNoticeText");
+        const notice=document.getElementById("homeUpdateNotice");
+        const action=document.getElementById("applyBetaUpdate");
+        if(title)title.textContent="Une mise à jour est disponible";
+        if(message)message.textContent="La version "+match[1]+" est prête. Tu peux continuer à travailler : rien ne sera rechargé sans ton accord.";
+        if(action){action.style.display="inline-flex";action.disabled=false;action.onclick=()=>window.applyPendingBetaUpdate?window.applyPendingBetaUpdate():location.reload();}
+        if(notice)notice.style.display="block";
+        if(status)status.textContent="Nouvelle version trouvée : "+match[1]+". Elle sera installée lorsque tu le décideras.";
       }else{
         if("serviceWorker" in navigator){
           const reg=await navigator.serviceWorker.getRegistration("./");
           if(reg)await reg.update();
-        }
-        if(status)status.textContent="Aucune nouvelle mise à jour n’a été trouvée.";
+          if(reg&&reg.waiting){
+            const title=document.getElementById("homeUpdateNoticeTitle");
+            const message=document.getElementById("homeUpdateNoticeText");
+            const notice=document.getElementById("homeUpdateNotice");
+            const action=document.getElementById("applyBetaUpdate");
+            if(title)title.textContent="Une mise à jour est disponible";
+            if(message)message.textContent="Une nouvelle version est installée en attente. Tu peux continuer à travailler et choisir quand l’appliquer.";
+            if(action){action.style.display="inline-flex";action.disabled=false;action.onclick=()=>{reg.waiting.postMessage({type:"SKIP_WAITING"});setTimeout(()=>location.reload(),800)};}
+            if(notice)notice.style.display="block";
+            if(status)status.textContent="Mise à jour prête. Elle ne sera pas appliquée automatiquement.";
+          }else if(status)status.textContent="Aucune nouvelle mise à jour n’a été trouvée.";
+        }else if(status)status.textContent="Aucune nouvelle mise à jour n’a été trouvée.";
         const toast=document.getElementById("updateToast");
         if(toast){toast.textContent="CPGE Performance est déjà à jour.";toast.style.display="block";setTimeout(()=>toast.style.display="none",4500);}
       }
