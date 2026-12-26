@@ -1792,9 +1792,9 @@ button#editDailyObjectives{
 <details><summary><strong>Pourquoi mes modifications n’apparaissent-elles pas sur un autre appareil ?</strong></summary><p>Vérifie que tu es connecté au même compte sur les deux appareils et que la connexion Internet fonctionne.</p></details>
 <details><summary><strong>Comment installer l’application sur iPhone ?</strong></summary><p>Ouvre CPGE Performance dans Safari, appuie sur Partager, puis « Sur l’écran d’accueil » et enfin « Ajouter ».</p></details>
 <details><summary><strong>Quizlet ne s’affiche pas ou n’est pas en français ?</strong></summary><p>Vérifie ta connexion. La langue et certaines fonctions du lecteur intégré dépendent des réglages et du contenu de Quizlet.</p></details>
-<details><summary><strong>Comment signaler un problème ?</strong></summary><p>Utilise le formulaire ci-dessous. Ton message sera envoyé à l’équipe de CPGE Performance.</p></details>
+<details><summary><strong>Comment signaler un problème ?</strong></summary><p>Utilise le formulaire ci-dessous. Ton message sera enregistré dans la boîte de réception de CPGE Performance.</p></details>
 </div>
-<div class="card"><h2>✉️ Envoyer un retour</h2><p class="muted tiny">Une anomalie, une idée d’amélioration ou une question ? Ton message sera transmis à l’équipe de CPGE Performance.</p>
+<div class="card"><h2>✉️ Envoyer un retour</h2><p class="muted tiny">Une anomalie, une idée d’amélioration ou une question ? Ton message sera enregistré dans la boîte de réception de CPGE Performance.</p>
 <form id="feedbackForm">
 <label for="feedbackCategory">Type de retour</label>
 <select id="feedbackCategory" required><option value="Bug">Signaler un bug</option><option value="Suggestion">Proposer une amélioration</option><option value="Question">Poser une question</option></select>
@@ -1806,7 +1806,7 @@ button#editDailyObjectives{
 <button class="btn primary" id="sendFeedback" type="submit">Envoyer mon retour</button>
 <p id="feedbackStatus" class="muted tiny" role="status" aria-live="polite"></p>
 </form>
-<p class="muted tiny">Les retours sont envoyés par e-mail à l’administrateur de l’application. N’inclus pas de mot de passe ni d’information sensible.</p>
+<p class="muted tiny">Ton retour est enregistré dans la base de données de l’application et consultable par son administrateur. N’inclus pas de mot de passe ni d’information sensible.</p>
 </div>
 </div>
 <div class="settings-panel hidden" id="settingsPanel-updates">
@@ -2417,7 +2417,6 @@ renderGoalQuiz();renderTasks();renderSubjects();renderCards();renderTimer();rend
 const SUPABASE_URL="https://crrwqskoraqxqwexjsic.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_V_af6leK5R0SgW23BAEkQQ_p6hRZ_j_";
 const PUSH_VAPID_PUBLIC_KEY="BMsrYCSMZTWGwEBwttwUsRINUQkKiVllysvUJdCLSREQ8H1B2fWFBNS_NGimZJInjVE1ho2DH3cfQDCHaF_Z0qU";
-const FEEDBACK_EMAIL="segnigan08@gmail.com";
 const feedbackForm=$("#feedbackForm");
 function syncFeedbackEmailField(){
   const field=$("#feedbackEmailField");
@@ -2446,17 +2445,29 @@ if(feedbackForm){
     button.textContent="Envoi en cours…";
     status.textContent="Transmission de ton retour…";
     try{
-      const response=await fetch(SUPABASE_URL+"/functions/v1/send-feedback",{
+      if(website){
+        status.textContent="Merci ! Ton retour a bien été enregistré.";
+        $("#feedbackMessage").value="";
+        return;
+      }
+      const response=await fetch(SUPABASE_URL+"/rest/v1/feedback_messages",{
         method:"POST",
-        headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},
-        body:JSON.stringify({category,message,email,website})
+        headers:{
+          "Content-Type":"application/json",
+          "apikey":SUPABASE_PUBLISHABLE_KEY,
+          "Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY,
+          "Prefer":"return=minimal"
+        },
+        body:JSON.stringify({category,message,email:email||null})
       });
-      const result=await response.json().catch(()=>({}));
-      if(!response.ok||!result.ok)throw new Error(result.error||"L’envoi n’a pas abouti. Réessaie plus tard.");
-      status.textContent="Merci ! Ton retour a bien été transmis.";
+      if(!response.ok){
+        const result=await response.json().catch(()=>({}));
+        throw new Error(result.message||result.error||"L’enregistrement n’a pas abouti. Réessaie plus tard.");
+      }
+      status.textContent="Merci ! Ton retour a bien été enregistré.";
       $("#feedbackMessage").value="";
     }catch(error){
-      status.textContent=error.message||"Impossible de transmettre ton retour. Vérifie ta connexion et réessaie.";
+      status.textContent=error.message||"Impossible d’enregistrer ton retour. Vérifie ta connexion et réessaie.";
     }finally{
       button.disabled=false;
       button.textContent="Envoyer mon retour";
