@@ -2509,10 +2509,7 @@ async function pullCloudData(){
   }
   const remote=row.payload||{};
   if(localHas){
-    const owner=localStorage.getItem("ectLocalOwner");
-    const localStampRaw=owner===userId
-      ?(localStorage.getItem("ectLocalModifiedAt:"+userId)||localStorage.getItem("ectLocalModifiedAt"))
-      :(!owner?localStorage.getItem("ectLocalModifiedAt"):localStorage.getItem("ectLocalModifiedAt:"+userId));
+    const localStampRaw=localStorage.getItem("ectLocalModifiedAt")||localStorage.getItem("ectLocalModifiedAt:"+userId);
     const localStamp=Number(localStampRaw)||0;
     const remoteStamp=Date.parse(row.updated_at||"")||0;
     if(localStamp>remoteStamp){
