@@ -1790,6 +1790,7 @@ button#editDailyObjectives{
 <div class="settings-panel hidden" id="settingsPanel-account">
 <div class="card" id="appearanceSettingsCard"><h2>🎨 Apparence de l’application</h2><p class="muted tiny">Choisis la couleur principale de CPGE Performance. Ton choix est conservé sur cet appareil et synchronisé avec ton compte si tu es connecté.</p><label for="colorThemeSelect">Palette de couleurs</label><select id="colorThemeSelect"><option value="blue">Bleu classique</option><option value="violet">Violet</option><option value="green">Vert</option><option value="burgundy">Rose</option><option value="orange">Orange</option></select><div class="theme-swatches" aria-label="Choisir une couleur"><button type="button" class="theme-swatch blue" data-theme-choice="blue" aria-label="Bleu classique" title="Bleu classique"></button><button type="button" class="theme-swatch violet" data-theme-choice="violet" aria-label="Violet" title="Violet"></button><button type="button" class="theme-swatch green" data-theme-choice="green" aria-label="Vert" title="Vert"></button><button type="button" class="theme-swatch burgundy" data-theme-choice="burgundy" aria-label="Rose" title="Rose"></button><button type="button" class="theme-swatch orange" data-theme-choice="orange" aria-label="Orange" title="Orange"></button></div><p class="muted tiny" id="colorThemeStatus" role="status">La couleur est appliquée immédiatement.</p></div>
 <div class="card"><h2>👤 Compte et synchronisation</h2><p class="muted tiny">Tes modifications sont synchronisées automatiquement entre tes appareils lorsque tu es connecté et que tu disposes d’une connexion Internet.</p><div id="accountSyncHome"></div><div id="accountSyncSettings"><div id="cloudSignedOut"><label>Adresse e-mail</label><input id="cloudEmail" type="email" autocomplete="email" placeholder="toi@exemple.fr"><label for="cloudPassword">Mot de passe</label><div class="password-field"><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Au moins 8 caractères"><button type="button" class="password-toggle" data-toggle-password="cloudPassword" aria-label="Afficher le mot de passe" aria-pressed="false">Afficher</button></div><label>Classe (obligatoire pour créer un compte)</label><select id="cloudTrack"><option value="">Choisir ma classe</option><option value="ECT1">ECT1</option><option value="ECT2">ECT2</option><option value="ECG1">ECG1</option><option value="ECG2">ECG2</option></select><label>Langue vivante B (obligatoire)</label><select id="cloudLvb"><option value="">Choisir ma LVB</option><option value="es">Espagnol</option><option value="de">Allemand</option><option value="ar">Arabe</option><option value="zh">Chinois</option><option value="it">Italien</option></select><div class="row" style="margin-top:10px"><button class="btn primary" id="cloudLogin" type="button">Se connecter</button><button class="btn" id="cloudSignup" type="button">Créer un compte</button></div><button type="button" class="auth-forgot-link" id="cloudForgotPassword">Mot de passe oublié ?</button></div><div id="cloudSignedIn" class="hidden"><p id="cloudAccountEmail" class="tiny"></p><button class="btn" id="cloudLogout" type="button">Se déconnecter</button></div><p id="cloudStatus" class="muted tiny" role="status" aria-live="polite">Non connecté. La sauvegarde locale continue de fonctionner.</p></div></div>
+<div class="card" id="betaProgramCard"><h2>🧪 Programme bêta</h2><p class="muted tiny">Teste les nouvelles fonctionnalités de CPGE Performance avant leur publication officielle. Les données de la bêta sont séparées de la version officielle.</p><div id="betaRequestArea"><p class="muted tiny">Connecte-toi pour demander l’accès au programme bêta.</p></div><div id="betaAdminArea" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>Gestion des demandes</h3><p class="muted tiny">Accepte, refuse ou remets en attente les demandes des utilisateurs.</p><div id="betaRequestsList" class="tiny">Chargement…</div></div></div>
 <div class="card"><h2>💾 Sauvegarde et données</h2><p class="muted tiny">Tu peux exporter une copie de tes données ou restaurer une sauvegarde précédente.</p><button class="btn" id="exportData">Exporter mes données</button><label for="importData">Importer une sauvegarde JSON</label><input type="file" id="importData" accept=".json,application/json"><button class="btn" id="clearData">Effacer toutes mes données</button></div>
 </div>
 <div class="settings-panel hidden" id="settingsPanel-help">
@@ -2431,6 +2432,61 @@ renderGoalQuiz();renderTasks();renderSubjects();renderCards();renderTimer();rend
 const SUPABASE_URL="https://crrwqskoraqxqwexjsic.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_V_af6leK5R0SgW23BAEkQQ_p6hRZ_j_";
 const PUSH_VAPID_PUBLIC_KEY="BMsrYCSMZTWGwEBwttwUsRINUQkKiVllysvUJdCLSREQ8H1B2fWFBNS_NGimZJInjVE1ho2DH3cfQDCHaF_Z0qU";
+const BETA_OWNER_EMAIL="segnigan08@gmail.com";
+async function loadBetaProgramPanel(){
+ const area=$("#betaRequestArea"),admin=$("#betaAdminArea");
+ if(!area)return;
+ if(!cloudUser||!cloudClient){area.innerHTML='<p class="muted tiny">Connecte-toi à ton compte CPGE Performance pour demander l’accès.</p>';admin?.classList.add("hidden");return;}
+ if((cloudUser.email||"").toLowerCase()===BETA_OWNER_EMAIL){
+  area.innerHTML='<p class="good tiny">Accès administrateur permanent activé pour ton compte.</p>';
+  admin?.classList.remove("hidden");
+  await loadBetaRequests();
+  return;
+ }
+ admin?.classList.add("hidden");
+ const {data:request,error}=await cloudClient.from("beta_access_requests").select("status,created_at").eq("user_id",cloudUser.id).maybeSingle();
+ if(error){area.innerHTML='<p class="bad tiny">Impossible de vérifier ta demande : '+escapeHtml(error.message)+'</p>';return;}
+ if(!request){
+  area.innerHTML='<p class="muted tiny">Tu peux demander à rejoindre le programme. Ta demande sera examinée manuellement.</p><button class="btn primary" id="betaRequestButton" type="button">Demander l’accès bêta</button>';
+  $("#betaRequestButton").onclick=submitBetaRequest;
+ }else if(request.status==="pending"){
+  area.innerHTML='<p class="tiny"><strong>Demande en attente</strong></p><p class="muted tiny">Ta demande a bien été enregistrée. Tu seras informé lorsque l’administrateur aura pris sa décision.</p>';
+ }else if(request.status==="approved"){
+  area.innerHTML='<p class="good tiny">Ta demande est acceptée. Tu peux accéder à la version bêta.</p><a class="btn primary" href="./beta/">Ouvrir CPGE Performance – Bêta</a>';
+ }else{
+  area.innerHTML='<p class="bad tiny">Ta demande a été refusée. Tu peux contacter l’administrateur pour demander un réexamen.</p>';
+ }
+}
+async function submitBetaRequest(){
+ const button=$("#betaRequestButton");
+ if(!cloudUser||!cloudClient)return;
+ if(button){button.disabled=true;button.textContent="Envoi…";}
+ const {error}=await cloudClient.from("beta_access_requests").insert({user_id:cloudUser.id,email:cloudUser.email,status:"pending"});
+ if(error){if(button){button.disabled=false;button.textContent="Demander l’accès bêta";}alert("Impossible d’envoyer la demande : "+error.message);return;}
+ await loadBetaProgramPanel();
+}
+async function loadBetaRequests(){
+ const list=$("#betaRequestsList");
+ if(!list||(cloudUser?.email||"").toLowerCase()!==BETA_OWNER_EMAIL)return;
+ list.textContent="Chargement des demandes…";
+ const {data:rows,error}=await cloudClient.from("beta_access_requests").select("user_id,email,status,created_at").order("created_at",{ascending:false});
+ if(error){list.textContent="Erreur : "+error.message;return;}
+ if(!rows?.length){list.innerHTML='<p class="muted">Aucune demande pour le moment.</p>';return;}
+ list.innerHTML=rows.map(row=>{
+  const date=new Date(row.created_at).toLocaleDateString("fr-FR");
+  const status=row.status==="pending"?"En attente":row.status==="approved"?"Acceptée":"Refusée";
+  const actions=row.status==="pending"?'<div class="row" style="margin-top:7px"><button class="btn primary" data-beta-approve="'+row.user_id+'">Accepter</button><button class="btn" data-beta-reject="'+row.user_id+'">Refuser</button></div>':'<button class="btn" style="margin-top:7px" data-beta-pending="'+row.user_id+'">Remettre en attente</button>';
+  return '<div style="padding:12px 0;border-bottom:1px solid var(--line)"><strong>'+escapeHtml(row.email)+'</strong><p class="muted tiny" style="margin:2px 0">Demande du '+date+' · '+status+'</p>'+actions+'</div>';
+ }).join("");
+ list.querySelectorAll("[data-beta-approve]").forEach(b=>b.onclick=()=>updateBetaRequest(b.dataset.betaApprove,"approved"));
+ list.querySelectorAll("[data-beta-reject]").forEach(b=>b.onclick=()=>updateBetaRequest(b.dataset.betaReject,"rejected"));
+ list.querySelectorAll("[data-beta-pending]").forEach(b=>b.onclick=()=>updateBetaRequest(b.dataset.betaPending,"pending"));
+}
+async function updateBetaRequest(userId,status){
+ const {error}=await cloudClient.from("beta_access_requests").update({status,updated_at:new Date().toISOString()}).eq("user_id",userId);
+ if(error){alert("Modification impossible : "+error.message);return;}
+ await loadBetaRequests();
+}
 function cloudStatus(message){
   const status=$("#cloudStatus");
   if(status)status.textContent=message;
@@ -2457,6 +2513,7 @@ function showCloudAccount(){
   if(signedIn)signedIn.classList.toggle("hidden",!cloudUser);
   if(accountEmail&&cloudUser)accountEmail.textContent="Connecté : "+(cloudUser.email||"adresse non disponible");
   syncFeedbackEmailField();
+  loadBetaProgramPanel();
 }
 function showAuthPortalIfNeeded(){
   const portal=$("#authPortal");
