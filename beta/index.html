@@ -1830,7 +1830,7 @@ button#editDailyObjectives{
 </div>
 </div>
 <div class="settings-panel hidden" id="settingsPanel-updates">
-<div class="card" id="appUpdateSettings"><h2>↻ Mise à jour de l’application</h2><p class="muted tiny">Recherche et installe les dernières améliorations sans supprimer tes données.</p><button class="btn primary" id="checkUpdate" type="button">Vérifier les mises à jour</button><p id="updateStatus" class="muted tiny" role="status" aria-live="polite">Prêt à rechercher les dernières améliorations.</p><div class="app-version"><span>CPGE PERFORMANCE</span><strong>Version bêta · basée sur 1.03.04</strong><small class="app-build">Build bêta : beta-2026-12-26-09</small><small>Ton espace de travail évolue avec tes besoins.</small></div></div>
+<div class="card" id="appUpdateSettings"><h2>↻ Mise à jour de l’application</h2><p class="muted tiny">Recherche et installe les dernières améliorations sans supprimer tes données.</p><button class="btn primary" id="checkUpdate" type="button">Vérifier les mises à jour</button><p id="updateStatus" class="muted tiny" role="status" aria-live="polite">Prêt à rechercher les dernières améliorations.</p><div class="app-version"><span>CPGE PERFORMANCE</span><strong>Version bêta · basée sur 1.03.04</strong><small class="app-build" id="appBuildLabel">Build bêta : chargement…</small><small>Ton espace de travail évolue avec tes besoins.</small></div></div>
 </div>
 </section>
 <div class="footer"><span class="footer-disclaimer">CPGE Performance est un outil personnel d'organisation et d'entraînement. Il ne remplace pas tes cours, tes enseignants ni les sujets officiels des concours.</span></div>
@@ -2679,7 +2679,14 @@ async function initCloud(){
     }).data.subscription;
     const {data:sessionData,error}=await cloudClient.auth.getSession();
     if(error)throw error;
-    await activateCloudUser(sessionData.session?.user||null);
+    const restoredSession=sessionData.session||null;
+    await activateCloudUser(restoredSession?.user||null);
+    if(!restoredSession){
+      const storedAuth=localStorage.getItem("cpge-performance-beta-auth-v1");
+      cloudStatus(storedAuth
+        ?"Une session est stockée sur cet appareil, mais Supabase ne l’a pas restaurée. Il faut diagnostiquer son contenu ou son expiration."
+        :"Aucune session persistante n’a été retrouvée sur cet appareil. Si tu viens de te connecter avant de fermer l’app, le stockage local n’a pas été conservé.");
+    }
     return cloudClient;
   })();
   try{
@@ -2854,7 +2861,9 @@ function showHomeUpdateNotice(){
   if(notice)notice.style.display="block";
 }
 // Identifiant de build indépendant du service worker : détecte aussi les mises à jour HTML/JS seules.
-const BETA_BUILD_ID="beta-2026-12-26-10";
+const BETA_BUILD_ID="beta-2026-12-26-11";
+const appBuildLabel=document.getElementById("appBuildLabel");
+if(appBuildLabel)appBuildLabel.textContent="Build bêta : "+BETA_BUILD_ID;
 const previousBetaBuild=localStorage.getItem("ectBetaBuildId");
 if(previousBetaBuild&&previousBetaBuild!==BETA_BUILD_ID){
   showUpdateToast("CPGE Performance – Bêta vient d’être mise à jour.");
