@@ -2444,7 +2444,8 @@ function betaSetGate(message,canRequest=false){
   gate.style.cssText="position:fixed;inset:0;z-index:99999;background:#f4f6fb;display:flex;align-items:center;justify-content:center;padding:22px;text-align:center";
   gate.innerHTML='<div class="card" style="max-width:480px;width:100%;padding:28px"><div style="font-size:34px">🧪</div><h2>Accès au programme bêta</h2><p id="betaGateMessage" class="muted"></p><p class="tiny muted">L’accès est réservé aux personnes autorisées par l’équipe CPGE Performance.</p><button class="btn primary hidden" type="button" id="betaGateRequest">Demander l’accès bêta</button><button class="btn" type="button" id="betaGateLogout" style="margin-top:8px">Se déconnecter</button></div>';
   document.body.appendChild(gate);
-  $("#betaGateLogout").onclick=async()=>{if(cloudClient)await cloudClient.auth.signOut();};\n  $("#betaGateRequest").onclick=betaSubmitRequest;
+  $("#betaGateLogout").onclick=async()=>{if(cloudClient)await cloudClient.auth.signOut();};
+  $("#betaGateRequest").onclick=betaSubmitRequest;
  }
  $("#betaGateMessage").textContent=message;
  gate.style.display="flex";
