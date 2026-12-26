@@ -1,4 +1,4 @@
-const CACHE = "ect-performance-v151";
+const CACHE = "ect-performance-v152";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
