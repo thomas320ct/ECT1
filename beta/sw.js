@@ -1,4 +1,4 @@
-const CACHE = "ect-performance-beta-v6";
+const CACHE = "ect-performance-beta-v7";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
@@ -49,7 +49,9 @@ self.addEventListener("push", event => {
     body: payload.body || "Une tâche de ton planning est prévue maintenant.",
     tag: payload.tag || "cpge-task-reminder",
     icon: "./icon.svg",
-    data: { url: payload.url || "./" }
+    data: { url: payload.url || "./", kind: payload.kind || "reminder" },
+    silent: false,
+    renotify: true
   }));
 });
 
