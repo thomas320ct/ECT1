@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 
 const FEEDS = [
   { url: "https://www.lemonde.fr/economie/rss_full.xml", category: "Économie", language: "fr", source: "Le Monde" },
@@ -99,7 +99,7 @@ const fresh = articles.filter(a => new Date(a.publishedAt).getTime() >= cutoff);
 const unique = [...new Map(fresh.map(a => [a.id, a])).values()];
 const pick = (language, category = null, count = 1) => unique
   .filter(a => a.language === language && (!category || a.category === category) && relevance(a) >= 2)
-  .sort((a, b) => relevance(b) - relevance(a) || new Date(b.publishedAt) - new Date(a.publishedAt))
+  .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt) || relevance(b) - relevance(a))
   .slice(0, count);
 let selected = [
   ...pick("fr", "Économie", 1),
@@ -117,6 +117,15 @@ selected = [...new Map(selected.map(a => [a.id, a])).values()]
 if (!selected.length) throw new Error("No relevant economic or political articles were retrieved; refusing to overwrite the previous daily file.");
 const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const output = { date, updatedAt: new Date().toISOString(), articles: selected, sources: [...new Set(selected.map(a => a.source))], feedErrors: results.filter(r => r.status === "rejected").length };
+if (process.env.GITHUB_EVENT_NAME === "schedule") {
+  try {
+    const previous = JSON.parse(await readFile("news/daily.json", "utf8"));
+    if (previous.date === date) {
+      console.log("Daily news already refreshed for " + date + "; skipping duplicate scheduled run.");
+      process.exit(0);
+    }
+  } catch {}
+}
 await mkdir("news", { recursive: true });
 await writeFile("news/daily.json", JSON.stringify(output, null, 2) + "\n");
 console.log("Published " + selected.length + " relevant economic and political articles for " + date + "; failed feeds: " + output.feedErrors);
