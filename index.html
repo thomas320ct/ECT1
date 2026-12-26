@@ -1518,6 +1518,8 @@ nav button.active, body .btn.primary, body button.primary, body a.btn.primary {
 .quizlet-player-head>div{display:flex;flex-direction:column;min-width:0}.quizlet-player-head small{color:var(--muted);font-size:12px}
 #quizletPlayer iframe{display:block;width:100%;height:520px;border:0;border-radius:13px;background:#fff}
 #quizletEmbedCode{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;min-height:110px}
+.quizlet-create-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.quizlet-create-actions .btn{flex:1 1 210px;min-width:0;max-width:100%;white-space:normal;text-align:center;line-height:1.3;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center;min-height:44px}
 @media(max-width:520px){.review-list-head{align-items:flex-start;flex-direction:column}.review-list-head select{max-width:none}.quizlet-set-row{align-items:flex-start;flex-direction:column}.quizlet-set-actions{width:100%}.quizlet-set-actions .btn{flex:1}.quizlet-player-head{align-items:flex-start}#quizletPlayer iframe{height:500px}}
 
 /* Le bouton d'ouverture « Modifier » doit avoir un texte blanc */
@@ -1689,7 +1691,7 @@ button#editDailyObjectives{
 <select id="quizletSetSubject"></select>
 <label for="quizletEmbedCode">Code d'intégration Quizlet</label>
 <textarea id="quizletEmbedCode" rows="4" placeholder="Colle ici le code HTML fourni par Quizlet (iframe)…"></textarea>
-<div class="row"><button class="btn primary" id="addQuizletSet" type="button">Ajouter à ma bibliothèque</button><a class="btn" href="https://quizlet.com/create-set" target="_blank" rel="noopener noreferrer">Créer une série sur Quizlet</a></div>
+<div class="row quizlet-create-actions"><button class="btn primary" id="addQuizletSet" type="button">Ajouter à ma bibliothèque</button><a class="btn" href="https://quizlet.com/create-set" target="_blank" rel="noopener noreferrer">Créer une série sur Quizlet</a></div>
 <p class="muted tiny">Pour obtenir le code : ouvre une série publique sur Quizlet → menu « … » → « Intégrer » → choisis un mode d'étude → « Copier le code HTML ». Colle ensuite ce code ci-dessus.</p>
 <p id="quizletAddStatus" class="muted tiny" role="status" aria-live="polite"></p>
 </div>
