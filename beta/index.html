@@ -2223,24 +2223,26 @@ let timerSeconds=timerDurationSeconds,timerId=null,timerEndAt=Number(localStorag
 function renderTimer(){$("#timer").textContent=String(Math.floor(timerSeconds/60)).padStart(2,"0")+":"+String(timerSeconds%60).padStart(2,"0")}
 let timerBackgroundAlarmQueue=Promise.resolve();
 function queueBackgroundTimerAlarm(action,dueAt){
-  timerBackgroundAlarmQueue=timerBackgroundAlarmQueue.catch(()=>false).then(async()=>{
-    if(!cloudClient||!cloudUser)return false;
+  timerBackgroundAlarmQueue=timerBackgroundAlarmQueue.catch(()=>null).then(async()=>{
+    if(!cloudClient)return {ok:false,message:"Connexion au compte indisponible : reconnecte-toi puis relance le minuteur."};
+    const {data:sessionData,error:sessionError}=await cloudClient.auth.getSession();
+    if(sessionError||!sessionData.session)return {ok:false,message:"Connecte-toi à ton compte pour programmer l’alarme en arrière-plan."};
     if(action==="schedule"){
-      if(!("serviceWorker" in navigator)||!("PushManager" in window))return false;
+      if(!("serviceWorker" in navigator)||!("PushManager" in window))return {ok:false,message:"Les notifications Push ne sont pas prises en charge sur cet appareil."};
       const registration=await navigator.serviceWorker.ready;
       const subscription=await registration.pushManager.getSubscription();
-      if(!subscription)return false;
+      if(!subscription)return {ok:false,message:"Aucun abonnement Push actif sur cet appareil. Active d’abord les notifications dans « Rappels du planning »."};
     }
     const {data:result,error}=await cloudClient.functions.invoke("push-notifications",{body:{
       action:action==="schedule"?"schedule_timer":"cancel_timer",
       appVariant:"beta",
       ...(action==="schedule"?{dueAt:new Date(dueAt).toISOString()}:{})
     }});
-    if(error||result?.error)throw new Error(result?.error||error?.message||"Échec de programmation de l’alarme.");
-    return true;
+    if(error||result?.error)throw new Error(result?.error||error?.message||"Le serveur n’a pas confirmé la programmation de l’alarme.");
+    return {ok:true};
   }).catch(error=>{
     console.error("Alarme du minuteur en arrière-plan :",error);
-    return false;
+    return {ok:false,message:error?.message||"Impossible de programmer l’alarme en arrière-plan."};
   });
   return timerBackgroundAlarmQueue;
 }
@@ -2259,9 +2261,9 @@ function playTimerAlarm(){try{if(timerAudioContext&&timerAudioContext.state==="r
 function stopTimer(){clearInterval(timerId);timerId=null;stopAmbientSound()}
 function tickTimer(){timerSeconds=Math.max(0,Math.ceil((timerEndAt-Date.now())/1000));renderTimer();if(timerSeconds<=0){stopTimer();timerEndAt=0;localStorage.removeItem("ectTimerEndAt");queueBackgroundTimerAlarm("cancel");playTimerAlarm();$("#sessionMsg").classList.remove("hidden");$("#sessionMsg").textContent="Minuteur terminé ! Prends quelques minutes pour faire ton débrief."}}
 if(timerEndAt>Date.now()){timerSeconds=Math.ceil((timerEndAt-Date.now())/1000);timerId=setInterval(tickTimer,250)}else if(timerEndAt){timerEndAt=0;localStorage.removeItem("ectTimerEndAt");timerSeconds=0}
-$("#timerStart").onclick=async()=>{if(timerId)return;await prepareTimerAudio();if(timerSeconds<=0)timerSeconds=timerDurationSeconds;timerEndAt=Date.now()+timerSeconds*1000;localStorage.setItem("ectTimerEndAt",String(timerEndAt));tickTimer();if(timerEndAt){startAmbientSound();timerId=setInterval(tickTimer,250);queueBackgroundTimerAlarm("schedule",timerEndAt).then(ok=>{if(ok)updateTimerAlarmStatus("Alarme du minuteur programmée : tu recevras une notification à la fin, même si l’application est en arrière-plan.");else updateTimerAlarmStatus("Alarme en arrière-plan non activée : connecte-toi et active les notifications Push dans « Rappels du planning ».")})}};
+$("#timerStart").onclick=async()=>{if(timerId)return;await prepareTimerAudio();if(timerSeconds<=0)timerSeconds=timerDurationSeconds;timerEndAt=Date.now()+timerSeconds*1000;localStorage.setItem("ectTimerEndAt",String(timerEndAt));tickTimer();if(timerEndAt){startAmbientSound();timerId=setInterval(tickTimer,250);queueBackgroundTimerAlarm("schedule",timerEndAt).then(result=>{if(result.ok)updateTimerAlarmStatus("Alarme du minuteur programmée : tu recevras une notification à la fin, même si l’application est en arrière-plan.");else updateTimerAlarmStatus(result.message)})}};
 $("#timerPause").onclick=()=>{if(timerEndAt){timerSeconds=Math.max(0,Math.ceil((timerEndAt-Date.now())/1000));}stopTimer();timerEndAt=0;localStorage.removeItem("ectTimerEndAt");queueBackgroundTimerAlarm("cancel");renderTimer()};$("#timerReset").onclick=()=>{stopTimer();timerEndAt=0;localStorage.removeItem("ectTimerEndAt");queueBackgroundTimerAlarm("cancel");timerSeconds=timerDurationSeconds;renderTimer()};
-function editTimerDuration(){const current=Math.max(1,Math.round(timerDurationSeconds/60));const value=prompt("Nouvelle durée du minuteur en minutes (1 à 240) :",String(current));if(value===null)return;const minutes=Number(value);if(!Number.isInteger(minutes)||minutes<1||minutes>240){alert("Saisis un nombre entier entre 1 et 240 minutes.");return;}timerDurationSeconds=minutes*60;localStorage.setItem("ectTimerDuration",String(timerDurationSeconds));if(timerId){timerSeconds=timerDurationSeconds;timerEndAt=Date.now()+timerSeconds*1000;localStorage.setItem("ectTimerEndAt",String(timerEndAt));queueBackgroundTimerAlarm("schedule",timerEndAt).then(ok=>{if(!ok)updateTimerAlarmStatus("Impossible de reprogrammer l’alarme en arrière-plan. Vérifie les notifications Push.")});}else{timerSeconds=timerDurationSeconds;}renderTimer()}
+function editTimerDuration(){const current=Math.max(1,Math.round(timerDurationSeconds/60));const value=prompt("Nouvelle durée du minuteur en minutes (1 à 240) :",String(current));if(value===null)return;const minutes=Number(value);if(!Number.isInteger(minutes)||minutes<1||minutes>240){alert("Saisis un nombre entier entre 1 et 240 minutes.");return;}timerDurationSeconds=minutes*60;localStorage.setItem("ectTimerDuration",String(timerDurationSeconds));if(timerId){timerSeconds=timerDurationSeconds;timerEndAt=Date.now()+timerSeconds*1000;localStorage.setItem("ectTimerEndAt",String(timerEndAt));queueBackgroundTimerAlarm("schedule",timerEndAt).then(result=>{if(!result.ok)updateTimerAlarmStatus(result.message)});}else{timerSeconds=timerDurationSeconds;}renderTimer()}
 $("#timer").onclick=editTimerDuration;$("#timer").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();editTimerDuration()}};
 const timerSoundSelect=$("#timerSound"),timerSoundVolume=$("#timerSoundVolume"),timerSoundVolumeLabel=$("#timerSoundVolumeLabel");
 if(timerSoundSelect){timerSoundSelect.value=localStorage.getItem("ectTimerSound")||"off";timerSoundSelect.addEventListener("change",()=>{localStorage.setItem("ectTimerSound",timerSoundSelect.value);if(timerId)startAmbientSound()})}
@@ -3178,12 +3180,13 @@ async function applyPendingBetaUpdate(){
       const installing=reg.installing;
       await Promise.race([
         new Promise(resolve=>{
-          if(installing.state==="installed"||installing.state==="activated"||installing.state==="redundant"){resolve();return}
-          installing.addEventListener("statechange",()=>{if(["installed","activated","redundant"].includes(installing.state))resolve()});
+          if(installing.state!=="installing"){resolve();return}
+          installing.addEventListener("statechange",()=>{if(installing.state!=="installing")resolve()});
         }),
-        new Promise(resolve=>setTimeout(resolve,12000))
+        new Promise(resolve=>setTimeout(resolve,15000))
       ]);
     }
+    if(reg.installing)throw new Error("La nouvelle version est encore en cours d’installation. Attends quelques secondes puis réessaie.");
     const waiting=reg.waiting;
     if(waiting){
       waiting.postMessage({type:"SKIP_WAITING"});
@@ -3195,12 +3198,13 @@ async function applyPendingBetaUpdate(){
         new Promise(resolve=>setTimeout(resolve,7000))
       ]);
     }
-    if(remoteBuild!==BETA_BUILD_ID||waiting||reg.waiting){
+    if(waiting||reg.waiting){
+      if(waiting.state!=="activated")throw new Error("L’activation de la mise à jour n’est pas terminée. Réessaie dans quelques instants.");
       sessionStorage.setItem("ectUpdateCompleted","1");
-      // Le service worker est network-first : le rechargement récupère la page publiée la plus récente.
       location.reload();
       return;
     }
+    if(remoteBuild!==BETA_BUILD_ID)throw new Error("La nouvelle version est détectée, mais son Service Worker n’est pas encore prêt. Réessaie dans quelques secondes.");
     updateStatus("Tu utilises déjà la dernière version ("+BETA_BUILD_ID+").");
     showUpdateToast("CPGE Performance est déjà à jour.");
   }catch(error){
@@ -3213,7 +3217,7 @@ async function applyPendingBetaUpdate(){
   }
 }
 // Identifiant de build indépendant du service worker : détecte aussi les mises à jour HTML/JS seules.
-const BETA_BUILD_ID="beta-2026-12-26-22";
+const BETA_BUILD_ID="beta-2026-12-26-23";
 const appBuildLabel=document.getElementById("appBuildLabel");
 if(appBuildLabel)appBuildLabel.textContent="Build bêta : "+BETA_BUILD_ID;
 const previousBetaBuild=localStorage.getItem("ectBetaBuildId");
@@ -3348,107 +3352,68 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   },5*60*1000);
 }
 
-$("#checkUpdate").onclick=async()=>{
-  const button=$("#checkUpdate");
-  button.disabled=true;
-  button.textContent="Vérification…";
-  updateStatus("Recherche d’une nouvelle version sur le serveur…");
-  try{
-    if(!("serviceWorker" in navigator))throw new Error("Les mises à jour ne sont pas prises en charge par ce navigateur.");
-    const response=await fetch("./?betaUpdateCheck="+Date.now(),{
-      method:"GET",
-      cache:"no-store",
-      headers:{"Cache-Control":"no-cache","Pragma":"no-cache"}
-    });
-    if(!response.ok)throw new Error("Le serveur ne répond pas correctement. Réessaie dans quelques instants.");
-    const html=await response.text();
-    const remoteBuildMatch=html.match(/const\s+BETA_BUILD_ID\s*=\s*["']([^"']+)["']/);
-    if(!remoteBuildMatch)throw new Error("Impossible de lire la version publiée. Réessaie plus tard.");
-    const remoteBuild=remoteBuildMatch[1];
-    const reg=appRegistration||await navigator.serviceWorker.ready;
-    appRegistration=reg;
-    await reg.update();
-    if(remoteBuild!==BETA_BUILD_ID){
-      showPendingBetaUpdate("La version "+remoteBuild);
-      return;
-    }
-    await new Promise(resolve=>setTimeout(resolve,900));
-    if(reg.installing){
-      updateStatus("Une nouvelle version est détectée et son installation est en cours. Tu seras averti lorsqu’elle sera prête.");
-    }else if(reg.waiting){
-      showPendingBetaUpdate("Une mise à jour de l’application");
-    }else{
-      updateStatus("Tu utilises déjà la dernière version ("+BETA_BUILD_ID+").");
-      showUpdateToast("CPGE Performance est déjà à jour.");
-    }
-  }catch(error){
-    updateStatus(error?.message||"Vérification impossible. Vérifie ta connexion puis réessaie.");
-  }finally{
-    button.disabled=false;
-    button.textContent="Vérifier les mises à jour";
-  }
-};
+
 
 
 </script>
+
 <script>
-/* Contrôle manuel des mises à jour, isolé du script principal. */
+/* Vérification unique : annonce une mise à jour seulement quand le nouveau worker est prêt. */
 (()=>{
   const button=document.getElementById("checkUpdate");
   if(!button)return;
+  const isBeta=location.pathname.includes("/beta/");
+  const currentBuild=isBeta?BETA_BUILD_ID:APP_BUILD_ID;
+  const showPending=isBeta?showPendingBetaUpdate:showPendingStableUpdate;
+  let checking=false;
   button.addEventListener("click",async event=>{
     event.preventDefault();
     event.stopImmediatePropagation();
-    if(button.dataset.checking==="1")return;
-    button.dataset.checking="1";
+    if(checking)return;
+    checking=true;
     button.disabled=true;
     button.textContent="Vérification…";
-    const status=document.getElementById("updateStatus");
-    if(status)status.textContent="Vérification…";
+    updateStatus("Recherche de la dernière version publiée…");
     try{
-      const response=await fetch("./?betaUpdateCheck="+Date.now(),{cache:"no-store",headers:{"Cache-Control":"no-cache","Pragma":"no-cache"}});
-      if(!response.ok)throw new Error("Serveur inaccessible. Vérifie ta connexion puis réessaie.");
+      const response=await fetch("./?updateCheck="+Date.now(),{cache:"no-store",headers:{"Cache-Control":"no-cache","Pragma":"no-cache"}});
+      if(!response.ok)throw new Error("Le serveur est inaccessible. Vérifie ta connexion puis réessaie.");
       const html=await response.text();
-      const match=html.match(/const\s+BETA_BUILD_ID\s*=\s*["']([^"']+)["']/);
+      const key=isBeta?"BETA_BUILD_ID":"APP_BUILD_ID";
+      const match=html.match(new RegExp("const\\s+"+key+"\\s*=\\s*[\"']([^\"']+)[\"']"));
       if(!match)throw new Error("Impossible de lire la version publiée.");
-      const current=document.documentElement.innerHTML.match(/const\s+BETA_BUILD_ID\s*=\s*["']([^"']+)["']/);
-      if(current&&match[1]!==current[1]){
-        const title=document.getElementById("homeUpdateNoticeTitle");
-        const message=document.getElementById("homeUpdateNoticeText");
-        const notice=document.getElementById("homeUpdateNotice");
-        const action=document.getElementById("applyBetaUpdate");
-        if(title)title.textContent="Une mise à jour est disponible";
-        if(message)message.textContent="La version "+match[1]+" est prête. Tu peux continuer à travailler : rien ne sera rechargé sans ton accord.";
-        if(action){action.style.display="inline-flex";action.disabled=false;action.onclick=()=>window.applyPendingBetaUpdate?window.applyPendingBetaUpdate():location.reload();}
-        if(notice)notice.style.display="block";
-        if(status)status.textContent="Nouvelle version trouvée : "+match[1]+". Elle sera installée lorsque tu le décideras.";
+      const remoteBuild=match[1];
+      let reg=appRegistration||await navigator.serviceWorker.getRegistration("./");
+      if(!reg)reg=await navigator.serviceWorker.register("./sw.js?build="+encodeURIComponent(currentBuild),{updateViaCache:"none"});
+      appRegistration=reg;
+      await reg.update();
+      const installing=reg.installing;
+      if(installing){
+        await Promise.race([
+          new Promise(resolve=>{
+            if(installing.state!=="installing"){resolve();return;}
+            installing.addEventListener("statechange",()=>{if(installing.state!=="installing")resolve();});
+          }),
+          new Promise(resolve=>setTimeout(resolve,15000))
+        ]);
+      }
+      if(reg.waiting){
+        showPending("La version "+remoteBuild);
+      }else if(reg.installing){
+        updateStatus("Mise à jour détectée ("+remoteBuild+") : installation en cours. Tu seras averti dès qu’elle sera prête.");
+      }else if(remoteBuild!==currentBuild){
+        updateStatus("La version "+remoteBuild+" est publiée, mais le Service Worker n’a pas encore terminé sa préparation. Réessaie dans quelques secondes.");
       }else{
-        if("serviceWorker" in navigator){
-          const reg=await navigator.serviceWorker.getRegistration("./");
-          if(reg)await reg.update();
-          if(reg&&reg.waiting){
-            const title=document.getElementById("homeUpdateNoticeTitle");
-            const message=document.getElementById("homeUpdateNoticeText");
-            const notice=document.getElementById("homeUpdateNotice");
-            const action=document.getElementById("applyBetaUpdate");
-            if(title)title.textContent="Une mise à jour est disponible";
-            if(message)message.textContent="Une nouvelle version est installée en attente. Tu peux continuer à travailler et choisir quand l’appliquer.";
-            if(action){action.style.display="inline-flex";action.disabled=false;action.onclick=()=>window.applyPendingBetaUpdate?window.applyPendingBetaUpdate():location.reload();}
-            if(notice)notice.style.display="block";
-            if(status)status.textContent="Mise à jour prête. Elle ne sera pas appliquée automatiquement.";
-          }else if(status)status.textContent="Aucune nouvelle mise à jour n’a été trouvée.";
-        }else if(status)status.textContent="Aucune nouvelle mise à jour n’a été trouvée.";
-        const toast=document.getElementById("updateToast");
-        if(toast){toast.textContent="CPGE Performance est déjà à jour.";toast.style.display="block";setTimeout(()=>toast.style.display="none",4500);}
+        updateStatus("Tu utilises déjà la dernière version ("+currentBuild+").");
+        showUpdateToast("CPGE Performance est déjà à jour.");
       }
     }catch(error){
-      if(status)status.textContent=error?.message||"Vérification impossible. Réessaie.";
+      updateStatus(error?.message||"Vérification impossible. Vérifie ta connexion puis réessaie.");
     }finally{
+      checking=false;
       button.disabled=false;
-      button.dataset.checking="0";
       button.textContent="Vérifier les mises à jour";
     }
-  },{capture:true});
+  },true);
 })();
 </script>
 </body></html>
