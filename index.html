@@ -2109,24 +2109,26 @@ let timerSeconds=timerDurationSeconds,timerId=null,timerEndAt=Number(localStorag
 function renderTimer(){$("#timer").textContent=String(Math.floor(timerSeconds/60)).padStart(2,"0")+":"+String(timerSeconds%60).padStart(2,"0")}
 let timerBackgroundAlarmQueue=Promise.resolve();
 function queueBackgroundTimerAlarm(action,dueAt){
-  timerBackgroundAlarmQueue=timerBackgroundAlarmQueue.catch(()=>false).then(async()=>{
-    if(!cloudClient||!cloudUser)return false;
+  timerBackgroundAlarmQueue=timerBackgroundAlarmQueue.catch(()=>null).then(async()=>{
+    if(!cloudClient)return {ok:false,message:"Connexion au compte indisponible : reconnecte-toi puis relance le minuteur."};
+    const {data:sessionData,error:sessionError}=await cloudClient.auth.getSession();
+    if(sessionError||!sessionData.session)return {ok:false,message:"Connecte-toi à ton compte pour programmer l’alarme en arrière-plan."};
     if(action==="schedule"){
-      if(!("serviceWorker" in navigator)||!("PushManager" in window))return false;
+      if(!("serviceWorker" in navigator)||!("PushManager" in window))return {ok:false,message:"Les notifications Push ne sont pas prises en charge sur cet appareil."};
       const registration=await navigator.serviceWorker.ready;
       const subscription=await registration.pushManager.getSubscription();
-      if(!subscription)return false;
+      if(!subscription)return {ok:false,message:"Aucun abonnement Push actif sur cet appareil. Active d’abord les notifications dans « Rappels du planning »."};
     }
     const {data:result,error}=await cloudClient.functions.invoke("push-notifications",{body:{
       action:action==="schedule"?"schedule_timer":"cancel_timer",
       appVariant:"stable",
       ...(action==="schedule"?{dueAt:new Date(dueAt).toISOString()}:{})
     }});
-    if(error||result?.error)throw new Error(result?.error||error?.message||"Échec de programmation de l’alarme.");
-    return true;
+    if(error||result?.error)throw new Error(result?.error||error?.message||"Le serveur n’a pas confirmé la programmation de l’alarme.");
+    return {ok:true};
   }).catch(error=>{
     console.error("Alarme du minuteur en arrière-plan :",error);
-    return false;
+    return {ok:false,message:error?.message||"Impossible de programmer l’alarme en arrière-plan."};
   });
   return timerBackgroundAlarmQueue;
 }
@@ -2145,9 +2147,9 @@ function playTimerAlarm(){try{if(timerAudioContext&&timerAudioContext.state==="r
 function stopTimer(){clearInterval(timerId);timerId=null;stopAmbientSound()}
 function tickTimer(){timerSeconds=Math.max(0,Math.ceil((timerEndAt-Date.now())/1000));renderTimer();if(timerSeconds<=0){stopTimer();timerEndAt=0;localStorage.removeItem("ectTimerEndAt");queueBackgroundTimerAlarm("cancel");playTimerAlarm();$("#sessionMsg").classList.remove("hidden");$("#sessionMsg").textContent="Minuteur terminé ! Prends quelques minutes pour faire ton débrief."}}
 if(timerEndAt>Date.now()){timerSeconds=Math.ceil((timerEndAt-Date.now())/1000);timerId=setInterval(tickTimer,250)}else if(timerEndAt){timerEndAt=0;localStorage.removeItem("ectTimerEndAt");timerSeconds=0}
-$("#timerStart").onclick=async()=>{if(timerId)return;await prepareTimerAudio();if(timerSeconds<=0)timerSeconds=timerDurationSeconds;timerEndAt=Date.now()+timerSeconds*1000;localStorage.setItem("ectTimerEndAt",String(timerEndAt));tickTimer();if(timerEndAt){startAmbientSound();timerId=setInterval(tickTimer,250);queueBackgroundTimerAlarm("schedule",timerEndAt).then(ok=>{if(ok)updateTimerAlarmStatus("Alarme du minuteur programmée : tu recevras une notification à la fin, même si l’application est en arrière-plan.");else updateTimerAlarmStatus("Alarme en arrière-plan non activée : connecte-toi et active les notifications Push dans « Rappels du planning ».")})}};
+$("#timerStart").onclick=async()=>{if(timerId)return;await prepareTimerAudio();if(timerSeconds<=0)timerSeconds=timerDurationSeconds;timerEndAt=Date.now()+timerSeconds*1000;localStorage.setItem("ectTimerEndAt",String(timerEndAt));tickTimer();if(timerEndAt){startAmbientSound();timerId=setInterval(tickTimer,250);queueBackgroundTimerAlarm("schedule",timerEndAt).then(result=>{if(result.ok)updateTimerAlarmStatus("Alarme du minuteur programmée : tu recevras une notification à la fin, même si l’application est en arrière-plan.");else updateTimerAlarmStatus(result.message)})}};
 $("#timerPause").onclick=()=>{if(timerEndAt){timerSeconds=Math.max(0,Math.ceil((timerEndAt-Date.now())/1000));}stopTimer();timerEndAt=0;localStorage.removeItem("ectTimerEndAt");queueBackgroundTimerAlarm("cancel");renderTimer()};$("#timerReset").onclick=()=>{stopTimer();timerEndAt=0;localStorage.removeItem("ectTimerEndAt");queueBackgroundTimerAlarm("cancel");timerSeconds=timerDurationSeconds;renderTimer()};
-function editTimerDuration(){const current=Math.max(1,Math.round(timerDurationSeconds/60));const value=prompt("Nouvelle durée du minuteur en minutes (1 à 240) :",String(current));if(value===null)return;const minutes=Number(value);if(!Number.isInteger(minutes)||minutes<1||minutes>240){alert("Saisis un nombre entier entre 1 et 240 minutes.");return;}timerDurationSeconds=minutes*60;localStorage.setItem("ectTimerDuration",String(timerDurationSeconds));if(timerId){timerSeconds=timerDurationSeconds;timerEndAt=Date.now()+timerSeconds*1000;localStorage.setItem("ectTimerEndAt",String(timerEndAt));queueBackgroundTimerAlarm("schedule",timerEndAt).then(ok=>{if(!ok)updateTimerAlarmStatus("Impossible de reprogrammer l’alarme en arrière-plan. Vérifie les notifications Push.")});}else{timerSeconds=timerDurationSeconds;}renderTimer()}
+function editTimerDuration(){const current=Math.max(1,Math.round(timerDurationSeconds/60));const value=prompt("Nouvelle durée du minuteur en minutes (1 à 240) :",String(current));if(value===null)return;const minutes=Number(value);if(!Number.isInteger(minutes)||minutes<1||minutes>240){alert("Saisis un nombre entier entre 1 et 240 minutes.");return;}timerDurationSeconds=minutes*60;localStorage.setItem("ectTimerDuration",String(timerDurationSeconds));if(timerId){timerSeconds=timerDurationSeconds;timerEndAt=Date.now()+timerSeconds*1000;localStorage.setItem("ectTimerEndAt",String(timerEndAt));queueBackgroundTimerAlarm("schedule",timerEndAt).then(result=>{if(!result.ok)updateTimerAlarmStatus(result.message)});}else{timerSeconds=timerDurationSeconds;}renderTimer()}
 $("#timer").onclick=editTimerDuration;$("#timer").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();editTimerDuration()}};
 const timerSoundSelect=$("#timerSound"),timerSoundVolume=$("#timerSoundVolume"),timerSoundVolumeLabel=$("#timerSoundVolumeLabel");
 if(timerSoundSelect){timerSoundSelect.value=localStorage.getItem("ectTimerSound")||"off";timerSoundSelect.addEventListener("change",()=>{localStorage.setItem("ectTimerSound",timerSoundSelect.value);if(timerId)startAmbientSound()})}
@@ -2867,7 +2869,7 @@ ECT2:{"Management":[{q:"Un avantage concurrentiel durable repose notamment sur :
 ECG1:{"ESH / HGG":[{q:"En économie, le coût d’opportunité désigne :",o:["La valeur de la meilleure option à laquelle on renonce","Le coût comptable total","Le prix affiché d’un produit"],a:0,e:"Le coût d’opportunité mesure la valeur de la meilleure alternative abandonnée."}],"Mathématiques":[{q:"La dérivée de f(x)=x³ est :",o:["x²","3x²","3x"],a:1,e:"La règle de dérivation donne (xⁿ)'=n xⁿ⁻¹, donc 3x²."}]},
 ECG2:{"ESH / HGG":[{q:"La mondialisation contemporaine se caractérise notamment par :",o:["L’intensification des interdépendances","La disparition des échanges","La fin des flux de capitaux"],a:0,e:"La mondialisation intensifie les flux et les interdépendances économiques, politiques et culturelles."}],"Mathématiques":[{q:"Si X suit une loi binomiale B(n,p), son espérance vaut :",o:["np","n/p","pⁿ"],a:0,e:"L’espérance d’une loi binomiale B(n,p) est np."}]}
 };
-const APP_BUILD_ID="stable-2026-12-26-01";
+const APP_BUILD_ID="stable-2026-12-26-02";
 let appRegistration=null;
 let updateReloading=false;
 let updateToastTimer=null;
@@ -2897,7 +2899,7 @@ if(sessionStorage.getItem("ectUpdateCompleted")==="1"){
 $("#dismissUpdateNotice").onclick=()=>{$("#homeUpdateNotice").style.display="none"};
 
 function showPendingStableUpdate(label="une nouvelle version"){const title=$("#homeUpdateNoticeTitle"),message=$("#homeUpdateNoticeText"),action=$("#applyStableUpdate"),notice=$("#homeUpdateNotice");if(title)title.textContent="Une mise à jour est disponible";if(message)message.textContent=label+" est prête. Tu peux continuer à travailler : rien ne sera rechargé sans ton accord. Installe-la quand tu as terminé.";if(action){action.style.display="inline-flex";action.disabled=false;action.onclick=applyPendingStableUpdate}if(notice)notice.style.display="block";updateStatus("Mise à jour disponible. Elle ne sera appliquée que lorsque tu choisiras « Mettre à jour maintenant ».")}
-async function applyPendingStableUpdate(){const actions=[$("#applyStableUpdate"),$("#applyLatestUpdate")].filter(Boolean);actions.forEach(button=>{button.disabled=true;button.textContent="Mise à jour…"});try{if(!("serviceWorker" in navigator))throw new Error("Les mises à jour ne sont pas prises en charge par ce navigateur.");const response=await fetch("./?updateApplyCheck="+Date.now(),{cache:"no-store",headers:{"Cache-Control":"no-cache","Pragma":"no-cache"}});if(!response.ok)throw new Error("Le serveur est inaccessible. Vérifie ta connexion puis réessaie.");const remoteHtml=await response.text(),match=remoteHtml.match(/const\s+APP_BUILD_ID\s*=\s*["']([^"']+)["']/);if(!match)throw new Error("Impossible de lire la dernière version publiée.");const remoteBuild=match[1];let reg=appRegistration||await navigator.serviceWorker.getRegistration("./");if(!reg)reg=await navigator.serviceWorker.register("./sw.js?build="+encodeURIComponent(APP_BUILD_ID),{updateViaCache:"none"});appRegistration=reg;await reg.update();if(reg.installing){const worker=reg.installing;await Promise.race([new Promise(resolve=>{if(["installed","activated","redundant"].includes(worker.state)){resolve();return}worker.addEventListener("statechange",()=>{if(["installed","activated","redundant"].includes(worker.state))resolve()})}),new Promise(resolve=>setTimeout(resolve,12000))])}const waiting=reg.waiting;if(waiting){updateReloading=true;sessionStorage.setItem("ectUpdateCompleted","1");waiting.postMessage({type:"SKIP_WAITING"});await Promise.race([new Promise(resolve=>{if(waiting.state==="activated"){resolve();return}waiting.addEventListener("statechange",()=>{if(waiting.state==="activated")resolve()})}),new Promise(resolve=>setTimeout(resolve,7000))])}if(remoteBuild!==APP_BUILD_ID||waiting||reg.waiting){sessionStorage.setItem("ectUpdateCompleted","1");location.reload();return}updateStatus("Tu utilises déjà la dernière version ("+APP_BUILD_ID+").");showUpdateToast("CPGE Performance est déjà à jour.")}catch(error){updateStatus(error?.message||"Impossible d’appliquer la mise à jour. Réessaie avec Internet.")}finally{actions.forEach(button=>{button.disabled=false;button.textContent=button.id==="applyStableUpdate"?"Mettre à jour maintenant":"Mettre à jour"})}}
+async function applyPendingStableUpdate(){const actions=[$("#applyStableUpdate"),$("#applyLatestUpdate")].filter(Boolean);actions.forEach(button=>{button.disabled=true;button.textContent="Mise à jour…"});try{if(!("serviceWorker" in navigator))throw new Error("Les mises à jour ne sont pas prises en charge par ce navigateur.");const response=await fetch("./?updateApplyCheck="+Date.now(),{cache:"no-store",headers:{"Cache-Control":"no-cache","Pragma":"no-cache"}});if(!response.ok)throw new Error("Le serveur est inaccessible. Vérifie ta connexion puis réessaie.");const remoteHtml=await response.text(),match=remoteHtml.match(/const\s+APP_BUILD_ID\s*=\s*["']([^"']+)["']/);if(!match)throw new Error("Impossible de lire la dernière version publiée.");const remoteBuild=match[1];let reg=appRegistration||await navigator.serviceWorker.getRegistration("./");if(!reg)reg=await navigator.serviceWorker.register("./sw.js?build="+encodeURIComponent(APP_BUILD_ID),{updateViaCache:"none"});appRegistration=reg;await reg.update();if(reg.installing){const worker=reg.installing;await Promise.race([new Promise(resolve=>{if(["installed","activated","redundant"].includes(worker.state)){resolve();return}worker.addEventListener("statechange",()=>{if(["installed","activated","redundant"].includes(worker.state))resolve()})}),new Promise(resolve=>setTimeout(resolve,12000))])}if(reg.installing)throw new Error("La nouvelle version est encore en cours d’installation. Attends quelques secondes puis réessaie.");const waiting=reg.waiting;if(waiting){updateReloading=true;sessionStorage.setItem("ectUpdateCompleted","1");waiting.postMessage({type:"SKIP_WAITING"});const activated=await Promise.race([new Promise(resolve=>{if(waiting.state==="activated"){resolve(true);return}waiting.addEventListener("statechange",()=>{if(waiting.state==="activated")resolve(true);if(waiting.state==="redundant")resolve(false)})}),new Promise(resolve=>setTimeout(()=>resolve(false),12000))]);if(!activated)throw new Error("L’activation de la mise à jour n’est pas terminée. Réessaie dans quelques instants.");sessionStorage.setItem("ectUpdateCompleted","1");location.reload();return}if(remoteBuild!==APP_BUILD_ID)throw new Error("La nouvelle version est détectée, mais son Service Worker n’est pas encore prêt. Réessaie dans quelques secondes.");updateStatus("Tu utilises déjà la dernière version ("+APP_BUILD_ID+").");showUpdateToast("CPGE Performance est déjà à jour.")}catch(error){updateStatus(error?.message||"Impossible d’appliquer la mise à jour. Réessaie avec Internet.")}finally{actions.forEach(button=>{button.disabled=false;button.textContent=button.id==="applyStableUpdate"?"Mettre à jour maintenant":"Mettre à jour"})}}
 const applyLatestUpdateButton=$("#applyLatestUpdate");if(applyLatestUpdateButton)applyLatestUpdateButton.onclick=applyPendingStableUpdate;
 
 
@@ -2943,7 +2945,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
     lastUpdateCheck=now;
     try{await appRegistration.update()}catch(error){}
   }
-  $("#checkUpdate").onclick=async()=>{updateStatus("Recherche des mises à jour…");if(!appRegistration){updateStatus("Le service de mise à jour n’est pas encore prêt.");return}try{await appRegistration.update();if(appRegistration.waiting)showPendingStableUpdate("Une nouvelle version de CPGE Performance");else updateStatus("Tu utilises déjà la dernière version ("+APP_BUILD_ID+").")}catch(error){updateStatus("Vérification impossible pour le moment. Réessaie avec Internet.")}};
+
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkForUpdates()});
 
 /* Installation guidée PWA */
@@ -3012,30 +3014,67 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   },5*60*1000);
 }
 
-$("#checkUpdate").onclick=async()=>{
-  const button=$("#checkUpdate");
-  button.disabled=true;
-  button.textContent="Vérification…";
-  try{
-    const reg=appRegistration||await navigator.serviceWorker.getRegistration("./");
-    if(!reg)throw new Error("Service de mise à jour indisponible. Connecte-toi à Internet puis réessaie.");
-    appRegistration=reg;
-    await reg.update();
-    await new Promise(resolve=>setTimeout(resolve,1800));
-    if(reg.installing){
-      updateStatus("Une nouvelle version est en cours d’installation. Elle s’ouvrira automatiquement.");
-    }else{
-      updateStatus("Tu utilises déjà la dernière version.");
-      showUpdateToast("CPGE Performance est déjà à jour.");
+
+
+
+</script>
+<script>
+/* Vérification unique : annonce une mise à jour seulement quand le nouveau worker est prêt. */
+(()=>{
+  const button=document.getElementById("checkUpdate");
+  if(!button)return;
+  const isBeta=location.pathname.includes("/beta/");
+  const currentBuild=isBeta?BETA_BUILD_ID:APP_BUILD_ID;
+  const showPending=isBeta?showPendingBetaUpdate:showPendingStableUpdate;
+  let checking=false;
+  button.addEventListener("click",async event=>{
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if(checking)return;
+    checking=true;
+    button.disabled=true;
+    button.textContent="Vérification…";
+    updateStatus("Recherche de la dernière version publiée…");
+    try{
+      const response=await fetch("./?updateCheck="+Date.now(),{cache:"no-store",headers:{"Cache-Control":"no-cache","Pragma":"no-cache"}});
+      if(!response.ok)throw new Error("Le serveur est inaccessible. Vérifie ta connexion puis réessaie.");
+      const html=await response.text();
+      const key=isBeta?"BETA_BUILD_ID":"APP_BUILD_ID";
+      const match=html.match(new RegExp("const\\s+"+key+"\\s*=\\s*[\"']([^\"']+)[\"']"));
+      if(!match)throw new Error("Impossible de lire la version publiée.");
+      const remoteBuild=match[1];
+      let reg=appRegistration||await navigator.serviceWorker.getRegistration("./");
+      if(!reg)reg=await navigator.serviceWorker.register("./sw.js?build="+encodeURIComponent(currentBuild),{updateViaCache:"none"});
+      appRegistration=reg;
+      await reg.update();
+      const installing=reg.installing;
+      if(installing){
+        await Promise.race([
+          new Promise(resolve=>{
+            if(installing.state!=="installing"){resolve();return;}
+            installing.addEventListener("statechange",()=>{if(installing.state!=="installing")resolve();});
+          }),
+          new Promise(resolve=>setTimeout(resolve,15000))
+        ]);
+      }
+      if(reg.waiting){
+        showPending("La version "+remoteBuild);
+      }else if(reg.installing){
+        updateStatus("Mise à jour détectée ("+remoteBuild+") : installation en cours. Tu seras averti dès qu’elle sera prête.");
+      }else if(remoteBuild!==currentBuild){
+        updateStatus("La version "+remoteBuild+" est publiée, mais le Service Worker n’a pas encore terminé sa préparation. Réessaie dans quelques secondes.");
+      }else{
+        updateStatus("Tu utilises déjà la dernière version ("+currentBuild+").");
+        showUpdateToast("CPGE Performance est déjà à jour.");
+      }
+    }catch(error){
+      updateStatus(error?.message||"Vérification impossible. Vérifie ta connexion puis réessaie.");
+    }finally{
+      checking=false;
+      button.disabled=false;
+      button.textContent="Vérifier les mises à jour";
     }
-  }catch(error){
-    updateStatus(error.message||"Vérification impossible. Réessaie avec Internet.");
-  }finally{
-    button.disabled=false;
-    button.textContent="Vérifier les mises à jour";
-  }
-};
-
-
+  },true);
+})();
 </script>
 </body></html>
