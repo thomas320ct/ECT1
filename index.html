@@ -2872,7 +2872,7 @@ ECG1:{"ESH / HGG":[{q:"En économie, le coût d’opportunité désigne :",o:["L
 ECG2:{"ESH / HGG":[{q:"La mondialisation contemporaine se caractérise notamment par :",o:["L’intensification des interdépendances","La disparition des échanges","La fin des flux de capitaux"],a:0,e:"La mondialisation intensifie les flux et les interdépendances économiques, politiques et culturelles."}],"Mathématiques":[{q:"Si X suit une loi binomiale B(n,p), son espérance vaut :",o:["np","n/p","pⁿ"],a:0,e:"L’espérance d’une loi binomiale B(n,p) est np."}]}
 };
 const APP_VERSION="1.04.03.01";
-const APP_BUILD_ID="stable-2026-12-26-03";
+const APP_BUILD_ID="stable-2026-12-26-04";
 let appRegistration=null;
 let updateReloading=false;
 let updateToastTimer=null;
@@ -2950,7 +2950,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
       const response=await fetch("./?autoUpdateCheck="+Date.now(),{cache:"no-store",headers:{"Cache-Control":"no-cache","Pragma":"no-cache"}});
       if(!response.ok)return;
       const html=await response.text();
-      const match=html.match(/const\\s+APP_BUILD_ID\\s*=\\s*["']([^"']+)["']/);
+      const match=html.match(/const\s+APP_BUILD_ID\s*=\s*["']([^"']+)["']/);
       if(!match)return;
       const remoteBuild=match[1];
       const reg=await navigator.serviceWorker.register("./sw.js?build="+encodeURIComponent(remoteBuild),{updateViaCache:"none"});
