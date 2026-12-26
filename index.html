@@ -1594,6 +1594,8 @@ button#editDailyObjectives{
 @keyframes splashPop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#appSplash img,#appSplash .splash-loader:after{animation:none}}
 
+
+.update-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.update-actions .btn{flex:0 0 auto}.update-notice #applyStableUpdate{float:none;display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:10px;font-size:12px;line-height:1.2}.update-notice #dismissUpdateNotice{float:right}@media(max-width:520px){.update-actions .btn{flex:1 1 auto}}
 </style>
 </head>
 <body>
@@ -1647,7 +1649,7 @@ button#editDailyObjectives{
 <button class="active" data-tab="home">Accueil</button><button data-tab="news">Actualités</button><button data-tab="planning">Planning</button><button data-tab="work">Séances</button><button data-tab="review">Révisions</button><button data-tab="errors">Carnet d’erreurs</button><button data-tab="settings">Réglages</button>
 </nav>
 <section id="home" class="page">
-<div id="homeUpdateNotice" class="update-notice" role="status" aria-live="polite"><button type="button" id="dismissUpdateNotice" aria-label="Fermer la notification">×</button><strong>CPGE Performance a été mise à jour !</strong><p>La dernière version est maintenant installée. Tes données personnelles ont été conservées.</p></div>
+<div id="homeUpdateNotice" class="update-notice" role="status" aria-live="polite"><button type="button" id="dismissUpdateNotice" aria-label="Fermer la notification">×</button><strong id="homeUpdateNoticeTitle">CPGE Performance a été mise à jour !</strong><p id="homeUpdateNoticeText">La dernière version est maintenant installée. Tes données personnelles ont été conservées.</p><button type="button" class="btn primary" id="applyStableUpdate" style="display:none;margin-top:10px">Mettre à jour maintenant</button></div>
 
 <div class="card span12" id="homeNewsCard"><div class="row" style="justify-content:space-between"><h2>À la une aujourd’hui</h2><button class="btn" type="button" data-go="news">Toutes les actualités</button></div><div id="homeNewsPreview"><p class="muted tiny">Chargement des actualités du jour…</p></div></div>
 <div class="card span12" id="homePodcastCard"><details class="podcast-details"><summary>Podcasts pour progresser en langues</summary><div class="podcast-details-content"><p class="tiny">Des conversations et podcasts à écouter régulièrement pour entraîner ta compréhension orale.</p><span class="podcast-chip">YouTube</span><div id="homePodcastRecommendations"></div></div></details></div><div class="grid">
@@ -1743,7 +1745,7 @@ button#editDailyObjectives{
 <div class="card"><h2>Personnalisation complémentaire</h2><p class="muted tiny">Précise le domaine sur lequel tu veux mettre l'accent et ton objectif personnel. Ces choix complètent le classement de tes matières ci-dessus.</p><label for="priority">Mon axe de progression principal</label><select id="priority"><option value="Anglais">Progresser en anglais</option><option value="Droit">Renforcer le droit</option><option value="Économie">Renforcer l’économie</option><option value="Management">Progresser en management</option><option value="LVB">Progresser en langue vivante B</option><option value="Italien">Progresser en italien</option><option value="Lettres et Philosophie">Progresser en lettres et philosophie</option><option value="Méthode de travail">Améliorer ma méthode de travail</option></select><label for="rankGoal">Classement ou objectif personnel (facultatif)</label><input id="rankGoal" placeholder="Ex. viser le top 100"><button class="btn primary" id="saveSettings" type="button">Enregistrer mes objectifs</button><p id="goalSettingsStatus" class="muted tiny" role="status"></p></div>
 </div>
 <div class="settings-panel hidden" id="settingsPanel-reminders">
-<div class="card" id="settingsPushCard"><h2>🔔 Rappels du planning</h2><p class="muted tiny">Reçois une notification à l’heure de tes tâches planifiées, même si l’application est fermée (si les notifications sont autorisées sur ton appareil).</p><div class="feedback" id="planPushPanel"><p id="planPushStatus" aria-live="polite">Active les rappels pour recevoir une notification à l’heure des tâches planifiées.</p><button class="btn primary" id="enablePlanNotifications" type="button">Activer mes rappels</button></div></div>
+<div class="card" id="settingsPushCard"><h2>🔔 Rappels du planning</h2><p class="muted tiny">Reçois une notification à l’heure de tes tâches planifiées, même si l’application est fermée (si les notifications sont autorisées sur ton appareil).</p><div class="feedback" id="planPushPanel"><p id="planPushStatus" aria-live="polite">Active les rappels pour recevoir une notification à l’heure des tâches planifiées.</p><button class="btn primary" id="enablePlanNotifications" type="button">Activer mes notifications</button></div></div>
 </div>
 <div class="settings-panel hidden" id="settingsPanel-school">
 <div class="card"><h2>🎓 Mon parcours scolaire</h2><p class="muted tiny">Ces informations adaptent les matières proposées, les exercices et la langue de la 5e actualité quotidienne.</p><label for="profileTrack">Ma classe</label><select id="profileTrack"><option value="">Choisir ma classe</option><option value="ECT1">ECT1</option><option value="ECT2">ECT2</option><option value="ECG1">ECG1</option><option value="ECG2">ECG2</option></select><label for="profileLvb">Ma langue vivante B (LVB)</label><select id="profileLvb"><option value="">Choisir ma LVB</option><option value="es">Espagnol</option><option value="de">Allemand</option><option value="ar">Arabe</option><option value="zh">Chinois</option><option value="it">Italien</option></select><div id="ecgOptionWrap" class="hidden"><label for="profileEcgOption">Mon option en ECG</label><select id="profileEcgOption"><option value="ESH">ESH (Économie, sociologie et histoire)</option><option value="HGG">HGG (Histoire, géographie et géopolitique)</option></select><p class="muted tiny">Cette option adapte les matières, les objectifs quotidiens et les contenus d’entraînement.</p></div><button class="btn primary" id="saveAcademicTrack" type="button">Enregistrer mon profil</button><p id="profileTrackStatus" class="muted tiny" role="status"></p><div id="programSummary" class="feedback"></div></div>
@@ -1828,7 +1830,7 @@ button#editDailyObjectives{
 </div>
 </div>
 <div class="settings-panel hidden" id="settingsPanel-updates">
-<div class="card" id="appUpdateSettings"><h2>↻ Mise à jour de l’application</h2><p class="muted tiny">Recherche et installe les dernières améliorations sans supprimer tes données.</p><button class="btn primary" id="checkUpdate" type="button">Vérifier les mises à jour</button><p id="updateStatus" class="muted tiny" role="status" aria-live="polite">Prêt à rechercher les dernières améliorations.</p><div class="app-version"><span>CPGE PERFORMANCE</span><strong>Version 1.03.04</strong><small>Ton espace de travail évolue avec tes besoins.</small></div></div>
+<div class="card" id="appUpdateSettings"><h2>↻ Mise à jour de l’application</h2><p class="muted tiny">Recherche et installe les dernières améliorations sans supprimer tes données.</p><div class="update-actions"><button class="btn primary" id="checkUpdate" type="button">Vérifier les mises à jour</button><button class="btn" id="applyLatestUpdate" type="button">Mettre à jour</button></div><p id="updateStatus" class="muted tiny" role="status" aria-live="polite">Prêt à rechercher les dernières améliorations.</p><div class="app-version"><span>CPGE PERFORMANCE</span><strong>Version 1.04.00</strong><small>Ton espace de travail évolue avec tes besoins.</small></div></div>
 </div>
 </section>
 <div class="footer"><span class="footer-disclaimer">CPGE Performance est un outil personnel d'organisation et d'entraînement. Il ne remplace pas tes cours, tes enseignants ni les sujets officiels des concours.</span></div>
@@ -2629,6 +2631,15 @@ async function initCloud(){
   if(error){cloudStatus("Impossible de vérifier la session : "+error.message);showAuthPortalIfNeeded();return}
   await activateCloudUser(sessionData.session?.user||null);
 }
+const planReminderButton=$("#enablePlanNotifications"),planReminderStatus=$("#planPushStatus");
+const planReminderKey="ectStablePushEnabled";
+function updatePushButton(enabled){if(planReminderButton)planReminderButton.textContent=enabled?"Désactiver mes notifications":"Activer mes notifications";if(planReminderStatus)planReminderStatus.textContent=enabled?"Notifications Push activées : les tâches planifiées peuvent être envoyées même lorsque l’application est fermée.":"Active les notifications Push pour recevoir tes rappels de planning, même lorsque l’application est fermée."}
+function decodeVapidKey(value){const base64=(value+"=".repeat((4-value.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/");const raw=atob(base64),out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out}
+async function refreshPushState(){try{if(!("serviceWorker" in navigator)||!("PushManager" in window)){updatePushButton(false);if(planReminderStatus)planReminderStatus.textContent="Les notifications Push ne sont pas prises en charge par ce navigateur.";return}const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();updatePushButton(!!sub)}catch(error){updatePushButton(localStorage.getItem(planReminderKey)==="1")}}
+async function savePushSubscription(action,subscription){const {data:sessionData,error:sessionError}=await cloudClient.auth.getSession();if(sessionError||!sessionData.session)throw new Error("Connecte-toi à ton compte pour activer les notifications.");const payload={action,appVariant:"stable"};if(action==="subscribe")payload.subscription=subscription.toJSON();else payload.endpoint=subscription.endpoint;const {data,error}=await cloudClient.functions.invoke("push-notifications",{body:payload});if(error)throw new Error(error.message||"Le serveur de notifications n’a pas répondu.");if(data?.error)throw new Error(data.error);return data}
+if(planReminderButton)planReminderButton.addEventListener("click",async()=>{planReminderButton.disabled=true;try{if(!cloudClient||!cloudUser){if(planReminderStatus)planReminderStatus.textContent="Connecte-toi à ton compte avant d’activer les notifications.";return}if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))throw new Error("Les notifications Push ne sont pas prises en charge par cet appareil.");const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);const isStandalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;if(isIOS&&!isStandalone)throw new Error("Sur iPhone, ajoute d’abord l’application à l’écran d’accueil, puis ouvre-la depuis son icône.");const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(sub){await savePushSubscription("unsubscribe",sub);await sub.unsubscribe();localStorage.setItem(planReminderKey,"0");updatePushButton(false);if(planReminderStatus)planReminderStatus.textContent="Notifications désactivées sur cet appareil.";return}const permission=Notification.permission==="default"?await Notification.requestPermission():Notification.permission;if(permission!=="granted")throw new Error("Autorise les notifications dans les réglages de ton appareil pour continuer.");sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeVapidKey(PUSH_VAPID_PUBLIC_KEY)});try{await savePushSubscription("subscribe",sub)}catch(error){await sub.unsubscribe();throw error}localStorage.setItem(planReminderKey,"1");updatePushButton(true);if(planReminderStatus)planReminderStatus.textContent="C’est activé ! Tu recevras les rappels des tâches de ton planning, même lorsque l’application est fermée."}catch(error){if(planReminderStatus)planReminderStatus.textContent=error?.message||"Impossible d’activer les notifications pour le moment.";console.error("Activation Push officielle :",error)}finally{planReminderButton.disabled=false}});
+refreshPushState();
+
 async function cloudAuth(mode,source="settings"){
   if(!cloudClient){cloudStatus("Connexion indisponible : le service n’est pas encore initialisé.");return}
   const prefix=source==="portal"?"portalCloud":"cloud";
@@ -2766,6 +2777,7 @@ ECT2:{"Management":[{q:"Un avantage concurrentiel durable repose notamment sur :
 ECG1:{"ESH / HGG":[{q:"En économie, le coût d’opportunité désigne :",o:["La valeur de la meilleure option à laquelle on renonce","Le coût comptable total","Le prix affiché d’un produit"],a:0,e:"Le coût d’opportunité mesure la valeur de la meilleure alternative abandonnée."}],"Mathématiques":[{q:"La dérivée de f(x)=x³ est :",o:["x²","3x²","3x"],a:1,e:"La règle de dérivation donne (xⁿ)'=n xⁿ⁻¹, donc 3x²."}]},
 ECG2:{"ESH / HGG":[{q:"La mondialisation contemporaine se caractérise notamment par :",o:["L’intensification des interdépendances","La disparition des échanges","La fin des flux de capitaux"],a:0,e:"La mondialisation intensifie les flux et les interdépendances économiques, politiques et culturelles."}],"Mathématiques":[{q:"Si X suit une loi binomiale B(n,p), son espérance vaut :",o:["np","n/p","pⁿ"],a:0,e:"L’espérance d’une loi binomiale B(n,p) est np."}]}
 };
+const APP_BUILD_ID="stable-2026-12-26-01";
 let appRegistration=null;
 let updateReloading=false;
 let updateToastTimer=null;
@@ -2794,15 +2806,20 @@ if(sessionStorage.getItem("ectUpdateCompleted")==="1"){
 }
 $("#dismissUpdateNotice").onclick=()=>{$("#homeUpdateNotice").style.display="none"};
 
+function showPendingStableUpdate(label="une nouvelle version"){const title=$("#homeUpdateNoticeTitle"),message=$("#homeUpdateNoticeText"),action=$("#applyStableUpdate"),notice=$("#homeUpdateNotice");if(title)title.textContent="Une mise à jour est disponible";if(message)message.textContent=label+" est prête. Tu peux continuer à travailler : rien ne sera rechargé sans ton accord. Installe-la quand tu as terminé.";if(action){action.style.display="inline-flex";action.disabled=false;action.onclick=applyPendingStableUpdate}if(notice)notice.style.display="block";updateStatus("Mise à jour disponible. Elle ne sera appliquée que lorsque tu choisiras « Mettre à jour maintenant ».")}
+async function applyPendingStableUpdate(){const actions=[$("#applyStableUpdate"),$("#applyLatestUpdate")].filter(Boolean);actions.forEach(button=>{button.disabled=true;button.textContent="Mise à jour…"});try{if(!("serviceWorker" in navigator))throw new Error("Les mises à jour ne sont pas prises en charge par ce navigateur.");const response=await fetch("./?updateApplyCheck="+Date.now(),{cache:"no-store",headers:{"Cache-Control":"no-cache","Pragma":"no-cache"}});if(!response.ok)throw new Error("Le serveur est inaccessible. Vérifie ta connexion puis réessaie.");const remoteHtml=await response.text(),match=remoteHtml.match(/const\s+APP_BUILD_ID\s*=\s*["']([^"']+)["']/);if(!match)throw new Error("Impossible de lire la dernière version publiée.");const remoteBuild=match[1];let reg=appRegistration||await navigator.serviceWorker.getRegistration("./");if(!reg)reg=await navigator.serviceWorker.register("./sw.js?build="+encodeURIComponent(APP_BUILD_ID),{updateViaCache:"none"});appRegistration=reg;await reg.update();if(reg.installing){const worker=reg.installing;await Promise.race([new Promise(resolve=>{if(["installed","activated","redundant"].includes(worker.state)){resolve();return}worker.addEventListener("statechange",()=>{if(["installed","activated","redundant"].includes(worker.state))resolve()})}),new Promise(resolve=>setTimeout(resolve,12000))])}const waiting=reg.waiting;if(waiting){updateReloading=true;sessionStorage.setItem("ectUpdateCompleted","1");waiting.postMessage({type:"SKIP_WAITING"});await Promise.race([new Promise(resolve=>{if(waiting.state==="activated"){resolve();return}waiting.addEventListener("statechange",()=>{if(waiting.state==="activated")resolve()})}),new Promise(resolve=>setTimeout(resolve,7000))])}if(remoteBuild!==APP_BUILD_ID||waiting||reg.waiting){sessionStorage.setItem("ectUpdateCompleted","1");location.reload();return}updateStatus("Tu utilises déjà la dernière version ("+APP_BUILD_ID+").");showUpdateToast("CPGE Performance est déjà à jour.")}catch(error){updateStatus(error?.message||"Impossible d’appliquer la mise à jour. Réessaie avec Internet.")}finally{actions.forEach(button=>{button.disabled=false;button.textContent=button.id==="applyStableUpdate"?"Mettre à jour maintenant":"Mettre à jour"})}}
+const applyLatestUpdateButton=$("#applyLatestUpdate");if(applyLatestUpdateButton)applyLatestUpdateButton.onclick=applyPendingStableUpdate;
+
+
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
-    if(updateReloading)return;
-    updateReloading=true;
+    if(!updateReloading)return;
+    updateReloading=false;
     sessionStorage.setItem("ectUpdateCompleted","1");
     location.reload();
   });
 
-  navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(async reg=>{
+  navigator.serviceWorker.register("./sw.js?build="+encodeURIComponent(APP_BUILD_ID),{updateViaCache:"none"}).then(async reg=>{
     appRegistration=reg;
     updateStatus("Application connectée. Vérification des mises à jour…");
 
@@ -2812,11 +2829,8 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
       updateStatus("Nouvelle version détectée : installation…");
       worker.addEventListener("statechange",()=>{
         if(worker.state==="installed"){
-          if(navigator.serviceWorker.controller){
-            updateStatus("Nouvelle version installée. Actualisation…");
-          }else{
-            updateStatus("Application prête hors ligne.");
-          }
+          if(navigator.serviceWorker.controller){showPendingStableUpdate("Une nouvelle version de CPGE Performance");}
+          else{updateStatus("Application prête hors ligne.");}
         }
       });
     });
@@ -2839,9 +2853,8 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
     lastUpdateCheck=now;
     try{await appRegistration.update()}catch(error){}
   }
-  document.addEventListener("visibilitychange",()=>{
-    if(document.visibilityState==="visible")checkForUpdates();
-  });
+  $("#checkUpdate").onclick=async()=>{updateStatus("Recherche des mises à jour…");if(!appRegistration){updateStatus("Le service de mise à jour n’est pas encore prêt.");return}try{await appRegistration.update();if(appRegistration.waiting)showPendingStableUpdate("Une nouvelle version de CPGE Performance");else updateStatus("Tu utilises déjà la dernière version ("+APP_BUILD_ID+").")}catch(error){updateStatus("Vérification impossible pour le moment. Réessaie avec Internet.")}};
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkForUpdates()});
 
 /* Installation guidée PWA */
 (()=>{
