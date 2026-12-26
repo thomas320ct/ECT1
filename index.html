@@ -2755,9 +2755,9 @@ if(feedbackForm){
     button.disabled=true;button.textContent="Envoi en cours…";status.textContent="Transmission de ton retour…";
     try{
       if(website){status.textContent="Merci ! Ton retour a bien été enregistré.";$("#feedbackMessage").value="";return}
-      const response=await fetch(SUPABASE_URL+"/rest/v1/feedback_messages",{
-        method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY,"Prefer":"return=minimal"},
-        body:JSON.stringify({category,message,email:email||null})
+      const response=await fetch(SUPABASE_URL+"/functions/v1/send-feedback",{
+        method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY},
+        body:JSON.stringify({category,message,email:email||null,website})
       });
       if(!response.ok){const result=await response.json().catch(()=>({}));throw new Error(result.message||result.error||"L’enregistrement n’a pas abouti. Réessaie plus tard.")}
       status.textContent="Merci ! Ton retour a bien été enregistré.";$("#feedbackMessage").value="";
