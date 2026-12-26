@@ -1845,7 +1845,7 @@ button#editDailyObjectives{
 <script>
 /* Démarrage indépendant : build visible même si le script principal rencontre une erreur. */
 (()=>{
-  const build="beta-2026-12-26-19";
+  const build="beta-2026-12-26-20";
   const label=document.getElementById("appBuildLabel");
   if(label)label.textContent="Build bêta : "+build;
   window.betaShowStartupDiagnostic=(message)=>{
@@ -2332,43 +2332,73 @@ $("#addQuizletSet").onclick=()=>{
 };
 $("#quizletFilter").onchange=renderQuizletLibrary;$("#quizletCommonFilter").onchange=renderQuizletLibrary;
 $("#quizletClosePlayer").onclick=()=>{$("#quizletPlayerWrap").hidden=true;$("#quizletPlayer").replaceChildren();delete data.quizletActiveSetId;save()};
-// Rappels locaux : ils fonctionnent lorsque l’application est ouverte.
+// Notifications Push distantes : abonnement propre à la version bêta.
 const planReminderButton=$("#enablePlanNotifications"),planReminderStatus=$("#planPushStatus");
-const planReminderKey="ectBetaPlanRemindersEnabled";
-function updatePlanReminderButton(){
- const enabled=localStorage.getItem(planReminderKey)==="1";
- if(planReminderButton)planReminderButton.textContent=enabled?"Désactiver mes rappels":"Activer mes rappels";
- if(planReminderStatus)planReminderStatus.textContent=enabled?"Rappels activés : les tâches arrivées à échéance seront signalées tant que l’application reste ouverte.":"Active les notifications pour être averti des tâches planifiées pendant l’utilisation de l’application.";
+const planReminderKey="ectBetaPushEnabled";
+function updatePushButton(enabled){
+ if(planReminderButton)planReminderButton.textContent=enabled?"Désactiver mes notifications":"Activer mes notifications";
+ if(planReminderStatus)planReminderStatus.textContent=enabled
+  ?"Notifications Push activées : les tâches planifiées peuvent être envoyées même lorsque l’application est fermée."
+  :"Active les notifications Push pour recevoir tes rappels de planning, même lorsque l’application est fermée.";
 }
-async function checkPlanReminders(){
- if(localStorage.getItem(planReminderKey)!=="1"||!("Notification" in window)||Notification.permission!=="granted"||document.visibilityState!=="visible")return;
- const now=new Date(),dateKey=today(),clock=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
- let sent={};try{sent=JSON.parse(localStorage.getItem("ectBetaPlanRemindersSent")||"{}")}catch{}
- for(const plan of (data.plans||[])){
-  const date=String(plan.date||"").slice(0,10),time=String(plan.time||"");
-  if(plan.done||date!==dateKey||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)||time>clock)continue;
-  const key=date+"_"+String(plan.id);
-  if(sent[key])continue;
-  try{
-   const registration=await navigator.serviceWorker?.ready;
-   if(registration?.showNotification)await registration.showNotification("CPGE Performance · Rappel",{body:(plan.subject||"Tâche")+" : "+(plan.title||"Tâche prévue"),tag:"ect-beta-plan-"+key,icon:"./icon.svg",data:{url:"./"}});
-   else new Notification("CPGE Performance · Rappel",{body:(plan.subject||"Tâche")+" : "+(plan.title||"Tâche prévue")});
-   sent[key]=true;localStorage.setItem("ectBetaPlanRemindersSent",JSON.stringify(sent));
-  }catch(error){console.warn("Rappel de planning non envoyé :",error)}
- }
+function decodeVapidKey(value){
+ const base64=(value+"=".repeat((4-value.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/");
+ const raw=atob(base64),out=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+ return out;
+}
+async function refreshPushState(){
+ try{
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)){updatePushButton(false);if(planReminderStatus)planReminderStatus.textContent="Les notifications Push ne sont pas prises en charge par ce navigateur.";return}
+  const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+  updatePushButton(!!sub);
+ }catch(error){updatePushButton(localStorage.getItem(planReminderKey)==="1")}
+}
+async function savePushSubscription(action,subscription){
+ const {data:sessionData,error:sessionError}=await cloudClient.auth.getSession();
+ if(sessionError||!sessionData.session)throw new Error("Connecte-toi à ton compte pour activer les notifications.");
+ const payload={action,appVariant:"beta"};
+ if(action==="subscribe")payload.subscription=subscription.toJSON();
+ else payload.endpoint=subscription.endpoint;
+ const {data,error}=await cloudClient.functions.invoke("push-notifications",{body:payload});
+ if(error)throw new Error(error.message||"Le serveur de notifications n’a pas répondu.");
+ if(data?.error)throw new Error(data.error);
+ return data;
 }
 if(planReminderButton)planReminderButton.addEventListener("click",async()=>{
- if(localStorage.getItem(planReminderKey)==="1"){localStorage.setItem(planReminderKey,"0");updatePlanReminderButton();return}
- if(!("Notification" in window)){if(planReminderStatus)planReminderStatus.textContent="Les notifications ne sont pas prises en charge par ce navigateur.";return}
+ planReminderButton.disabled=true;
  try{
+  if(!cloudClient||!cloudUser){if(planReminderStatus)planReminderStatus.textContent="Connecte-toi à ton compte avant d’activer les notifications.";return}
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
+   throw new Error("Les notifications Push ne sont pas prises en charge par cet appareil.");
+  }
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const isStandalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+  if(isIOS&&!isStandalone)throw new Error("Sur iPhone, ajoute d’abord la bêta à l’écran d’accueil, puis ouvre-la depuis son icône.");
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(sub){
+   await savePushSubscription("unsubscribe",sub);
+   await sub.unsubscribe();
+   localStorage.setItem(planReminderKey,"0");
+   updatePushButton(false);
+   if(planReminderStatus)planReminderStatus.textContent="Notifications désactivées sur cet appareil.";
+   return;
+  }
   const permission=Notification.permission==="default"?await Notification.requestPermission():Notification.permission;
-  if(permission!=="granted"){if(planReminderStatus)planReminderStatus.textContent="Autorise les notifications dans les réglages de ton navigateur pour activer les rappels.";return}
-  localStorage.setItem(planReminderKey,"1");updatePlanReminderButton();checkPlanReminders();
- }catch(error){if(planReminderStatus)planReminderStatus.textContent="Impossible d’activer les notifications sur cet appareil."}
+  if(permission!=="granted")throw new Error("Autorise les notifications dans les réglages de ton appareil pour continuer.");
+  sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeVapidKey(PUSH_VAPID_PUBLIC_KEY)});
+  try{await savePushSubscription("subscribe",sub)}
+  catch(error){await sub.unsubscribe();throw error}
+  localStorage.setItem(planReminderKey,"1");
+  updatePushButton(true);
+  if(planReminderStatus)planReminderStatus.textContent="C’est activé ! Tu recevras les rappels des tâches de ton planning, même lorsque l’application est fermée.";
+ }catch(error){
+  if(planReminderStatus)planReminderStatus.textContent=error?.message||"Impossible d’activer les notifications pour le moment.";
+  console.error("Activation Push bêta :",error);
+ }finally{planReminderButton.disabled=false}
 });
-updatePlanReminderButton();
-setInterval(checkPlanReminders,30000);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkPlanReminders()});
+refreshPushState();
 $("#saveSettings").onclick=()=>{data.settings={...(data.settings||{}),priority:$("#priority").value,rankGoal:$("#rankGoal").value};save();const status=$("#goalSettingsStatus");if(status)status.textContent="Tes préférences complémentaires sont enregistrées et synchronisées avec tes objectifs.";};
 function activateSettingsTab(name){const valid=["goals","reminders","school","account","help","updates"];if(!valid.includes(name))name="goals";document.querySelectorAll(".settings-tab").forEach(b=>b.classList.toggle("active",b.dataset.settingsTab===name));document.querySelectorAll(".settings-panel").forEach(p=>p.classList.toggle("hidden",p.id!=="settingsPanel-"+name));}
 document.querySelectorAll(".settings-tab").forEach(b=>b.addEventListener("click",()=>activateSettingsTab(b.dataset.settingsTab)));
@@ -3064,7 +3094,7 @@ async function applyPendingBetaUpdate(){
   }
 }
 // Identifiant de build indépendant du service worker : détecte aussi les mises à jour HTML/JS seules.
-const BETA_BUILD_ID="beta-2026-12-26-19";
+const BETA_BUILD_ID="beta-2026-12-26-20";
 const appBuildLabel=document.getElementById("appBuildLabel");
 if(appBuildLabel)appBuildLabel.textContent="Build bêta : "+BETA_BUILD_ID;
 const previousBetaBuild=localStorage.getItem("ectBetaBuildId");
