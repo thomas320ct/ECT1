@@ -2475,31 +2475,6 @@ function showPasswordRecovery(){
   if(recovery)recovery.classList.remove("hidden");
   if(portal)portal.hidden=false;
 }
-function setCloudConflict(message){
-  cloudStatus(message);
-  if(!cloudConflictBox){
-    cloudConflictBox=document.createElement("div");
-    cloudConflictBox.id="cloudConflictActions";
-    cloudConflictBox.className="feedback";
-    const status=$("#cloudStatus");
-    if(status&&status.parentNode)status.parentNode.insertBefore(cloudConflictBox,status.nextSibling);
-  }
-  cloudConflictBox.innerHTML='<p><strong>Deux sauvegardes sont disponibles.</strong> Choisis celle à conserver. Aucune ne sera supprimée avant ton choix.</p><div class="row"><button type="button" class="btn primary" id="cloudChooseRemote">Charger la sauvegarde en ligne</button><button type="button" class="btn" id="cloudChooseLocal">Conserver cet appareil</button></div>';
-  $("#cloudChooseRemote").addEventListener("click",()=>{
-    if(!cloudPendingRemote)return;
-    applyRemoteData(cloudPendingRemote);
-    cloudPendingRemote=null;cloudReady=true;
-    cloudConflictBox.hidden=true;
-    cloudStatus("Sauvegarde en ligne chargée sur cet appareil.");
-  });
-  $("#cloudChooseLocal").addEventListener("click",async()=>{
-    if(!cloudPendingRemote)return;
-    cloudPendingRemote=null;cloudReady=true;
-    cloudConflictBox.hidden=true;
-    await pushCloudData();
-  });
-  cloudConflictBox.hidden=false;
-}
 function applyRemoteData(remote){
   if(!remote||typeof remote!=="object"||Array.isArray(remote))throw new Error("La sauvegarde en ligne est illisible.");
   data=remote;
@@ -2534,12 +2509,26 @@ async function pullCloudData(){
   }
   const remote=row.payload||{};
   if(localHas){
-    cloudPendingRemote=remote;cloudReady=false;
-    setCloudConflict("Une sauvegarde existe déjà en ligne. Pour éviter d’écraser tes données, choisis la version à conserver.");
-    return;
+    const owner=localStorage.getItem("ectLocalOwner");
+    const localStampRaw=owner===userId
+      ?(localStorage.getItem("ectLocalModifiedAt:"+userId)||localStorage.getItem("ectLocalModifiedAt"))
+      :(!owner?localStorage.getItem("ectLocalModifiedAt"):localStorage.getItem("ectLocalModifiedAt:"+userId));
+    const localStamp=Number(localStampRaw)||0;
+    const remoteStamp=Date.parse(row.updated_at||"")||0;
+    if(localStamp>remoteStamp){
+      cloudReady=true;
+      cloudPendingRemote=null;
+      await pushCloudData();
+      cloudStatus("Ta sauvegarde locale, plus récente, a été synchronisée sur ton compte.");
+      return;
+    }
   }
-  try{applyRemoteData(remote);cloudPendingRemote=null;cloudReady=true;cloudStatus("Sauvegarde en ligne récupérée sur cet appareil.")}
-  catch(error){cloudReady=false;cloudStatus(error.message||"Sauvegarde illisible.")}
+  try{
+    applyRemoteData(remote);
+    cloudPendingRemote=null;
+    cloudReady=true;
+    cloudStatus("La sauvegarde la plus récente a été chargée automatiquement.");
+  }catch(error){cloudReady=false;cloudStatus(error.message||"Sauvegarde illisible.")}
 }
 async function activateCloudUser(user){
   if(!user){cloudUser=null;cloudReady=false;cloudPendingRemote=null;showCloudAccount();showAuthPortalIfNeeded();return}
