@@ -1,23 +1,17 @@
-const CACHE = "ect-performance-beta-v4";
+const CACHE = "ect-performance-beta-v5";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE)
       .then(cache => cache.addAll(FILES))
-      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(
-        keys.filter(key => key.startsWith("ect-performance-beta-") && key !== CACHE)
-          .map(key => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
-  );
+  // Do not claim or reload already-open tabs. They keep working on their current version.
+  // Older beta caches are retained so those tabs keep an offline fallback until they close.
+  event.waitUntil(caches.open(CACHE));
 });
 
 self.addEventListener("fetch", event => {
