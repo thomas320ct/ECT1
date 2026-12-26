@@ -3045,8 +3045,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
       const match=html.match(new RegExp("const\\s+"+key+"\\s*=\\s*[\"']([^\"']+)[\"']"));
       if(!match)throw new Error("Impossible de lire la version publiée.");
       const remoteBuild=match[1];
-      let reg=appRegistration||await navigator.serviceWorker.getRegistration("./");
-      if(!reg)reg=await navigator.serviceWorker.register("./sw.js?build="+encodeURIComponent(currentBuild),{updateViaCache:"none"});
+      const reg=await navigator.serviceWorker.register("./sw.js?build="+encodeURIComponent(remoteBuild),{updateViaCache:"none"});
       appRegistration=reg;
       await reg.update();
       const installing=reg.installing;
