@@ -2669,7 +2669,7 @@ async function initCloud(){
   cloudInitPromise=(async()=>{
     await ensureSupabaseLibrary();
     cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
-      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"cpge-performance-beta-auth-v1"}
+      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:"cpge-performance-beta-auth-v1"}
     });
     if(cloudAuthSubscription)cloudAuthSubscription.unsubscribe();
     cloudAuthSubscription=cloudClient.auth.onAuthStateChange((event,session)=>{
@@ -2854,7 +2854,7 @@ function showHomeUpdateNotice(){
   if(notice)notice.style.display="block";
 }
 // Identifiant de build indépendant du service worker : détecte aussi les mises à jour HTML/JS seules.
-const BETA_BUILD_ID="beta-2026-12-26-09";
+const BETA_BUILD_ID="beta-2026-12-26-10";
 const previousBetaBuild=localStorage.getItem("ectBetaBuildId");
 if(previousBetaBuild&&previousBetaBuild!==BETA_BUILD_ID){
   showUpdateToast("CPGE Performance – Bêta vient d’être mise à jour.");
