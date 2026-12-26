@@ -2221,6 +2221,33 @@ $("#startWork").onclick=()=>{let s=$("#workSubject").value,d=Math.round(timerDur
 let timerDurationSeconds=Math.min(14400,Math.max(60,Number(localStorage.getItem("ectTimerDuration"))||2700));
 let timerSeconds=timerDurationSeconds,timerId=null,timerEndAt=Number(localStorage.getItem("ectTimerEndAt"))||0;
 function renderTimer(){$("#timer").textContent=String(Math.floor(timerSeconds/60)).padStart(2,"0")+":"+String(timerSeconds%60).padStart(2,"0")}
+let timerBackgroundAlarmQueue=Promise.resolve();
+function queueBackgroundTimerAlarm(action,dueAt){
+  timerBackgroundAlarmQueue=timerBackgroundAlarmQueue.catch(()=>false).then(async()=>{
+    if(!cloudClient||!cloudUser)return false;
+    if(action==="schedule"){
+      if(!("serviceWorker" in navigator)||!("PushManager" in window))return false;
+      const registration=await navigator.serviceWorker.ready;
+      const subscription=await registration.pushManager.getSubscription();
+      if(!subscription)return false;
+    }
+    const {data:result,error}=await cloudClient.functions.invoke("push-notifications",{body:{
+      action:action==="schedule"?"schedule_timer":"cancel_timer",
+      appVariant:"beta",
+      ...(action==="schedule"?{dueAt:new Date(dueAt).toISOString()}:{})
+    }});
+    if(error||result?.error)throw new Error(result?.error||error?.message||"Échec de programmation de l’alarme.");
+    return true;
+  }).catch(error=>{
+    console.error("Alarme du minuteur en arrière-plan :",error);
+    return false;
+  });
+  return timerBackgroundAlarmQueue;
+}
+function updateTimerAlarmStatus(message){
+  const status=$("#planPushStatus");
+  if(status)status.textContent=message;
+}
 let timerAudioContext=null,timerAmbientAudio=null,timerAmbientUrl=null,timerAmbientTargetVolume=0,timerAmbientFadingOut=false;
 async function prepareTimerAudio(){const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return false;try{if(!timerAudioContext)timerAudioContext=new AudioContextClass();if(timerAudioContext.state==="suspended")await timerAudioContext.resume().catch(()=>{});return timerAudioContext.state==="running"}catch(error){return false}}
 function makeAmbientBuffer(mode){const ctx=timerAudioContext,sampleRate=ctx.sampleRate,rawLength=sampleRate*180,raw=new Float32Array(rawLength);let brown=0,p0=0,p1=0,p2=0,p3=0,p4=0,p5=0,p6=0,low=0;for(let i=0;i<rawLength;i++){const white=Math.random()*2-1;let value=white;if(mode==="pink"||mode==="rain"){p0=.99886*p0+white*.0555179;p1=.99332*p1+white*.0750759;p2=.96900*p2+white*.1538520;p3=.86650*p3+white*.3104856;p4=.55000*p4+white*.5329522;p5=-.7616*p5-white*.0168980;value=(p0+p1+p2+p3+p4+p5+p6+white*.5362)*.11;p6=white*.115926;if(mode==="rain")value=value*.78+white*.10}else if(mode==="brown"){brown=(brown+.02*white)/1.02;value=brown*2.2}else if(mode==="white"){value=white*.22}const cutoff=mode==="white"?0.16:0.28;low+=cutoff*(value-low);value=mode==="white"?low:value*.72+low*.28;const fadeIn=Math.min(1,i/(sampleRate*3));const fadeOut=Math.min(1,(rawLength-1-i)/(sampleRate*6));const envelope=Math.min(fadeIn,fadeOut);raw[i]=Math.max(-1,Math.min(1,value*envelope))}const buffer=ctx.createBuffer(1,rawLength,sampleRate);buffer.getChannelData(0).set(raw);return buffer}
@@ -2230,11 +2257,11 @@ function stopAmbientSound(){timerAmbientFadingOut=false;timerAmbientTargetVolume
 function startAmbientSound(){stopAmbientSound();const mode=$("#timerSound")?.value||"off";if(mode==="off"||!timerAudioContext)return;try{const blob=ambientBufferToWav(makeAmbientBuffer(mode));timerAmbientUrl=URL.createObjectURL(blob);const audio=new Audio();audio.src=timerAmbientUrl;audio.loop=true;audio.preload="auto";audio.playsInline=true;timerAmbientTargetVolume=Number($("#timerSoundVolume")?.value||0)*0.35;audio.volume=timerAmbientTargetVolume;timerAmbientAudio=audio;const playback=audio.play();if(playback&&typeof playback.catch==="function")playback.catch(()=>{if(timerAmbientAudio===audio)timerAmbientAudio=null})}catch(error){stopAmbientSound()}}
 function playTimerAlarm(){try{if(timerAudioContext&&timerAudioContext.state==="running"){const now=timerAudioContext.currentTime;[0,0.55,1.1,1.65].forEach((offset,index)=>{const oscillator=timerAudioContext.createOscillator(),gain=timerAudioContext.createGain();oscillator.type="sine";oscillator.frequency.setValueAtTime(index%2?880:660,now+offset);gain.gain.setValueAtTime(0.0001,now+offset);gain.gain.exponentialRampToValueAtTime(0.22,now+offset+0.025);gain.gain.setValueAtTime(0.22,now+offset+0.22);gain.gain.exponentialRampToValueAtTime(0.0001,now+offset+0.32);oscillator.connect(gain);gain.connect(timerAudioContext.destination);oscillator.start(now+offset);oscillator.stop(now+offset+0.34)})}}catch(error){}try{if("vibrate" in navigator)navigator.vibrate([450,180,450,180,700])}catch(error){}}
 function stopTimer(){clearInterval(timerId);timerId=null;stopAmbientSound()}
-function tickTimer(){timerSeconds=Math.max(0,Math.ceil((timerEndAt-Date.now())/1000));renderTimer();if(timerSeconds<=0){stopTimer();timerEndAt=0;localStorage.removeItem("ectTimerEndAt");playTimerAlarm();$("#sessionMsg").classList.remove("hidden");$("#sessionMsg").textContent="Minuteur terminé ! Prends quelques minutes pour faire ton débrief."}}
+function tickTimer(){timerSeconds=Math.max(0,Math.ceil((timerEndAt-Date.now())/1000));renderTimer();if(timerSeconds<=0){stopTimer();timerEndAt=0;localStorage.removeItem("ectTimerEndAt");queueBackgroundTimerAlarm("cancel");playTimerAlarm();$("#sessionMsg").classList.remove("hidden");$("#sessionMsg").textContent="Minuteur terminé ! Prends quelques minutes pour faire ton débrief."}}
 if(timerEndAt>Date.now()){timerSeconds=Math.ceil((timerEndAt-Date.now())/1000);timerId=setInterval(tickTimer,250)}else if(timerEndAt){timerEndAt=0;localStorage.removeItem("ectTimerEndAt");timerSeconds=0}
-$("#timerStart").onclick=async()=>{if(timerId)return;await prepareTimerAudio();if(timerSeconds<=0)timerSeconds=timerDurationSeconds;timerEndAt=Date.now()+timerSeconds*1000;localStorage.setItem("ectTimerEndAt",String(timerEndAt));tickTimer();if(timerEndAt){startAmbientSound();timerId=setInterval(tickTimer,250)}};
-$("#timerPause").onclick=()=>{if(timerEndAt){timerSeconds=Math.max(0,Math.ceil((timerEndAt-Date.now())/1000));}stopTimer();timerEndAt=0;localStorage.removeItem("ectTimerEndAt");renderTimer()};$("#timerReset").onclick=()=>{stopTimer();timerEndAt=0;localStorage.removeItem("ectTimerEndAt");timerSeconds=timerDurationSeconds;renderTimer()};
-function editTimerDuration(){const current=Math.max(1,Math.round(timerDurationSeconds/60));const value=prompt("Nouvelle durée du minuteur en minutes (1 à 240) :",String(current));if(value===null)return;const minutes=Number(value);if(!Number.isInteger(minutes)||minutes<1||minutes>240){alert("Saisis un nombre entier entre 1 et 240 minutes.");return;}timerDurationSeconds=minutes*60;localStorage.setItem("ectTimerDuration",String(timerDurationSeconds));if(timerId){timerSeconds=timerDurationSeconds;timerEndAt=Date.now()+timerSeconds*1000;localStorage.setItem("ectTimerEndAt",String(timerEndAt));}else{timerSeconds=timerDurationSeconds;}renderTimer()}
+$("#timerStart").onclick=async()=>{if(timerId)return;await prepareTimerAudio();if(timerSeconds<=0)timerSeconds=timerDurationSeconds;timerEndAt=Date.now()+timerSeconds*1000;localStorage.setItem("ectTimerEndAt",String(timerEndAt));tickTimer();if(timerEndAt){startAmbientSound();timerId=setInterval(tickTimer,250);queueBackgroundTimerAlarm("schedule",timerEndAt).then(ok=>{if(ok)updateTimerAlarmStatus("Alarme du minuteur programmée : tu recevras une notification à la fin, même si l’application est en arrière-plan.");else updateTimerAlarmStatus("Alarme en arrière-plan non activée : connecte-toi et active les notifications Push dans « Rappels du planning ».")})}};
+$("#timerPause").onclick=()=>{if(timerEndAt){timerSeconds=Math.max(0,Math.ceil((timerEndAt-Date.now())/1000));}stopTimer();timerEndAt=0;localStorage.removeItem("ectTimerEndAt");queueBackgroundTimerAlarm("cancel");renderTimer()};$("#timerReset").onclick=()=>{stopTimer();timerEndAt=0;localStorage.removeItem("ectTimerEndAt");queueBackgroundTimerAlarm("cancel");timerSeconds=timerDurationSeconds;renderTimer()};
+function editTimerDuration(){const current=Math.max(1,Math.round(timerDurationSeconds/60));const value=prompt("Nouvelle durée du minuteur en minutes (1 à 240) :",String(current));if(value===null)return;const minutes=Number(value);if(!Number.isInteger(minutes)||minutes<1||minutes>240){alert("Saisis un nombre entier entre 1 et 240 minutes.");return;}timerDurationSeconds=minutes*60;localStorage.setItem("ectTimerDuration",String(timerDurationSeconds));if(timerId){timerSeconds=timerDurationSeconds;timerEndAt=Date.now()+timerSeconds*1000;localStorage.setItem("ectTimerEndAt",String(timerEndAt));queueBackgroundTimerAlarm("schedule",timerEndAt).then(ok=>{if(!ok)updateTimerAlarmStatus("Impossible de reprogrammer l’alarme en arrière-plan. Vérifie les notifications Push.")});}else{timerSeconds=timerDurationSeconds;}renderTimer()}
 $("#timer").onclick=editTimerDuration;$("#timer").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();editTimerDuration()}};
 const timerSoundSelect=$("#timerSound"),timerSoundVolume=$("#timerSoundVolume"),timerSoundVolumeLabel=$("#timerSoundVolumeLabel");
 if(timerSoundSelect){timerSoundSelect.value=localStorage.getItem("ectTimerSound")||"off";timerSoundSelect.addEventListener("change",()=>{localStorage.setItem("ectTimerSound",timerSoundSelect.value);if(timerId)startAmbientSound()})}
