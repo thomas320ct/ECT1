@@ -2848,7 +2848,7 @@ function showHomeUpdateNotice(){
   if(notice)notice.style.display="block";
 }
 // Identifiant de build indépendant du service worker : détecte aussi les mises à jour HTML/JS seules.
-const BETA_BUILD_ID="beta-2026-12-26-03";
+const BETA_BUILD_ID="beta-2026-12-26-04";
 const previousBetaBuild=localStorage.getItem("ectBetaBuildId");
 if(previousBetaBuild&&previousBetaBuild!==BETA_BUILD_ID){
   showUpdateToast("CPGE Performance – Bêta vient d’être mise à jour.");
@@ -2869,7 +2869,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
     location.reload();
   });
 
-  navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(async reg=>{
+  navigator.serviceWorker.register("./sw.js?build="+encodeURIComponent(BETA_BUILD_ID),{updateViaCache:"none"}).then(async reg=>{
     appRegistration=reg;
     updateStatus("Application connectée. Vérification des mises à jour…");
 
