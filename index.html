@@ -1893,8 +1893,8 @@ const defaultTasks=[["Droit","30 min : notions, qualification juridique et cas p
 let data=load();
 data.quizletSets=Array.isArray(data.quizletSets)?data.quizletSets:[];
 data.flashcards=Array.isArray(data.flashcards)?data.flashcards:[];
-let cloudClient=null,cloudUser=null,cloudReady=false,cloudPendingRemote=null,cloudSaveTimer=null;
-data.plans=data.plans||[];data.deletedPlanIds=data.deletedPlanIds||[];data.sessions=data.sessions||[];data.errors=data.errors||[];data.grades=(data.grades||[]).map(g=>({...g,coef:Number(g.coef)||1,scale:Number(g.scale)||20}));data.grades=[];localStorage.setItem("ectPerformance",JSON.stringify(data));if(data.taskCheckFixVersion!==3){data.checked=[];data.taskCheckFixVersion=3;localStorage.setItem("ectPerformance",JSON.stringify(data));const taskOwner=localStorage.getItem("ectLocalOwner");if(taskOwner)localStorage.setItem("ectPerformance:"+taskOwner,JSON.stringify(data));}const initialOwner=localStorage.getItem("ectLocalOwner");if(initialOwner)localStorage.setItem("ectPerformance:"+initialOwner,JSON.stringify(data));
+let cloudClient=null,cloudUser=null,cloudReady=false,cloudPendingRemote=null,cloudSaveTimer=null,cloudPushPromise=null;
+data.plans=data.plans||[];data.deletedPlanIds=data.deletedPlanIds||[];data.sessions=data.sessions||[];data.errors=data.errors||[];data.grades=(data.grades||[]).map(g=>({...g,coef:Number(g.coef)||1,scale:Number(g.scale)||20}));localStorage.setItem("ectPerformance",JSON.stringify(data));if(data.taskCheckFixVersion!==3){data.checked=[];data.taskCheckFixVersion=3;localStorage.setItem("ectPerformance",JSON.stringify(data));const taskOwner=localStorage.getItem("ectLocalOwner");if(taskOwner)localStorage.setItem("ectPerformance:"+taskOwner,JSON.stringify(data));}const initialOwner=localStorage.getItem("ectLocalOwner");if(initialOwner)localStorage.setItem("ectPerformance:"+initialOwner,JSON.stringify(data));
 function load(){try{return JSON.parse(localStorage.getItem("ectPerformance")||"{}")}catch{return {}}}
 function save(){const snapshot=JSON.stringify(data);localStorage.setItem("ectPerformance",snapshot);const owner=localStorage.getItem("ectLocalOwner");if(owner)localStorage.setItem("ectPerformance:"+owner,snapshot);const modifiedAt=String(Date.now());localStorage.setItem("ectLocalModifiedAt",modifiedAt);const ownerForSync=localStorage.getItem("ectLocalOwner");if(ownerForSync)localStorage.setItem("ectLocalModifiedAt:"+ownerForSync,modifiedAt);if(cloudUser&&cloudReady){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(pushCloudData,700)}}
 
@@ -2568,20 +2568,36 @@ function showPasswordRecovery(){
 function applyRemoteData(remote){
   if(!remote||typeof remote!=="object"||Array.isArray(remote))throw new Error("La sauvegarde en ligne est illisible.");
   data=remote;
-  localStorage.setItem("ectPerformance",JSON.stringify(data));
-  if(cloudUser)localStorage.setItem("ectLocalOwner",cloudUser.id);
+  const snapshot=JSON.stringify(data);
+  localStorage.setItem("ectPerformance",snapshot);
+  if(cloudUser){
+    localStorage.setItem("ectLocalOwner",cloudUser.id);
+    localStorage.setItem("ectPerformance:"+cloudUser.id,snapshot);
+    localStorage.setItem("ectLocalModifiedAt:"+cloudUser.id,String(Date.now()));
+  }
   localStorage.setItem("ectLocalModifiedAt",String(Date.now()));
   localStorage.setItem("ectCloudLastSync",String(Date.now()));
   refreshAppViews();
 }
 async function pushCloudData(){
   if(!cloudClient||!cloudUser||!cloudReady)return;
+  if(cloudPushPromise){await cloudPushPromise;return}
+  const userId=cloudUser.id;
+  const snapshot=JSON.stringify(data);
   cloudStatus("Synchronisation en cours…");
-  const {error}=await cloudClient.from("user_data").upsert({user_id:cloudUser.id,payload:data,updated_at:new Date().toISOString()},{onConflict:"user_id"});
-  if(error){cloudStatus("Échec de la synchronisation : "+error.message);return}
-  localStorage.setItem("ectLocalOwner",cloudUser.id);
-  localStorage.setItem("ectCloudLastSync",String(Date.now()));
-  cloudStatus("Données synchronisées à "+new Date().toLocaleTimeString("fr-FR"));
+  cloudPushPromise=(async()=>{
+    const {error}=await cloudClient.from("user_data").upsert({user_id:userId,payload:JSON.parse(snapshot),updated_at:new Date().toISOString()},{onConflict:"user_id"});
+    if(error){cloudStatus("Échec de la synchronisation : "+error.message);return}
+    if(!cloudUser||cloudUser.id!==userId)return;
+    localStorage.setItem("ectLocalOwner",userId);
+    localStorage.setItem("ectPerformance:"+userId,snapshot);
+    localStorage.setItem("ectCloudLastSync",String(Date.now()));
+    localStorage.setItem("ectLocalModifiedAt:"+userId,String(Date.now()));
+    cloudStatus("Données synchronisées à "+new Date().toLocaleTimeString("fr-FR"));
+  })();
+  try{await cloudPushPromise}
+  finally{cloudPushPromise=null}
+  if(cloudUser&&cloudUser.id===userId&&cloudReady&&JSON.stringify(data)!==snapshot)await pushCloudData();
 }
 async function pullCloudData(){
   if(!cloudClient||!cloudUser)return;
@@ -2590,8 +2606,15 @@ async function pullCloudData(){
   const {data:row,error}=await cloudClient.from("user_data").select("payload,updated_at").eq("user_id",userId).maybeSingle();
   if(error){cloudReady=false;cloudStatus("Lecture de la sauvegarde impossible : "+error.message);return}
   if(!cloudUser||cloudUser.id!==userId)return;
-  const localHas=hasLocalWork(data);
+  const localOwner=localStorage.getItem("ectLocalOwner");
+  const localBelongsToUser=!localOwner||localOwner===userId;
+  const localHas=localBelongsToUser&&hasLocalWork(data);
   if(!row){
+    if(!localBelongsToUser){
+      cloudReady=false;cloudPendingRemote=null;
+      cloudStatus("Cette sauvegarde locale appartient à un autre compte. Elle est conservée sur cet appareil et ne sera pas envoyée à ce compte.");
+      return;
+    }
     cloudReady=true;cloudPendingRemote=null;
     if(localHas)await pushCloudData();
     else cloudStatus("Compte connecté. La synchronisation est activée.");
