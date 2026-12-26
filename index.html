@@ -2438,7 +2438,19 @@ if(feedbackForm){
     const button=$("#sendFeedback");
     const category=$("#feedbackCategory").value;
     const message=$("#feedbackMessage").value.trim();
-    const email=String(cloudUser?.email||$("#feedbackEmail")?.value||"").trim();
+    let accountEmail=String(cloudUser?.email||"").trim();
+    if(cloudClient&&cloudReady){
+      try{
+        const {data:{user},error}=await cloudClient.auth.getUser();
+        if(!error&&user){
+          cloudUser=user;
+          accountEmail=String(user.email||"").trim();
+        }
+      }catch(error){
+        console.warn("Impossible de vérifier l’adresse du compte pour le retour :",error);
+      }
+    }
+    const email=accountEmail||String($("#feedbackEmail")?.value||"").trim();
     const website=$("#feedbackWebsite")?.value||"";
     if(message.length<10){status.textContent="Ton message doit contenir au moins 10 caractères.";return}
     button.disabled=true;
