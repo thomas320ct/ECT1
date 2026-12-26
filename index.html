@@ -1718,6 +1718,7 @@ button#editDailyObjectives{
 <button type="button" class="settings-tab" data-settings-tab="goals">🎯 Objectifs</button>
 <button type="button" class="settings-tab" data-settings-tab="reminders">🔔 Rappels</button>
 <button type="button" class="settings-tab" data-settings-tab="account">👤 Compte & données</button>
+<button type="button" class="settings-tab" data-settings-tab="help">❔ Aide & infos</button>
 <button type="button" class="settings-tab" data-settings-tab="updates">↻ Mises à jour</button>
 </div>
 <div class="settings-panel" id="settingsPanel-goals">
@@ -1776,6 +1777,37 @@ button#editDailyObjectives{
 <div class="card" id="appearanceSettingsCard"><h2>🎨 Apparence de l’application</h2><p class="muted tiny">Choisis la couleur principale de CPGE Performance. Ton choix est conservé sur cet appareil et synchronisé avec ton compte si tu es connecté.</p><label for="colorThemeSelect">Palette de couleurs</label><select id="colorThemeSelect"><option value="blue">Bleu classique</option><option value="violet">Violet</option><option value="green">Vert</option><option value="burgundy">Rose</option><option value="orange">Orange</option></select><div class="theme-swatches" aria-label="Choisir une couleur"><button type="button" class="theme-swatch blue" data-theme-choice="blue" aria-label="Bleu classique" title="Bleu classique"></button><button type="button" class="theme-swatch violet" data-theme-choice="violet" aria-label="Violet" title="Violet"></button><button type="button" class="theme-swatch green" data-theme-choice="green" aria-label="Vert" title="Vert"></button><button type="button" class="theme-swatch burgundy" data-theme-choice="burgundy" aria-label="Rose" title="Rose"></button><button type="button" class="theme-swatch orange" data-theme-choice="orange" aria-label="Orange" title="Orange"></button></div><p class="muted tiny" id="colorThemeStatus" role="status">La couleur est appliquée immédiatement.</p></div>
 <div class="card"><h2>👤 Compte et synchronisation</h2><p class="muted tiny">Tes modifications sont synchronisées automatiquement entre tes appareils lorsque tu es connecté et que tu disposes d’une connexion Internet.</p><div id="accountSyncHome"></div><div id="accountSyncSettings"><div id="cloudSignedOut"><label>Adresse e-mail</label><input id="cloudEmail" type="email" autocomplete="email" placeholder="toi@exemple.fr"><label for="cloudPassword">Mot de passe</label><div class="password-field"><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Au moins 8 caractères"><button type="button" class="password-toggle" data-toggle-password="cloudPassword" aria-label="Afficher le mot de passe" aria-pressed="false">Afficher</button></div><label>Classe (obligatoire pour créer un compte)</label><select id="cloudTrack"><option value="">Choisir ma classe</option><option value="ECT1">ECT1</option><option value="ECT2">ECT2</option><option value="ECG1">ECG1</option><option value="ECG2">ECG2</option></select><label>Langue vivante B (obligatoire)</label><select id="cloudLvb"><option value="">Choisir ma LVB</option><option value="es">Espagnol</option><option value="de">Allemand</option><option value="ar">Arabe</option><option value="zh">Chinois</option><option value="it">Italien</option></select><div class="row" style="margin-top:10px"><button class="btn primary" id="cloudLogin" type="button">Se connecter</button><button class="btn" id="cloudSignup" type="button">Créer un compte</button></div><button type="button" class="auth-forgot-link" id="cloudForgotPassword">Mot de passe oublié ?</button></div><div id="cloudSignedIn" class="hidden"><p id="cloudAccountEmail" class="tiny"></p><button class="btn" id="cloudLogout" type="button">Se déconnecter</button></div><p id="cloudStatus" class="muted tiny" role="status" aria-live="polite">Non connecté. La sauvegarde locale continue de fonctionner.</p></div></div>
 <div class="card"><h2>💾 Sauvegarde et données</h2><p class="muted tiny">Tu peux exporter une copie de tes données ou restaurer une sauvegarde précédente.</p><button class="btn" id="exportData">Exporter mes données</button><label for="importData">Importer une sauvegarde JSON</label><input type="file" id="importData" accept=".json,application/json"><button class="btn" id="clearData">Effacer toutes mes données</button></div>
+</div>
+<div class="settings-panel hidden" id="settingsPanel-help">
+<div class="card"><h2>❔ Guide d’utilisation</h2><p class="muted tiny">Retrouve les fonctions essentielles de CPGE Performance.</p>
+<details><summary><strong>Accueil et objectifs quotidiens</strong></summary><p>Consulte tes objectifs du jour, coche les matières travaillées et suis ta progression. Tu peux personnaliser les matières et le temps prévu dans « Modifier mes objectifs ».</p></details>
+<details><summary><strong>Planning</strong></summary><p>Ajoute tes devoirs et séances de révision avec une matière, une échéance, une durée et une priorité. Consulte ensuite ton agenda et avance d’une semaine à l’autre.</p></details>
+<details><summary><strong>Chronomètre de révision</strong></summary><p>Lance une séance de travail, choisis une ambiance sonore si tu le souhaites et mets en pause ou réinitialise le minuteur à tout moment.</p></details>
+<details><summary><strong>Quizlet et bibliothèques</strong></summary><p>Retrouve les séries communes et personnelles. Tu peux ajouter une série à ta bibliothèque ou ouvrir Quizlet pour en créer une. Le contenu intégré reste fourni par Quizlet.</p></details>
+<details><summary><strong>Compte et synchronisation</strong></summary><p>Crée un compte ou connecte-toi pour retrouver tes données sur plusieurs appareils. Sans compte, tes données restent enregistrées localement sur ton appareil.</p></details>
+<details><summary><strong>Actualités et parcours</strong></summary><p>Choisis ta classe et ta LVB dans Réglages → Parcours pour adapter les matières et la sélection d’actualités.</p></details>
+</div>
+<div class="card"><h2>❓ Questions fréquentes</h2>
+<details><summary><strong>Mes données sont-elles automatiquement sauvegardées ?</strong></summary><p>Oui, sur ton appareil. Pour les retrouver sur un autre appareil, connecte-toi à ton compte et vérifie que la synchronisation est active.</p></details>
+<details><summary><strong>Pourquoi mes modifications n’apparaissent-elles pas sur un autre appareil ?</strong></summary><p>Vérifie que tu es connecté au même compte sur les deux appareils et que la connexion Internet fonctionne.</p></details>
+<details><summary><strong>Comment installer l’application sur iPhone ?</strong></summary><p>Ouvre CPGE Performance dans Safari, appuie sur Partager, puis « Sur l’écran d’accueil » et enfin « Ajouter ».</p></details>
+<details><summary><strong>Quizlet ne s’affiche pas ou n’est pas en français ?</strong></summary><p>Vérifie ta connexion. La langue et certaines fonctions du lecteur intégré dépendent des réglages et du contenu de Quizlet.</p></details>
+<details><summary><strong>Comment signaler un problème ?</strong></summary><p>Utilise le formulaire ci-dessous. Ton message sera envoyé à l’équipe de CPGE Performance.</p></details>
+</div>
+<div class="card"><h2>✉️ Envoyer un retour</h2><p class="muted tiny">Une anomalie, une idée d’amélioration ou une question ? Ton message sera transmis à l’équipe de CPGE Performance.</p>
+<form id="feedbackForm">
+<label for="feedbackCategory">Type de retour</label>
+<select id="feedbackCategory" required><option value="Bug">Signaler un bug</option><option value="Suggestion">Proposer une amélioration</option><option value="Question">Poser une question</option></select>
+<label for="feedbackEmail">Ton adresse e-mail (facultatif, pour te répondre)</label>
+<input id="feedbackEmail" type="email" maxlength="254" autocomplete="email" placeholder="toi@exemple.fr">
+<label for="feedbackMessage">Ton message</label>
+<textarea id="feedbackMessage" rows="5" maxlength="3000" minlength="10" required placeholder="Décris ton problème ou ton idée (10 caractères minimum)…"></textarea>
+<div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden"><label for="feedbackWebsite">Ne pas remplir</label><input id="feedbackWebsite" type="text" tabindex="-1" autocomplete="off"></div>
+<button class="btn primary" id="sendFeedback" type="submit">Envoyer mon retour</button>
+<p id="feedbackStatus" class="muted tiny" role="status" aria-live="polite"></p>
+</form>
+<p class="muted tiny">Les retours sont envoyés par e-mail à l’administrateur de l’application. N’inclus pas de mot de passe ni d’information sensible.</p>
+</div>
 </div>
 <div class="settings-panel hidden" id="settingsPanel-updates">
 <div class="card" id="appUpdateSettings"><h2>↻ Mise à jour de l’application</h2><p class="muted tiny">Recherche et installe les dernières améliorations sans supprimer tes données.</p><button class="btn primary" id="checkUpdate" type="button">Vérifier les mises à jour</button><p id="updateStatus" class="muted tiny" role="status" aria-live="polite">Prêt à rechercher les dernières améliorations.</p><div class="app-version"><span>CPGE PERFORMANCE</span><strong>Version 3.4</strong><small>Ton espace de travail évolue avec tes besoins.</small></div></div>
@@ -2162,7 +2194,7 @@ $("#addQuizletSet").onclick=()=>{
 $("#quizletFilter").onchange=renderQuizletLibrary;$("#quizletCommonFilter").onchange=renderQuizletLibrary;
 $("#quizletClosePlayer").onclick=()=>{$("#quizletPlayerWrap").hidden=true;$("#quizletPlayer").replaceChildren();delete data.quizletActiveSetId;save()};
 $("#saveSettings").onclick=()=>{data.settings={...(data.settings||{}),priority:$("#priority").value,rankGoal:$("#rankGoal").value};save();const status=$("#goalSettingsStatus");if(status)status.textContent="Tes préférences complémentaires sont enregistrées et synchronisées avec tes objectifs.";};
-function activateSettingsTab(name){const valid=["goals","reminders","school","account","updates"];if(!valid.includes(name))name="goals";document.querySelectorAll(".settings-tab").forEach(b=>b.classList.toggle("active",b.dataset.settingsTab===name));document.querySelectorAll(".settings-panel").forEach(p=>p.classList.toggle("hidden",p.id!=="settingsPanel-"+name));}
+function activateSettingsTab(name){const valid=["goals","reminders","school","account","help","updates"];if(!valid.includes(name))name="goals";document.querySelectorAll(".settings-tab").forEach(b=>b.classList.toggle("active",b.dataset.settingsTab===name));document.querySelectorAll(".settings-panel").forEach(p=>p.classList.toggle("hidden",p.id!=="settingsPanel-"+name));}
 document.querySelectorAll(".settings-tab").forEach(b=>b.addEventListener("click",()=>activateSettingsTab(b.dataset.settingsTab)));
 activateSettingsTab("school");
 const colorThemePicker=$("#colorThemeSelect");if(colorThemePicker){colorThemePicker.value=availableColorThemes.includes(data.colorTheme)?data.colorTheme:"blue";colorThemePicker.addEventListener("change",()=>applyColorTheme(colorThemePicker.value,true))}document.querySelectorAll("[data-theme-choice]").forEach(button=>button.addEventListener("click",()=>applyColorTheme(button.dataset.themeChoice,true)));
@@ -2385,6 +2417,28 @@ renderGoalQuiz();renderTasks();renderSubjects();renderCards();renderTimer();rend
 const SUPABASE_URL="https://crrwqskoraqxqwexjsic.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_V_af6leK5R0SgW23BAEkQQ_p6hRZ_j_";
 const PUSH_VAPID_PUBLIC_KEY="BMsrYCSMZTWGwEBwttwUsRINUQkKiVllysvUJdCLSREQ8H1B2fWFBNS_NGimZJInjVE1ho2DH3cfQDCHaF_Z0qU";
+const FEEDBACK_FUNCTION_URL=SUPABASE_URL+"/functions/v1/send-feedback";
+const feedbackForm=$("#feedbackForm");
+if(feedbackForm){
+  feedbackForm.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const button=$("#sendFeedback"),status=$("#feedbackStatus");
+    const category=$("#feedbackCategory").value;
+    const message=$("#feedbackMessage").value.trim();
+    const email=$("#feedbackEmail").value.trim();
+    const website=$("#feedbackWebsite").value;
+    if(message.length<10){status.textContent="Ton message doit contenir au moins 10 caractères.";return}
+    button.disabled=true;button.textContent="Envoi…";status.textContent="Transmission de ton retour…";
+    try{
+      const response=await fetch(FEEDBACK_FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({category,message,email,website})});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error||"Envoi impossible. Réessaie plus tard.");
+      feedbackForm.reset();
+      status.textContent="Merci ! Ton retour a bien été transmis.";
+    }catch(error){status.textContent=error.message||"Impossible d’envoyer ton retour. Vérifie ta connexion."}
+    finally{button.disabled=false;button.textContent="Envoyer mon retour"}
+  });
+}
 
 function setPlanPushStatus(message){
   const status=$("#planPushStatus");
