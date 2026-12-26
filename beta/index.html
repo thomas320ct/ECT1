@@ -1838,15 +1838,24 @@ button#editDailyObjectives{
 <script>
 /* Démarrage indépendant : build visible même si le script principal rencontre une erreur. */
 (()=>{
-  const build="beta-2026-12-26-12";
+  const build="beta-2026-12-26-13";
   const label=document.getElementById("appBuildLabel");
   if(label)label.textContent="Build bêta : "+build;
+  window.betaShowStartupDiagnostic=(message)=>{
+    const portal=document.getElementById("authPortal");
+    if(!portal)return;
+    let box=document.getElementById("betaStartupDiagnostic");
+    if(!box){box=document.createElement("p");box.id="betaStartupDiagnostic";box.style.cssText="margin:12px 0;padding:10px;border-radius:10px;background:#fff3cd;color:#664d03;font-size:12px;line-height:1.45";portal.appendChild(box)}
+    box.textContent=String(message||"Un problème technique est survenu.");
+  };
+  window.betaClearStartupDiagnostic=()=>document.getElementById("betaStartupDiagnostic")?.remove();
   const report=(message)=>{
     const text="Erreur technique au démarrage : "+String(message||"erreur JavaScript inconnue").slice(0,240);
     const status=document.getElementById("cloudStatus");
     const portal=document.getElementById("portalAuthStatus");
     if(status)status.textContent=text;
     if(portal)portal.textContent=text;
+    window.betaShowStartupDiagnostic(text);
     console.error("[CPGE Bêta]",text);
   };
   window.addEventListener("error",event=>{
@@ -2707,6 +2716,7 @@ async function activateCloudUser(user){
   if(!user){cloudUser=null;cloudReady=false;cloudPendingRemote=null;showCloudAccount();showAuthPortalIfNeeded();return}
   if(cloudUser?.id===user.id&&cloudReady)return;
   if(cloudPullingUserId===user.id)return;
+  window.betaClearStartupDiagnostic?.();
   cloudUser=user;cloudReady=false;showCloudAccount();
   localStorage.removeItem("cpgeVisitorMode");
   showAuthPortalIfNeeded();
@@ -2762,9 +2772,11 @@ async function initCloud(){
     await activateCloudUser(restoredSession?.user||null);
     if(!restoredSession){
       const storedAuth=await window.betaAuthStorage?.getItem("cpge-performance-beta-auth-v1");
-      cloudStatus(storedAuth
+      const diagnostic=storedAuth
         ?"Une session est bien enregistrée sur cet appareil, mais Supabase ne l’a pas restaurée. Le stockage fonctionne ; il faut examiner la session ou son expiration."
-        :"Aucune session persistante n’a été retrouvée dans IndexedDB ni dans localStorage. Le problème vient de l’enregistrement de la session sur cet appareil.");
+        :"Aucune session persistante n’a été retrouvée dans IndexedDB ni dans localStorage. Le problème vient de l’enregistrement de la session sur cet appareil.";
+      cloudStatus(diagnostic);
+      window.betaShowStartupDiagnostic?.(diagnostic);
     }
     return cloudClient;
   })();
@@ -2940,7 +2952,7 @@ function showHomeUpdateNotice(){
   if(notice)notice.style.display="block";
 }
 // Identifiant de build indépendant du service worker : détecte aussi les mises à jour HTML/JS seules.
-const BETA_BUILD_ID="beta-2026-12-26-12";
+const BETA_BUILD_ID="beta-2026-12-26-13";
 const appBuildLabel=document.getElementById("appBuildLabel");
 if(appBuildLabel)appBuildLabel.textContent="Build bêta : "+BETA_BUILD_ID;
 const previousBetaBuild=localStorage.getItem("ectBetaBuildId");
