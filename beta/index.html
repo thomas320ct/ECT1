@@ -3274,16 +3274,28 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
     if(now-lastUpdateCheck<30000)return;
     lastUpdateCheck=now;
     try{
-      const response=await fetch("./?betaUpdateCheck="+Date.now(),{cache:"no-store",headers:{"Cache-Control":"no-cache","Pragma":"no-cache"}});
-      if(response.ok){
-        const html=await response.text();
-        const match=html.match(/const\s+BETA_BUILD_ID\s*=\s*["']([^"']+)["']/);
-        if(match&&match[1]!==BETA_BUILD_ID)showPendingBetaUpdate("La version "+match[1]);
+      const response=await fetch("./?autoUpdateCheck="+Date.now(),{cache:"no-store",headers:{"Cache-Control":"no-cache","Pragma":"no-cache"}});
+      if(!response.ok)return;
+      const html=await response.text();
+      const match=html.match(/const\s+BETA_BUILD_ID\s*=\s*["']([^"']+)["']/);
+      if(!match)return;
+      const remoteBuild=match[1];
+      const reg=await navigator.serviceWorker.register("./sw.js?build="+encodeURIComponent(remoteBuild),{updateViaCache:"none"});
+      appRegistration=reg;
+      await reg.update();
+      const installing=reg.installing;
+      if(installing){
+        await Promise.race([
+          new Promise(resolve=>{if(installing.state!=="installing"){resolve();return;}installing.addEventListener("statechange",()=>{if(installing.state!=="installing")resolve();});}),
+          new Promise(resolve=>setTimeout(resolve,15000))
+        ]);
       }
-      await appRegistration.update();
-      if(appRegistration.waiting)showPendingBetaUpdate("Une mise à jour de l’application");
+      if(reg.waiting)showPendingBetaUpdate("La version "+remoteBuild);
+      else if(reg.installing)updateStatus("Mise à jour détectée : installation en cours. Tu seras averti dès qu’elle sera prête.");
+      else if(remoteBuild!==BETA_BUILD_ID)updateStatus("La version "+remoteBuild+" est publiée, mais le Service Worker n’a pas encore terminé sa préparation.");
     }catch(error){}
   }
+  checkForUpdates();
   document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="visible")checkForUpdates();
   });
