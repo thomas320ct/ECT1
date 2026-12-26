@@ -1835,6 +1835,85 @@ button#editDailyObjectives{
 </section>
 <div class="footer"><span class="footer-disclaimer">CPGE Performance est un outil personnel d'organisation et d'entraînement. Il ne remplace pas tes cours, tes enseignants ni les sujets officiels des concours.</span></div>
 </main>
+<script>
+/* Démarrage indépendant : build visible même si le script principal rencontre une erreur. */
+(()=>{
+  const build="beta-2026-12-26-12";
+  const label=document.getElementById("appBuildLabel");
+  if(label)label.textContent="Build bêta : "+build;
+  const report=(message)=>{
+    const text="Erreur technique au démarrage : "+String(message||"erreur JavaScript inconnue").slice(0,240);
+    const status=document.getElementById("cloudStatus");
+    const portal=document.getElementById("portalAuthStatus");
+    if(status)status.textContent=text;
+    if(portal)portal.textContent=text;
+    console.error("[CPGE Bêta]",text);
+  };
+  window.addEventListener("error",event=>{
+    if(event.message)report(event.message+" ("+(event.filename||"script")+(event.lineno?":"+event.lineno:"")+")");
+  });
+  window.addEventListener("unhandledrejection",event=>{
+    const reason=event.reason;
+    report(reason?.message||reason||"promesse rejetée");
+  });
+  const dbPromise=(()=>{
+    if(!window.indexedDB)return Promise.reject(new Error("IndexedDB indisponible"));
+    return new Promise((resolve,reject)=>{
+      const request=indexedDB.open("cpge-performance-beta-auth",1);
+      request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains("sessions"))request.result.createObjectStore("sessions")};
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error||new Error("Ouverture IndexedDB impossible"));
+      request.onblocked=()=>reject(new Error("Ouverture IndexedDB bloquée"));
+    });
+  })();
+  const idbGet=async key=>{
+    const db=await dbPromise;
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction("sessions","readonly"),req=tx.objectStore("sessions").get(key);
+      req.onsuccess=()=>resolve(req.result??null);
+      req.onerror=()=>reject(req.error);
+    });
+  };
+  const idbPut=async(key,value)=>{
+    const db=await dbPromise;
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction("sessions","readwrite");
+      tx.objectStore("sessions").put(value,key);
+      tx.oncomplete=()=>resolve();
+      tx.onerror=()=>reject(tx.error);
+      tx.onabort=()=>reject(tx.error||new Error("Écriture IndexedDB annulée"));
+    });
+  };
+  const idbRemove=async key=>{
+    const db=await dbPromise;
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction("sessions","readwrite");
+      tx.objectStore("sessions").delete(key);
+      tx.oncomplete=()=>resolve();
+      tx.onerror=()=>reject(tx.error);
+      tx.onabort=()=>reject(tx.error||new Error("Suppression IndexedDB annulée"));
+    });
+  };
+  window.betaAuthStorage={
+    async getItem(key){
+      try{const value=await idbGet(key);if(value!==null)return value}
+      catch(error){console.warn("[CPGE Bêta] Lecture IndexedDB, repli localStorage :",error)}
+      try{const value=localStorage.getItem(key);if(value!==null)idbPut(key,value).catch(()=>{});return value}
+      catch(error){console.error("[CPGE Bêta] Lecture session impossible :",error);return null}
+    },
+    async setItem(key,value){
+      let saved=false;
+      try{await idbPut(key,value);saved=true}catch(error){console.warn("[CPGE Bêta] Écriture IndexedDB impossible :",error)}
+      try{localStorage.setItem(key,value);saved=true}catch(error){console.warn("[CPGE Bêta] Écriture localStorage impossible :",error)}
+      if(!saved)throw new Error("Aucun stockage persistant disponible pour conserver la connexion.");
+    },
+    async removeItem(key){
+      try{await idbRemove(key)}catch(error){console.warn("[CPGE Bêta] Suppression IndexedDB impossible :",error)}
+      try{localStorage.removeItem(key)}catch(error){console.warn("[CPGE Bêta] Suppression localStorage impossible :",error)}
+    }
+  };
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -2669,7 +2748,7 @@ async function initCloud(){
   cloudInitPromise=(async()=>{
     await ensureSupabaseLibrary();
     cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
-      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:"cpge-performance-beta-auth-v1"}
+      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.betaAuthStorage,storageKey:"cpge-performance-beta-auth-v1"}
     });
     if(cloudAuthSubscription)cloudAuthSubscription.unsubscribe();
     cloudAuthSubscription=cloudClient.auth.onAuthStateChange((event,session)=>{
@@ -2682,10 +2761,10 @@ async function initCloud(){
     const restoredSession=sessionData.session||null;
     await activateCloudUser(restoredSession?.user||null);
     if(!restoredSession){
-      const storedAuth=localStorage.getItem("cpge-performance-beta-auth-v1");
+      const storedAuth=await window.betaAuthStorage?.getItem("cpge-performance-beta-auth-v1");
       cloudStatus(storedAuth
-        ?"Une session est stockée sur cet appareil, mais Supabase ne l’a pas restaurée. Il faut diagnostiquer son contenu ou son expiration."
-        :"Aucune session persistante n’a été retrouvée sur cet appareil. Si tu viens de te connecter avant de fermer l’app, le stockage local n’a pas été conservé.");
+        ?"Une session est bien enregistrée sur cet appareil, mais Supabase ne l’a pas restaurée. Le stockage fonctionne ; il faut examiner la session ou son expiration."
+        :"Aucune session persistante n’a été retrouvée dans IndexedDB ni dans localStorage. Le problème vient de l’enregistrement de la session sur cet appareil.");
     }
     return cloudClient;
   })();
@@ -2861,7 +2940,7 @@ function showHomeUpdateNotice(){
   if(notice)notice.style.display="block";
 }
 // Identifiant de build indépendant du service worker : détecte aussi les mises à jour HTML/JS seules.
-const BETA_BUILD_ID="beta-2026-12-26-11";
+const BETA_BUILD_ID="beta-2026-12-26-12";
 const appBuildLabel=document.getElementById("appBuildLabel");
 if(appBuildLabel)appBuildLabel.textContent="Build bêta : "+BETA_BUILD_ID;
 const previousBetaBuild=localStorage.getItem("ectBetaBuildId");
