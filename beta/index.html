@@ -1838,7 +1838,7 @@ button#editDailyObjectives{
 <script>
 /* Démarrage indépendant : build visible même si le script principal rencontre une erreur. */
 (()=>{
-  const build="beta-2026-12-26-14";
+  const build="beta-2026-12-26-15";
   const label=document.getElementById("appBuildLabel");
   if(label)label.textContent="Build bêta : "+build;
   window.betaShowStartupDiagnostic=(message)=>{
@@ -1939,7 +1939,7 @@ button#editDailyObjectives{
 <script>
 const $=s=>document.querySelector(s);
 function hideSplashScreen(){const splash=$("#appSplash");if(!splash)return;splash.classList.add("is-hidden");window.setTimeout(()=>splash.remove(),450)}
-window.setTimeout(hideSplashScreen,12000);
+window.setTimeout(hideSplashScreen,2000);
 const baseSubjects=["Droit","Économie","Management","Anglais","LVB","Italien","Lettres et Philosophie","Mathématiques"];
 let subjects=baseSubjects.slice();
 const programDetails={
@@ -2967,7 +2967,7 @@ function showHomeUpdateNotice(){
   if(notice)notice.style.display="block";
 }
 // Identifiant de build indépendant du service worker : détecte aussi les mises à jour HTML/JS seules.
-const BETA_BUILD_ID="beta-2026-12-26-14";
+const BETA_BUILD_ID="beta-2026-12-26-15";
 const appBuildLabel=document.getElementById("appBuildLabel");
 if(appBuildLabel)appBuildLabel.textContent="Build bêta : "+BETA_BUILD_ID;
 const previousBetaBuild=localStorage.getItem("ectBetaBuildId");
