@@ -1854,9 +1854,8 @@ button#editDailyObjectives{
 <script>
 /* Démarrage indépendant : build visible même si le script principal rencontre une erreur. */
 (()=>{
-  const build="beta-2026-12-26-22";
   const label=document.getElementById("appBuildLabel");
-  if(label)label.textContent="Build bêta : "+build;
+  if(label)label.textContent="Version bêta : 1.04.03.01";
   window.betaShowStartupDiagnostic=(message)=>{
     const portal=document.getElementById("authPortal");
     if(!portal)return;
@@ -3221,7 +3220,7 @@ async function applyPendingBetaUpdate(){
 }
 // Identifiant de build indépendant du service worker : détecte aussi les mises à jour HTML/JS seules.
 const BETA_VERSION="1.04.03.01";
-const BETA_BUILD_ID="beta-2026-12-26-24";
+const BETA_BUILD_ID="beta-2026-12-26-25";
 const appBuildLabel=document.getElementById("appBuildLabel");
 if(appBuildLabel)appBuildLabel.textContent="Version bêta : "+BETA_VERSION;
 const previousBetaBuild=localStorage.getItem("ectBetaBuildId");
