@@ -1909,6 +1909,18 @@ function dayPlus(n){let d=new Date();d.setDate(d.getDate()+n);return d.getFullYe
 applyColorTheme(data.colorTheme||"blue");
 applyAcademicTrack();
 
+
+const saveAcademicTrackButton=$("#saveAcademicTrack");
+if(saveAcademicTrackButton)saveAcademicTrackButton.addEventListener("click",()=>{
+ const track=$("#profileTrack")?.value||"",lvb=$("#profileLvb")?.value||"",option=$("#profileEcgOption")?.value||"ESH",status=$("#profileTrackStatus");
+ if(!track||!lvb){if(status)status.textContent="Choisis ta classe et ta langue vivante B avant d’enregistrer.";return}
+ const changed=track!==data.academicTrack||lvb!==data.lvb||(track.startsWith("ECG")&&option!==data.ecgOption);
+ data.academicTrack=track;data.lvb=lvb;data.ecgOption=track.startsWith("ECG")?option:"ESH";
+ applyAcademicTrack();save();renderTasks();renderStats();renderCards();renderSchoolTools();
+ if(status)status.textContent=changed?"Ton parcours scolaire a été enregistré. Les matières et contenus ont été actualisés.":"Ton parcours scolaire est déjà à jour.";
+ if(typeof loadDailyNews==="function")loadDailyNews(true);
+});
+
 function today(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function tasksForTrack(){return data.academicTrack==="ECG1"||data.academicTrack==="ECG2"?[["Mathématiques","45 min : exercices et méthodes"],[data.ecgOption==="HGG"?"HGG":"ESH","30–45 min : notions, repères et analyse"],["Anglais","30 min : grammaire ou expression"],["Culture générale","30 min : problématique et argumentation"],[lvbSubjectName(data.lvb),"25 min : compréhension et expression"]]:defaultTasks.map(t=>t[0]==="LVB"?[lvbSubjectName(data.lvb),t[1]]:t)}
 function orderedTasksForToday(){let tasks=(data.dailyObjectives||[]).map(o=>[o.subject,o.minutes+" min de révision",o.id]),prefs=data.goalQuiz||{},order=[prefs.first,prefs.second].filter(Boolean);return tasks.sort((a,b)=>{let ai=order.indexOf(a[0]),bi=order.indexOf(b[0]);return (ai<0?99:ai)-(bi<0?99:bi)})}
