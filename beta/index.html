@@ -1753,7 +1753,7 @@ button#editDailyObjectives{
 <div class="card"><h2>Personnalisation complémentaire</h2><p class="muted tiny">Précise le domaine sur lequel tu veux mettre l'accent et ton objectif personnel. Ces choix complètent le classement de tes matières ci-dessus.</p><label for="priority">Mon axe de progression principal</label><select id="priority"><option value="Anglais">Progresser en anglais</option><option value="Droit">Renforcer le droit</option><option value="Économie">Renforcer l’économie</option><option value="Management">Progresser en management</option><option value="LVB">Progresser en langue vivante B</option><option value="Italien">Progresser en italien</option><option value="Lettres et Philosophie">Progresser en lettres et philosophie</option><option value="Méthode de travail">Améliorer ma méthode de travail</option></select><label for="rankGoal">Classement ou objectif personnel (facultatif)</label><input id="rankGoal" placeholder="Ex. viser le top 100"><button class="btn primary" id="saveSettings" type="button">Enregistrer mes objectifs</button><p id="goalSettingsStatus" class="muted tiny" role="status"></p></div>
 </div>
 <div class="settings-panel hidden" id="settingsPanel-reminders">
-<div class="card" id="settingsPushCard"><h2>🔔 Rappels du planning</h2><p class="muted tiny">Reçois une notification à l’heure de tes tâches planifiées, même si l’application est fermée (si les notifications sont autorisées sur ton appareil).</p><div class="feedback" id="planPushPanel"><p id="planPushStatus" aria-live="polite">Active les rappels pour recevoir une notification à l’heure des tâches planifiées.</p><button class="btn primary" id="enablePlanNotifications" type="button">Activer mes rappels</button></div></div>
+<div class="card" id="settingsPushCard"><h2>🔔 Rappels du planning</h2><p class="muted tiny">Reçois un rappel lorsque l’application est ouverte. Les notifications lorsque l’application est fermée nécessitent un service Push qui sera ajouté ultérieurement.</p><div class="feedback" id="planPushPanel"><p id="planPushStatus" aria-live="polite">Active les rappels pour recevoir une notification à l’heure des tâches planifiées.</p><button class="btn primary" id="enablePlanNotifications" type="button">Activer mes rappels</button></div></div>
 </div>
 <div class="settings-panel hidden" id="settingsPanel-school">
 <div class="card"><h2>🎓 Mon parcours scolaire</h2><p class="muted tiny">Ces informations adaptent les matières proposées, les exercices et la langue de la 5e actualité quotidienne.</p><label for="profileTrack">Ma classe</label><select id="profileTrack"><option value="">Choisir ma classe</option><option value="ECT1">ECT1</option><option value="ECT2">ECT2</option><option value="ECG1">ECG1</option><option value="ECG2">ECG2</option></select><label for="profileLvb">Ma langue vivante B (LVB)</label><select id="profileLvb"><option value="">Choisir ma LVB</option><option value="es">Espagnol</option><option value="de">Allemand</option><option value="ar">Arabe</option><option value="zh">Chinois</option><option value="it">Italien</option></select><div id="ecgOptionWrap" class="hidden"><label for="profileEcgOption">Mon option en ECG</label><select id="profileEcgOption"><option value="ESH">ESH (Économie, sociologie et histoire)</option><option value="HGG">HGG (Histoire, géographie et géopolitique)</option></select><p class="muted tiny">Cette option adapte les matières, les objectifs quotidiens et les contenus d’entraînement.</p></div><button class="btn primary" id="saveAcademicTrack" type="button">Enregistrer mon profil</button><p id="profileTrackStatus" class="muted tiny" role="status"></p><div id="programSummary" class="feedback"></div></div>
@@ -1845,7 +1845,7 @@ button#editDailyObjectives{
 <script>
 /* Démarrage indépendant : build visible même si le script principal rencontre une erreur. */
 (()=>{
-  const build="beta-2026-12-26-18";
+  const build="beta-2026-12-26-19";
   const label=document.getElementById("appBuildLabel");
   if(label)label.textContent="Build bêta : "+build;
   window.betaShowStartupDiagnostic=(message)=>{
@@ -2016,6 +2016,17 @@ function localToday(){let d=new Date();return d.getFullYear()+"-"+String(d.getMo
 function dayPlus(n){let d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 applyColorTheme(data.colorTheme||"blue");
 applyAcademicTrack();
+const saveAcademicTrackButton=$("#saveAcademicTrack");
+if(saveAcademicTrackButton)saveAcademicTrackButton.addEventListener("click",()=>{
+ const track=$("#profileTrack")?.value||"",lvb=$("#profileLvb")?.value||"",option=$("#profileEcgOption")?.value||"ESH",status=$("#profileTrackStatus");
+ if(!track||!lvb){if(status)status.textContent="Choisis ta classe et ta langue vivante B avant d’enregistrer.";return}
+ const changed=track!==data.academicTrack||lvb!==data.lvb||(track.startsWith("ECG")&&option!==data.ecgOption);
+ data.academicTrack=track;data.lvb=lvb;data.ecgOption=track.startsWith("ECG")?option:"ESH";
+ applyAcademicTrack();save();renderTasks();renderStats();renderCards();renderSchoolTools();
+ if(status)status.textContent=changed?"Ton parcours scolaire a été enregistré. Les matières et contenus ont été actualisés.":"Ton parcours scolaire est déjà à jour.";
+ if(typeof loadDailyNews==="function")loadDailyNews(true);
+});
+
 
 function today(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function tasksForTrack(){return data.academicTrack==="ECG1"||data.academicTrack==="ECG2"?[["Mathématiques","45 min : exercices et méthodes"],[data.ecgOption==="HGG"?"HGG":"ESH","30–45 min : notions, repères et analyse"],["Anglais","30 min : grammaire ou expression"],["Culture générale","30 min : problématique et argumentation"],[lvbSubjectName(data.lvb),"25 min : compréhension et expression"]]:defaultTasks.map(t=>t[0]==="LVB"?[lvbSubjectName(data.lvb),t[1]]:t)}
@@ -2321,6 +2332,43 @@ $("#addQuizletSet").onclick=()=>{
 };
 $("#quizletFilter").onchange=renderQuizletLibrary;$("#quizletCommonFilter").onchange=renderQuizletLibrary;
 $("#quizletClosePlayer").onclick=()=>{$("#quizletPlayerWrap").hidden=true;$("#quizletPlayer").replaceChildren();delete data.quizletActiveSetId;save()};
+// Rappels locaux : ils fonctionnent lorsque l’application est ouverte.
+const planReminderButton=$("#enablePlanNotifications"),planReminderStatus=$("#planPushStatus");
+const planReminderKey="ectBetaPlanRemindersEnabled";
+function updatePlanReminderButton(){
+ const enabled=localStorage.getItem(planReminderKey)==="1";
+ if(planReminderButton)planReminderButton.textContent=enabled?"Désactiver mes rappels":"Activer mes rappels";
+ if(planReminderStatus)planReminderStatus.textContent=enabled?"Rappels activés : les tâches arrivées à échéance seront signalées tant que l’application reste ouverte.":"Active les notifications pour être averti des tâches planifiées pendant l’utilisation de l’application.";
+}
+async function checkPlanReminders(){
+ if(localStorage.getItem(planReminderKey)!=="1"||!("Notification" in window)||Notification.permission!=="granted"||document.visibilityState!=="visible")return;
+ const now=new Date(),dateKey=today(),clock=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+ let sent={};try{sent=JSON.parse(localStorage.getItem("ectBetaPlanRemindersSent")||"{}")}catch{}
+ for(const plan of (data.plans||[])){
+  const date=String(plan.date||"").slice(0,10),time=String(plan.time||"");
+  if(plan.done||date!==dateKey||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)||time>clock)continue;
+  const key=date+"_"+String(plan.id);
+  if(sent[key])continue;
+  try{
+   const registration=await navigator.serviceWorker?.ready;
+   if(registration?.showNotification)await registration.showNotification("CPGE Performance · Rappel",{body:(plan.subject||"Tâche")+" : "+(plan.title||"Tâche prévue"),tag:"ect-beta-plan-"+key,icon:"./icon.svg",data:{url:"./"}});
+   else new Notification("CPGE Performance · Rappel",{body:(plan.subject||"Tâche")+" : "+(plan.title||"Tâche prévue")});
+   sent[key]=true;localStorage.setItem("ectBetaPlanRemindersSent",JSON.stringify(sent));
+  }catch(error){console.warn("Rappel de planning non envoyé :",error)}
+ }
+}
+if(planReminderButton)planReminderButton.addEventListener("click",async()=>{
+ if(localStorage.getItem(planReminderKey)==="1"){localStorage.setItem(planReminderKey,"0");updatePlanReminderButton();return}
+ if(!("Notification" in window)){if(planReminderStatus)planReminderStatus.textContent="Les notifications ne sont pas prises en charge par ce navigateur.";return}
+ try{
+  const permission=Notification.permission==="default"?await Notification.requestPermission():Notification.permission;
+  if(permission!=="granted"){if(planReminderStatus)planReminderStatus.textContent="Autorise les notifications dans les réglages de ton navigateur pour activer les rappels.";return}
+  localStorage.setItem(planReminderKey,"1");updatePlanReminderButton();checkPlanReminders();
+ }catch(error){if(planReminderStatus)planReminderStatus.textContent="Impossible d’activer les notifications sur cet appareil."}
+});
+updatePlanReminderButton();
+setInterval(checkPlanReminders,30000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkPlanReminders()});
 $("#saveSettings").onclick=()=>{data.settings={...(data.settings||{}),priority:$("#priority").value,rankGoal:$("#rankGoal").value};save();const status=$("#goalSettingsStatus");if(status)status.textContent="Tes préférences complémentaires sont enregistrées et synchronisées avec tes objectifs.";};
 function activateSettingsTab(name){const valid=["goals","reminders","school","account","help","updates"];if(!valid.includes(name))name="goals";document.querySelectorAll(".settings-tab").forEach(b=>b.classList.toggle("active",b.dataset.settingsTab===name));document.querySelectorAll(".settings-panel").forEach(p=>p.classList.toggle("hidden",p.id!=="settingsPanel-"+name));}
 document.querySelectorAll(".settings-tab").forEach(b=>b.addEventListener("click",()=>activateSettingsTab(b.dataset.settingsTab)));
@@ -3016,7 +3064,7 @@ async function applyPendingBetaUpdate(){
   }
 }
 // Identifiant de build indépendant du service worker : détecte aussi les mises à jour HTML/JS seules.
-const BETA_BUILD_ID="beta-2026-12-26-18";
+const BETA_BUILD_ID="beta-2026-12-26-19";
 const appBuildLabel=document.getElementById("appBuildLabel");
 if(appBuildLabel)appBuildLabel.textContent="Build bêta : "+BETA_BUILD_ID;
 const previousBetaBuild=localStorage.getItem("ectBetaBuildId");
