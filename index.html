@@ -2118,6 +2118,8 @@ function queueBackgroundTimerAlarm(action,dueAt){
       const registration=await navigator.serviceWorker.ready;
       const subscription=await registration.pushManager.getSubscription();
       if(!subscription)return {ok:false,message:"Aucun abonnement Push actif sur cet appareil. Active d’abord les notifications dans « Rappels du planning »."};
+      // Refresh the server-side subscription before creating the alarm.
+      await savePushSubscription("subscribe",subscription);
     }
     const {data:result,error}=await cloudClient.functions.invoke("push-notifications",{body:{
       action:action==="schedule"?"schedule_timer":"cancel_timer",
