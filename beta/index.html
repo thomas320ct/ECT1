@@ -2848,7 +2848,7 @@ function showHomeUpdateNotice(){
   if(notice)notice.style.display="block";
 }
 // Identifiant de build indépendant du service worker : détecte aussi les mises à jour HTML/JS seules.
-const BETA_BUILD_ID="beta-2026-12-26-05";
+const BETA_BUILD_ID="beta-2026-12-26-06";
 const previousBetaBuild=localStorage.getItem("ectBetaBuildId");
 if(previousBetaBuild&&previousBetaBuild!==BETA_BUILD_ID){
   showUpdateToast("CPGE Performance – Bêta vient d’être mise à jour.");
@@ -3021,5 +3021,46 @@ $("#checkUpdate").onclick=async()=>{
 };
 
 
+</script>
+<script>
+/* Contrôle manuel des mises à jour, isolé du script principal. */
+(()=>{
+  const button=document.getElementById("checkUpdate");
+  if(!button)return;
+  button.addEventListener("click",async()=>{
+    if(button.dataset.checking==="1")return;
+    button.dataset.checking="1";
+    button.disabled=true;
+    button.textContent="Vérification…";
+    const status=document.getElementById("updateStatus");
+    if(status)status.textContent="Vérification…";
+    try{
+      const response=await fetch("./?betaUpdateCheck="+Date.now(),{cache:"no-store",headers:{"Cache-Control":"no-cache","Pragma":"no-cache"}});
+      if(!response.ok)throw new Error("Serveur inaccessible. Vérifie ta connexion puis réessaie.");
+      const html=await response.text();
+      const match=html.match(/const\s+BETA_BUILD_ID\s*=\s*["']([^"']+)["']/);
+      if(!match)throw new Error("Impossible de lire la version publiée.");
+      const current=document.documentElement.innerHTML.match(/const\s+BETA_BUILD_ID\s*=\s*["']([^"']+)["']/);
+      if(current&&match[1]!==current[1]){
+        if(status)status.textContent="Nouvelle version trouvée : "+match[1]+". Actualisation…";
+        setTimeout(()=>location.reload(),900);
+      }else{
+        if("serviceWorker" in navigator){
+          const reg=await navigator.serviceWorker.getRegistration("./");
+          if(reg)await reg.update();
+        }
+        if(status)status.textContent="Aucune nouvelle mise à jour n’a été trouvée.";
+        const toast=document.getElementById("updateToast");
+        if(toast){toast.textContent="CPGE Performance est déjà à jour.";toast.style.display="block";setTimeout(()=>toast.style.display="none",4500);}
+      }
+    }catch(error){
+      if(status)status.textContent=error?.message||"Vérification impossible. Réessaie.";
+    }finally{
+      button.disabled=false;
+      button.dataset.checking="0";
+      button.textContent="Vérifier les mises à jour";
+    }
+  },{capture:true});
+})();
 </script>
 </body></html>
