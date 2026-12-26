@@ -3027,7 +3027,9 @@ $("#checkUpdate").onclick=async()=>{
 (()=>{
   const button=document.getElementById("checkUpdate");
   if(!button)return;
-  button.addEventListener("click",async()=>{
+  button.addEventListener("click",async event=>{
+    event.preventDefault();
+    event.stopImmediatePropagation();
     if(button.dataset.checking==="1")return;
     button.dataset.checking="1";
     button.disabled=true;
