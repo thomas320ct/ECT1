@@ -2581,11 +2581,17 @@ function applyRemoteData(remote){
 }
 async function pushCloudData(){
   if(!cloudClient||!cloudUser||!cloudReady)return;
-  if(cloudPushPromise){await cloudPushPromise;return}
+  if(cloudPushPromise){
+    const pending=cloudPushPromise;
+    await pending.promise;
+    if(cloudUser&&cloudReady&&cloudUser.id!==pending.userId)return pushCloudData();
+    return;
+  }
   const userId=cloudUser.id;
   const snapshot=JSON.stringify(data);
   cloudStatus("Synchronisation en cours…");
-  cloudPushPromise=(async()=>{
+  const pending={userId,promise:null};
+  pending.promise=(async()=>{
     const {error}=await cloudClient.from("user_data").upsert({user_id:userId,payload:JSON.parse(snapshot),updated_at:new Date().toISOString()},{onConflict:"user_id"});
     if(error){cloudStatus("Échec de la synchronisation : "+error.message);return}
     if(!cloudUser||cloudUser.id!==userId)return;
@@ -2595,8 +2601,9 @@ async function pushCloudData(){
     localStorage.setItem("ectLocalModifiedAt:"+userId,String(Date.now()));
     cloudStatus("Données synchronisées à "+new Date().toLocaleTimeString("fr-FR"));
   })();
-  try{await cloudPushPromise}
-  finally{cloudPushPromise=null}
+  cloudPushPromise=pending;
+  try{await pending.promise}
+  finally{if(cloudPushPromise===pending)cloudPushPromise=null}
   if(cloudUser&&cloudUser.id===userId&&cloudReady&&JSON.stringify(data)!==snapshot)await pushCloudData();
 }
 async function pullCloudData(){
