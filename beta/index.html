@@ -3075,6 +3075,8 @@ function showPendingBetaUpdate(label="une nouvelle version"){
   updateStatus("Mise à jour disponible. Elle ne sera appliquée que lorsque tu choisiras « Mettre à jour maintenant ».");
 }
 window.applyPendingBetaUpdate=applyPendingBetaUpdate;
+const applyLatestUpdateButton=$("#applyLatestUpdate");
+if(applyLatestUpdateButton)applyLatestUpdateButton.onclick=applyPendingBetaUpdate;
 async function applyPendingBetaUpdate(){
   const actions=[$("#applyBetaUpdate"),$("#applyLatestUpdate")].filter(Boolean);
   actions.forEach(button=>{button.disabled=true;button.textContent="Mise à jour…";});
@@ -3084,7 +3086,7 @@ async function applyPendingBetaUpdate(){
     const response=await fetch("./?betaUpdateApplyCheck="+Date.now(),{cache:"no-store",headers:{"Cache-Control":"no-cache","Pragma":"no-cache"}});
     if(!response.ok)throw new Error("Le serveur est inaccessible. Vérifie ta connexion puis réessaie.");
     const html=await response.text();
-    const match=html.match(/const\\s+BETA_BUILD_ID\\s*=\\s*["']([^"']+)["']/);
+    const match=html.match(/const\s+BETA_BUILD_ID\s*=\s*["']([^"']+)["']/);
     if(!match)throw new Error("Impossible de lire la dernière version publiée.");
     const remoteBuild=match[1];
     let reg=appRegistration||await navigator.serviceWorker.getRegistration("./");
