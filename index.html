@@ -2433,7 +2433,9 @@ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_V_af6leK5R0SgW23BAEkQQ_p6hRZ_j_";
 const PUSH_VAPID_PUBLIC_KEY="BMsrYCSMZTWGwEBwttwUsRINUQkKiVllysvUJdCLSREQ8H1B2fWFBNS_NGimZJInjVE1ho2DH3cfQDCHaF_Z0qU";
 
 // Programme bêta : demandes d'accès et administration.
-const BETA_OWNER_EMAIL="segnigan08@gmail.com";\nlocalStorage.removeItem("cpgeVisitorMode");\nconst betaVisitorButton=$("#portalVisitor");if(betaVisitorButton)betaVisitorButton.remove();
+const BETA_OWNER_EMAIL="segnigan08@gmail.com";
+localStorage.removeItem("cpgeVisitorMode");
+const betaVisitorButton=$("#portalVisitor");if(betaVisitorButton)betaVisitorButton.remove();
 function betaIsOwner(){return (cloudUser?.email||"").toLowerCase()===BETA_OWNER_EMAIL;}
 function betaSetGate(message,canRequest=false){
  let gate=$("#betaAccessGate");
