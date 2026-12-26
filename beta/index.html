@@ -1753,7 +1753,7 @@ button#editDailyObjectives{
 <div class="card"><h2>Personnalisation complémentaire</h2><p class="muted tiny">Précise le domaine sur lequel tu veux mettre l'accent et ton objectif personnel. Ces choix complètent le classement de tes matières ci-dessus.</p><label for="priority">Mon axe de progression principal</label><select id="priority"><option value="Anglais">Progresser en anglais</option><option value="Droit">Renforcer le droit</option><option value="Économie">Renforcer l’économie</option><option value="Management">Progresser en management</option><option value="LVB">Progresser en langue vivante B</option><option value="Italien">Progresser en italien</option><option value="Lettres et Philosophie">Progresser en lettres et philosophie</option><option value="Méthode de travail">Améliorer ma méthode de travail</option></select><label for="rankGoal">Classement ou objectif personnel (facultatif)</label><input id="rankGoal" placeholder="Ex. viser le top 100"><button class="btn primary" id="saveSettings" type="button">Enregistrer mes objectifs</button><p id="goalSettingsStatus" class="muted tiny" role="status"></p></div>
 </div>
 <div class="settings-panel hidden" id="settingsPanel-reminders">
-<div class="card" id="settingsPushCard"><h2>🔔 Rappels du planning</h2><p class="muted tiny">Reçois un rappel lorsque l’application est ouverte. Les notifications lorsque l’application est fermée nécessitent un service Push qui sera ajouté ultérieurement.</p><div class="feedback" id="planPushPanel"><p id="planPushStatus" aria-live="polite">Active les rappels pour recevoir une notification à l’heure des tâches planifiées.</p><button class="btn primary" id="enablePlanNotifications" type="button">Activer mes rappels</button></div></div>
+<div class="card" id="settingsPushCard"><h2>🔔 Rappels du planning</h2><p class="muted tiny">Reçois une notification Push à l’heure de tes tâches planifiées, même lorsque l’application est fermée (si les notifications sont autorisées).</p><div class="feedback" id="planPushPanel"><p id="planPushStatus" aria-live="polite">Active les rappels pour recevoir une notification à l’heure des tâches planifiées.</p><button class="btn primary" id="enablePlanNotifications" type="button">Activer mes rappels</button></div></div>
 </div>
 <div class="settings-panel hidden" id="settingsPanel-school">
 <div class="card"><h2>🎓 Mon parcours scolaire</h2><p class="muted tiny">Ces informations adaptent les matières proposées, les exercices et la langue de la 5e actualité quotidienne.</p><label for="profileTrack">Ma classe</label><select id="profileTrack"><option value="">Choisir ma classe</option><option value="ECT1">ECT1</option><option value="ECT2">ECT2</option><option value="ECG1">ECG1</option><option value="ECG2">ECG2</option></select><label for="profileLvb">Ma langue vivante B (LVB)</label><select id="profileLvb"><option value="">Choisir ma LVB</option><option value="es">Espagnol</option><option value="de">Allemand</option><option value="ar">Arabe</option><option value="zh">Chinois</option><option value="it">Italien</option></select><div id="ecgOptionWrap" class="hidden"><label for="profileEcgOption">Mon option en ECG</label><select id="profileEcgOption"><option value="ESH">ESH (Économie, sociologie et histoire)</option><option value="HGG">HGG (Histoire, géographie et géopolitique)</option></select><p class="muted tiny">Cette option adapte les matières, les objectifs quotidiens et les contenus d’entraînement.</p></div><button class="btn primary" id="saveAcademicTrack" type="button">Enregistrer mon profil</button><p id="profileTrackStatus" class="muted tiny" role="status"></p><div id="programSummary" class="feedback"></div></div>
@@ -1845,7 +1845,7 @@ button#editDailyObjectives{
 <script>
 /* Démarrage indépendant : build visible même si le script principal rencontre une erreur. */
 (()=>{
-  const build="beta-2026-12-26-20";
+  const build="beta-2026-12-26-21";
   const label=document.getElementById("appBuildLabel");
   if(label)label.textContent="Build bêta : "+build;
   window.betaShowStartupDiagnostic=(message)=>{
@@ -3094,7 +3094,7 @@ async function applyPendingBetaUpdate(){
   }
 }
 // Identifiant de build indépendant du service worker : détecte aussi les mises à jour HTML/JS seules.
-const BETA_BUILD_ID="beta-2026-12-26-20";
+const BETA_BUILD_ID="beta-2026-12-26-21";
 const appBuildLabel=document.getElementById("appBuildLabel");
 if(appBuildLabel)appBuildLabel.textContent="Build bêta : "+BETA_BUILD_ID;
 const previousBetaBuild=localStorage.getItem("ectBetaBuildId");
