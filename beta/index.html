@@ -2848,7 +2848,7 @@ function showHomeUpdateNotice(){
   if(notice)notice.style.display="block";
 }
 // Identifiant de build indépendant du service worker : détecte aussi les mises à jour HTML/JS seules.
-const BETA_BUILD_ID="beta-2026-12-26-04";
+const BETA_BUILD_ID="beta-2026-12-26-05";
 const previousBetaBuild=localStorage.getItem("ectBetaBuildId");
 if(previousBetaBuild&&previousBetaBuild!==BETA_BUILD_ID){
   showUpdateToast("CPGE Performance – Bêta vient d’être mise à jour.");
@@ -2980,20 +2980,40 @@ $("#checkUpdate").onclick=async()=>{
   const button=$("#checkUpdate");
   button.disabled=true;
   button.textContent="Vérification…";
+  updateStatus("Recherche d’une nouvelle version sur le serveur…");
   try{
-    const reg=appRegistration||await navigator.serviceWorker.getRegistration("./");
-    if(!reg)throw new Error("Service de mise à jour indisponible. Connecte-toi à Internet puis réessaie.");
+    if(!("serviceWorker" in navigator))throw new Error("Les mises à jour ne sont pas prises en charge par ce navigateur.");
+    const response=await fetch("./?betaUpdateCheck="+Date.now(),{
+      method:"GET",
+      cache:"no-store",
+      headers:{"Cache-Control":"no-cache","Pragma":"no-cache"}
+    });
+    if(!response.ok)throw new Error("Le serveur ne répond pas correctement. Réessaie dans quelques instants.");
+    const html=await response.text();
+    const remoteBuildMatch=html.match(/const\\s+BETA_BUILD_ID\\s*=\\s*["']([^"']+)["']/);
+    if(!remoteBuildMatch)throw new Error("Impossible de lire la version publiée. Réessaie plus tard.");
+    const remoteBuild=remoteBuildMatch[1];
+    const reg=appRegistration||await navigator.serviceWorker.ready;
     appRegistration=reg;
     await reg.update();
-    await new Promise(resolve=>setTimeout(resolve,1800));
+    if(remoteBuild!==BETA_BUILD_ID){
+      updateStatus("Une nouvelle version ("+remoteBuild+") est disponible. Actualisation…");
+      showUpdateToast("Nouvelle version disponible : actualisation de l’application.");
+      setTimeout(()=>location.reload(),900);
+      return;
+    }
+    await new Promise(resolve=>setTimeout(resolve,900));
     if(reg.installing){
-      updateStatus("Une nouvelle version est en cours d’installation. Elle s’ouvrira automatiquement.");
+      updateStatus("Une nouvelle version est détectée et son installation est en cours.");
+    }else if(reg.waiting){
+      updateStatus("Une mise à jour est prête. Elle sera appliquée au redémarrage de l’application.");
+      reg.waiting.postMessage({type:"SKIP_WAITING"});
     }else{
-      updateStatus("Tu utilises déjà la dernière version.");
+      updateStatus("Tu utilises déjà la dernière version ("+BETA_BUILD_ID+").");
       showUpdateToast("CPGE Performance est déjà à jour.");
     }
   }catch(error){
-    updateStatus(error.message||"Vérification impossible. Réessaie avec Internet.");
+    updateStatus(error?.message||"Vérification impossible. Vérifie ta connexion puis réessaie.");
   }finally{
     button.disabled=false;
     button.textContent="Vérifier les mises à jour";
